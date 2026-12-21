@@ -1,0 +1,3 @@
+// Letra → capas de 64×64 (cooked/font.png) y métricas (src/fontdata.js)
+import fs from 'node:fs'; import { PNG } from 'pngjs'; import { open, ROOT } from './chrome.mjs'; const { pg, url, close } = await open({ w: 800, h: 600 }); await pg.goto(url + '/tools/font.html'); const { n, M } = await pg.evaluate(() => go()), r = await pg.evaluate(() => window.raw); await close();
+const p = new PNG({ width: r.w, height: r.h }); p.data = Buffer.from(r.data, 'base64'); fs.writeFileSync(ROOT + '/cooked/font.png', PNG.sync.write(p)); fs.writeFileSync(ROOT + '/src/fontdata.js', `// generado por tools/font.mjs\nexport const NFONT = ${n}, FONT = ${JSON.stringify(M)};\n`); console.log('capas de letra', n);

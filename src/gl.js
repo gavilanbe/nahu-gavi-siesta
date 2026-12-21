@@ -1,8 +1,8 @@
 // Motor de imagen: imita la tubería de N64 (textura de 64×64 con filtro de 3 puntos × color de vértice,
 // luz por vértice, niebla lineal, color de 16 bits con tramado) sobre WebGL2.
 import { m4, v3 } from './math.js';
-import { NAMES } from './tilenames.js';
-export const EYES = NAMES.length, EYE_LAYERS = 40, STRIDE = 32, MAXB = 48;
+import { NAMES } from './tilenames.js'; import { NFONT } from './fontdata.js';
+export const EYES = NAMES.length, EYE_LAYERS = 40, STRIDE = 32, MAXB = 48, FONT0 = EYES + EYE_LAYERS;
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray;
@@ -82,12 +82,12 @@ void main(){ vec2 p=v*u_res-.5, i=floor(p), f=p-i; f=clamp((f-.5)*u_sharp+.5,0.,
 export class Mesh { constructor(vao, count, type, groups) { this.vao = vao; this.count = count; this.type = type; this.groups = groups; } }
 
 export class GL {
-  constructor(canvas, sheet) {
+  constructor(canvas, sheet, font = null) {
     const g = this.g = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!globalThis.__shot }); if (!g) throw new Error('Hace falta WebGL2');
     this.canvas = canvas; this.lines = 288; this.samples = Math.min(4, g.getParameter(g.MAX_SAMPLES));
     this.P = { world: this.prog(VS, FS), sky: this.prog(SKYV, SKYF), quant: this.prog(POSTV, QUANT), fin: this.prog(POSTV, FINAL) };
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    this.tiles(sheet); this.dyn = this.dynamic(60000);
+    this.tiles(sheet, font); this.dyn = this.dynamic(60000);
     this.env = { fogc: [.75, .85, .95], fog: [60, 220, .85], sun: v3.norm([.5, .8, .35]), sunc: [.55, .5, .4], amb: [.62, .66, .74], ambg: [.36, .32, .36], rim: [.18, .17, .14], top: [.16, .45, .85], mid: [.42, .72, .95], hor: [.85, .93, .95], low: [.6, .75, .8], cloud: [1, 1, 1], clouds: 1, stars: 0, night: 0, sat: 1.06, con: 1.03, tone: [1, 1, 1] };
     this.time = 0; this.dith = 1; this.sharp = 1.6; this.vig = .22; this.resize();
   }
@@ -95,10 +95,11 @@ export class GL {
     const g = this.g, p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o) + '\n' + s.split('\n').map((l, i) => (i + 1) + ' ' + l).slice(0, 60).join('\n')); g.attachShader(p, o); }
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); const u = {}, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i), k = a.name.replace('[0]', ''); u[k.replace(/^u_/, '')] = g.getUniformLocation(p, a.name); } return { p, u };
   }
-  tiles(img) {
+  tiles(img, font) {
     const g = this.g, c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); this.sheet = c;
-    const n = NAMES.length + EYE_LAYERS; this.arr = g.createTexture(); g.bindTexture(g.TEXTURE_2D_ARRAY, this.arr); g.texStorage3D(g.TEXTURE_2D_ARRAY, 7, g.RGBA8, 64, 64, n);
+    const n = NAMES.length + EYE_LAYERS + NFONT; this.arr = g.createTexture(); g.bindTexture(g.TEXTURE_2D_ARRAY, this.arr); g.texStorage3D(g.TEXTURE_2D_ARRAY, 7, g.RGBA8, 64, 64, n);
     for (let i = 0; i < NAMES.length; i++) { const d = x.getImageData((i % 10) * 64, Math.floor(i / 10) * 64, 64, 64); g.texSubImage3D(g.TEXTURE_2D_ARRAY, 0, 0, 0, i, 64, 64, 1, g.RGBA, g.UNSIGNED_BYTE, d.data); }
+    if (font) { const c2 = document.createElement('canvas'); c2.width = font.width; c2.height = font.height; const y = c2.getContext('2d', { willReadFrequently: true }); y.drawImage(font, 0, 0); for (let i = 0; i < NFONT; i++) { const d = y.getImageData((i % 10) * 64, Math.floor(i / 10) * 64, 64, 64); g.texSubImage3D(g.TEXTURE_2D_ARRAY, 0, 0, 0, FONT0 + i, 64, 64, 1, g.RGBA, g.UNSIGNED_BYTE, d.data); } }
     g.generateMipmap(g.TEXTURE_2D_ARRAY); g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_MAG_FILTER, g.LINEAR); this.nEye = 0;
   }
   eyeLayer() { if (this.nEye >= EYE_LAYERS) this.nEye = 20; return EYES + this.nEye++; }

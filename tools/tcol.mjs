@@ -1,0 +1,3 @@
+import { Mover, Collider } from '../src/collide.js';
+const m = Mover.box(2, 1, 2), P = m.L, c = new Collider(new Float32Array(P), new Uint8Array(P.length / 9)); console.log('caja: suelo', c.floor(0, 2, 0)?.y, 'n', c.floor(0, 2, 0)?.n, 'techo', c.ceil(0, -5, 0, 10)); const p = [2.2, 0, 0]; console.log('pared', c.push(p, .4), p); console.log('rayo', c.ray([0, 5, 0], [0, -1, 0], 10));
+const d = Mover.drum(1, 2), e = new Collider(new Float32Array(d.L), new Uint8Array(d.L.length / 9)); console.log('tambor', e.floor(.2, 3, .1)?.y, e.floor(.2, 3, .1)?.n); const q = [1.2, 1, 0]; console.log(e.push(q, .4), q);

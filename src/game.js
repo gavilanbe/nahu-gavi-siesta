@@ -1,0 +1,49 @@
+// El juego: bucle, modos, combate, recuentos, guardado y pintado.
+import { GL } from './gl.js'; import { Input } from './input.js'; import { Camera } from './camera.js'; import { Fx } from './fx.js'; import { UI } from './ui.js'; import { Player } from './player.js'; import { World, LEVELS } from './world.js'; import { ENV } from './env.js'; import { Sound } from './audio/sound.js'; import { Scene } from './scene.js';
+import { clamp, lerp, damp, wrap, v3, sin, cos, m4, abs } from './math.js'; import { TILE } from './tiles.js'; import { meshOf, Rig } from './model.js';
+const KEY = 'nahugavi.siesta.1';
+export class Game {
+  constructor(canvas, img, font) {
+    this.gl = new GL(canvas, img, font); this.in = new Input(canvas); this.time = 0; this.rt = 0; this.mode = 'boot'; this.stopT = 0; this.slow = 1; this.solids = []; this.poles = []; this.shots = []; this.fx = new Fx(this); this.snd = new Sound(this); this.cam = null; this.lvl = null; this.save = this.blank(); this.ui = new UI(this); this.pl = new Player(this); this.cam = new Camera(this); this.scene = null; this.opt = { sharp: 0, music: .8, sfx: 1, sens: 1, inv: false }; try { Object.assign(this.opt, JSON.parse(localStorage.getItem(KEY + '.opt') || '{}')); } catch { } this.applyOpt();
+    addEventListener('resize', () => this.gl.resize()); this.in.onUnlock = () => { if (this.mode === 'play' && !this.auto) this.pause?.(); };
+  }
+  blank() { return { siestas: {}, zetas: {}, sheep: {}, open: {}, flags: {}, hpMax: 5, seeds: 0, seedMax: 50, lvl: 'modorra', time: 0, learned: {} }; }
+  applyOpt() { const g = this.gl, o = this.opt; g.lines = [288, 432, 0][o.sharp] ?? 288; g.dith = o.sharp ? .5 : 1; g.resize(); this.in.sens = o.sens; this.in.invY = o.inv; this.snd.volumes(o.music, o.sfx); try { localStorage.setItem(KEY + '.opt', JSON.stringify(o)); } catch { } }
+  store() { if (this.auto) return; this.save.seeds = this.pl.seeds; try { localStorage.setItem(KEY, JSON.stringify(this.save)); } catch { } }
+  stored() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.siestas ? { ...this.blank(), ...s } : null; } catch { return null; } }
+  wipe() { try { localStorage.removeItem(KEY); } catch { } }
+  count(k = 'siestas') { return Object.keys(this.save[k]).length; } zetas(l = this.lvl?.name) { return (this.save.zetas[l] || []).length; }
+  flag(k, v) { if (v === undefined) return this.save.flags[k]; this.save.flags[k] = v; this.store(); return v; }
+  get col() { return this.lvl?.col; }
+  async load(name, mark = 'inicio') {
+    const L = new World(this, name); await L.load(); if (this.lvl) { this.lvl.def.leave?.(this.lvl); this.lvl.free(); } this.lvl = L; this.fx.clear(); this.shots.length = 0; this.solids = []; this.poles = []; Object.assign(this.gl.env, structuredClone(L.env)); this.env = L.env; this.pl.hpMax = this.save.hpMax; this.save.lvl = name; for (const [x, z, y0, y1, r] of (L.lists.postes || []).map(p => [p[0], p[2], p[1], p[3], p[4]])) this.poles.push({ x, z, y0, y1, r }); const at = typeof mark === 'string' ? L.at(mark) : mark; this.pl.put(at, typeof mark === 'string' ? L.yaw(mark) : mark[3] || 0); this.cam.zone = null; this.cam.snap(); L.def.setup?.(L, this); this.snd.level(name); return L;
+  }
+  // ---- escenas
+  play(fn, o = {}) { const s = new Scene(this, o); this.scene = s; const prev = this.mode; this.mode = o.mode || 'scene'; this.pl.v = [0, 0, 0]; s.run(fn).then(() => { if (this.scene === s) { this.scene = null; if (this.mode === (o.mode || 'scene')) this.mode = 'play'; this.in.eat(); } }).catch(e => { if (e !== 'fin') console.error(e?.stack || e); if (this.scene === s) { this.scene = null; this.mode = 'play'; this.cam.free(.3); this.ui.barT = 0; this.ui.bub = null; } }); return s; }
+  // ---- combate
+  stop(t) { this.stopT = Math.max(this.stopT, t); }
+  hitArea(c, r, dmg, kind, yaw) { let n = 0; for (const e of this.lvl.ents) { if (!e.hit || e.dead || e.gone) continue; const h = e.hh ?? .7, d = Math.hypot(e.p[0] - c[0], clamp(c[1], e.p[1], e.p[1] + h * 2) - c[1], e.p[2] - c[2]); if (d < r + (e.r || .6)) { if (e.hit(dmg, kind, [sin(yaw), 0, cos(yaw)], this.pl) !== false) n++; } } return n; }
+  nearest(p, R, yaw, cone, high = false) { let b = null, bd = 1e9; for (const e of this.lvl?.ents || []) { if (!e.foe || e.dead || e.gone) continue; const dx = e.p[0] - p[0], dz = e.p[2] - p[2], d = Math.hypot(dx, dz); if (d > R || !high && abs(e.p[1] - p[1]) > 2.2) continue; const a = abs(wrap(Math.atan2(dx, dz) - yaw)); if (a > cone && d > 1.2) continue; const s = d + a * 2; if (s < bd) { bd = s; b = e; } } return b; }
+  shot(p, d, v, foe = false, o = {}) { this.shots.push({ p: p.slice(), d, v, t: 0, foe, ...o }); }
+  pound(p) { for (const e of this.lvl.ents) if (e.pound && v3.distXZ(e.p, p) < (e.pr || 1.5) && abs(e.p[1] + (e.ph || 0) - p[1]) < 1.6) e.pound(p); }
+  shotsUp(dt) { const S = this.shots; for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; s.t += dt; const L = s.v * dt; let dead = s.t > (s.life || 1.4); const h = this.col.ray(s.p, s.d, L + .05); if (s.foe) { const q = this.pl.p; if (Math.hypot(q[0] - s.p[0], q[2] - s.p[2]) < .55 && s.p[1] > q[1] - .1 && s.p[1] < q[1] + 1.7) { if (this.pl.hurt(1, s.p)) dead = true; } } else for (const e of this.lvl.ents) { if (!e.hit || e.dead || e.gone) continue; const hh = e.hh ?? .7, d = Math.hypot(e.p[0] - s.p[0], clamp(s.p[1], e.p[1], e.p[1] + hh * 2) - s.p[1], e.p[2] - s.p[2]); if (d < (e.r || .6) + .15) { if (e.hit(1, 'pipa', s.d, this.pl) !== false) { this.fx.hit(s.p, null, .45); this.stop(.02); } dead = true; break; } } if (h && h.d < L + .04) { dead = true; this.fx.dust(v3.mad(s.p, s.d, h.d), 2, .16, [.9, .85, .75], .8, 1); if (!s.foe) this.snd.play('pic', { p: s.p, v: .3 }); } if (s.g) s.d[1] -= s.g * dt; s.p = v3.mad(s.p, s.d, L); if (dead) S.splice(i, 1); } }
+  // ---- bucle
+  frame(now) { const dt = Math.min(.05, Math.max(0, (now - (this.last ?? now)) / 1000)); this.last = now; this.tick(dt); this.draw(dt); }
+  tick(dt) {
+    this.rt += dt; this.in.poll(dt); if (this.mode === 'pause' || this.menu) { this.menu?.update(dt); this.ui.update(dt); this.snd.update(dt); this.in.tick(dt); return; } if (this.mode === 'play' && this.in.hit('pause')) { this.pause?.(); this.in.tick(dt); return; }
+    let left = dt * this.slow; if (this.stopT > 0) { const s = Math.min(this.stopT, dt); this.stopT -= dt; left = Math.max(0, dt - s) * this.slow; }
+    const n = Math.max(1, Math.ceil(left / .0168)); for (let i = 0; i < n; i++) this.step(left / n); if (this.mode === 'play') this.save.time += dt; this.cam.update(dt); this.ui.update(dt); this.snd.update(dt); this.in.tick(dt);
+  }
+  step(dt) { this.time += dt; this.gl.time = this.time; const L = this.lvl; if (!L) { this.scene?.update(dt); this.def2d?.(dt); return; } L.update(dt); this.solids = L.ents.filter(e => e.solid && !e.gone); this.pl.update(dt); this.shotsUp(dt); this.scene?.update(dt); this.fx.update(dt); this.envUp(dt); if (this.pl.p[1] < (L.def.killY ?? -30) && this.mode === 'play') this.fallOut(); }
+  // tono de la escena: se desliza hacia el objetivo
+  envUp(dt) { const T = this.envT; if (!T) return; const e = this.gl.env, k = 1 - Math.exp(-(T.k || 2) * dt); for (const q in T.v) { const v = T.v[q]; if (Array.isArray(v)) e[q] = e[q].map((x, i) => lerp(x, v[i], k)); else e[q] = lerp(e[q], v, k); } }
+  tone(v, k = 2) { this.envT = { v, k }; } toneBack(k = 2) { this.tone(structuredClone(this.lvl.env), k); }
+  fallOut() { this.play(async s => { this.ui.lidV = 5; await s.close(); const p = this.pl; p.hp = Math.max(1, p.hp - 1); this.ui.show('hp', true); p.put(p.safe, p.yaw); this.cam.snap(); await s.open(); }, { keep: 1 }); }
+  onKO() { this.play(async s => { this.snd.music(null, .6); this.snd.play('ko'); await s.wait(1.5); this.ui.lidV = 1.6; await s.close(); await s.wait(.4); const p = this.pl, L = this.lvl; p.hp = p.hpMax; p.dying = false; const m = L.def.back?.(L) || [...L.at('inicio'), L.yaw('inicio')]; p.put(m, m[3]); p.inv = 2; p.set('ground'); p.d.play('idle', 'perch', { fade: 0 }); this.cam.snap(); L.def.onKO?.(L); this.snd.level(L.name); this.ui.lidV = 2.4; await s.open(); this.ui.show('hp'); if (!this.flag('ko1')) { this.flag('ko1', 1); } await s.say('gavi', this.koLine(), { auto: 1.5 }); }, {}); }
+  koLine() { const L = ['¡Arriba! Que te has quedado frito a media *paliza*.', 'Cinco minutitos más, decía. *Cinco minutitos*.', 'Eso no ha sido una siesta. Eso ha sido un *porrazo*.', 'He contado los chichones. ~Me he perdido~ en el nueve.', 'La próxima vez, los ojos *abiertos*. Te lo recomiendo.']; return L[(this.kn = (this.kn ?? -1) + 1) % L.length]; }
+  draw(dt) {
+    const gl = this.gl, L = this.lvl; if (!L) { this.title?.draw(dt); return; } const c = this.cam.get(); gl.begin(c); L.sky.draw(dt, c.eye); if (L.def.sky) L.def.sky(L, dt); L.draw(gl); for (const e of L.ents) if (!e.gone && !e.off) e.draw?.(gl); this.pl.draw(); this.drawShots(); this.pl.shadow(); for (const e of L.ents) if (!e.gone && !e.off) e.shadow?.(this.fx); this.fx.drawShadows(); L.drawAlpha(gl); for (const e of L.ents) if (!e.gone && !e.off) e.drawFx?.(gl, this.fx); this.fx.draw(); this.ui.draw(); gl.end();
+  }
+  drawShots() { if (!this.shots.length) return; const gl = this.gl; for (const s of this.shots) { if (s.draw) { s.draw(s, gl); continue; } const a = Math.atan2(s.d[0], s.d[2]), e = Math.asin(clamp(s.d[1], -1, 1)); this.fx.trail(s.id ||= Symbol(), v3.add(s.p, [0, .05, 0]), v3.add(s.p, [0, -.05, 0]), s.foe ? [1.6, .7, .4] : [1.9, 1.7, 1.2], .09); this.pipa ||= null; const M = this.mesh('pipa'); gl.draw(M, m4.trs(s.p, [Math.PI / 2 - e, a, 0], .38), { lit: true, bones: this.rigOf('pipa').out }); } }
+  mesh(n) { return (this._m ||= {})[n] ||= meshOf(this.gl, n); } rigOf(n) { const R = (this._r ||= {}); if (!R[n]) { R[n] = new Rig(n); R[n].compute(); } return R[n]; }
+}
