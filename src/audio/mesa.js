@@ -1,0 +1,16 @@
+// La mesa: música, efectos y voces, con su sala, el paso bajo del menú y un limitador suave al final.
+export function sala(ctx, T = 1.15, seed = 9) { const sr = ctx.sampleRate, n = Math.floor(T * sr), b = ctx.createBuffer(2, n, sr); let a = seed; const r = () => { a = a * 16807 % 2147483647; return a / 1073741823.5 - 1; }; for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0, h = 0, px = 0; for (let i = 0; i < n; i++) { const t = i / sr, k = Math.min(.92, .28 + t * 1.1), w = r() * Math.exp(-t * 5.2 / T) * (t < .008 ? t / .008 : 1); y = y * k + w * (1 - k); h = .995 * (h + y - px); px = y; d[i] = h; } for (const [t, g] of [[.013, .5], [.021, -.4], [.034, .34], [.047, .26]]) d[Math.floor((t + c * .0032) * sr)] += g * .22; let e = 0; for (let i = 0; i < n; i++) e += d[i] * d[i]; const g = 1 / Math.sqrt(e); for (let i = 0; i < n; i++) d[i] *= g; } return b; }
+export class Mesa {
+  constructor(ctx, out = ctx.destination) {
+    const G = v => { const g = ctx.createGain(); g.gain.value = v; return g; }, F = (t, f, g = 0, q = .7) => { const b = ctx.createBiquadFilter(); b.type = t; b.frequency.value = f; b.gain.value = g; b.Q.value = q; return b; }; this.ctx = ctx; const top = this.top = Math.min(19000, ctx.sampleRate * .49);
+    this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -7; this.lim.knee.value = 5; this.lim.ratio.value = 14; this.lim.attack.value = .003; this.lim.release.value = .14; this.out = G(.80); this.lim.connect(this.out); this.out.connect(out);
+    // música → (se agacha) → tono cálido → tapado (menú, agua) → volumen → limitador
+    this.mus = G(1); this.duck = G(1); this.sum = G(1); this.sh = F('highshelf', 3600, -3.5); this.lo = F('lowshelf', 110, 1.2); this.tap = F('lowpass', top); this.mv = G(1); this.mus.connect(this.duck); this.duck.connect(this.sum); this.sum.connect(this.sh); this.sh.connect(this.lo); this.lo.connect(this.tap); this.tap.connect(this.mv); this.mv.connect(this.lim); this.jin = G(1); this.jin.connect(this.sum);
+    this.fx = G(1); this.ftap = F('lowpass', top); this.fv = G(1); this.fx.connect(this.ftap); this.ftap.connect(this.fv); this.fv.connect(this.lim);
+    // una sola sala para todo: cada envío llega ya con su volumen (la convolución es lo más caro de la mezcla)
+    this.revIn = G(1); this.jrev = G(1); this.mvs = G(1); this.frIn = G(1); this.fvs = G(1); this.fk = G(.24); this.rlp = F('lowpass', 3600); this.rev = ctx.createConvolver(); this.rev.normalize = false; this.rev.buffer = sala(ctx, .8); this.rv = G(.78); this.revIn.connect(this.mvs); this.jrev.connect(this.mvs); this.mvs.connect(this.rlp); this.frIn.connect(this.fk); this.fk.connect(this.fvs); this.fvs.connect(this.rlp); this.rlp.connect(this.rev); this.rev.connect(this.rv); this.rv.connect(this.lim);
+  }
+  volumes(m, f, t = .04) { const n = this.ctx.currentTime; for (const [g, v] of [[this.mv, m], [this.mvs, m], [this.fv, f], [this.fvs, f]]) g.gain.setTargetAtTime(v, n, t); }
+  // k de 0 (abierto) a 1 (tapado con una almohada)
+  tapa(k, t = .12) { const n = this.ctx.currentTime, q = Math.max(.001, t); this.tap.frequency.setTargetAtTime(this.top * (520 / this.top) ** k, n, q); this.ftap.frequency.setTargetAtTime(this.top * (1300 / this.top) ** k, n, q); this.rlp.frequency.setTargetAtTime(3600 * (500 / 3600) ** k, n, q); }
+}

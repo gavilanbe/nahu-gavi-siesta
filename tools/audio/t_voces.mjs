@@ -1,0 +1,1 @@
+import hornea from './voces.mjs'; import { spec } from './vista.mjs'; const B = hornea(), L = []; for (const k in B) for (let i = 0; i < 15; i += 1) L.push({ n: k, x: B[k].list[i].x, hz: B[k].list[i].hz }); console.log(spec(L, process.argv[2], { W: 1800, H: 70, cols: 15, pps: 300 }));

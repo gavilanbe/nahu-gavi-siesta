@@ -1,0 +1,4 @@
+// Afinación de cada muestra empaquetada frente a la raíz que declara (en cents). uso: node tools/audio/t_afina.mjs [umbral]
+import fs from 'node:fs'; import { gunzipSync } from 'node:zlib'; import path from 'node:path'; import { decode } from '../../src/audio/codec.js'; import { afinado } from './afinado.mjs';
+const b = gunzipSync(fs.readFileSync(path.resolve(import.meta.dirname, '../../cooked/audio.bin'))), n = b.readUInt32LE(0), h = JSON.parse(b.subarray(4, 4 + n)), [o, l] = h.dir.d, d = new Uint8Array(b.buffer, b.byteOffset + 4 + n + o, l); const U = +(process.argv[2] || 0);
+for (const [k, Z] of Object.entries(h.meta.inst)) { const r = Z.map(z => { const x = decode(d, z[1], z[2]); return [z[6], afinado(x, z[0], z[6], k, z[4], z[5])]; }); const s = r.filter(q => Math.abs(q[1]) >= U); if (s.length) console.log(k.padEnd(12), s.map(q => `${q[0].toFixed(2)}:${q[1] > 0 ? '+' : ''}${q[1].toFixed(0)}`).join('  ')); }
