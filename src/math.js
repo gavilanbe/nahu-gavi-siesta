@@ -126,5 +126,5 @@ export class Spring {
   step(dt) { const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { this.v += (this.k * (this.t - this.x) - this.c * this.v) * h; this.x += this.v * h; } return this.x; }
   kick(v) { this.v += v; return this; }
 }
-export const hex = h => typeof h === 'string' ? [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255] : h;
+export const hex = h => typeof h === 'string' ? h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16) / 255) : [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255] : h;
 export const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];

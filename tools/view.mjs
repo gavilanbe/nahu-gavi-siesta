@@ -1,0 +1,3 @@
+// node tools/view.mjs salida.png '[{"m":"nahu","yaw":0}]' '{"s":2}'
+import { open, ROOT } from './chrome.mjs'; const [, , out, list, opt] = process.argv, o = JSON.parse(opt || '{}');
+const { pg, url, close } = await open({ w: o.w || 1500, h: o.h || 850 }); await pg.goto(url + '/tools/view.html'); try { await pg.waitForFunction('window.ready', { timeout: 15000 }); if (o.info) console.log(await pg.evaluate('info()')); await pg.evaluate((l, o) => shot(l, o), JSON.parse(list), o); await pg.screenshot({ path: ROOT + '/.shots/' + out }); } catch (e) { console.log('ERR', e.message); } await close();

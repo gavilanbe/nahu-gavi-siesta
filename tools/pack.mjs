@@ -1,0 +1,3 @@
+// Contenedor binario: [u32 cabecera][json][datos alineados a 4], comprimido con gzip.
+import zlib from 'node:zlib'; import fs from 'node:fs';
+export function pack(file, meta, bufs) { const dir = {}, parts = []; let off = 0; for (const [k, b] of Object.entries(bufs)) { const u = Buffer.from(b.buffer, b.byteOffset, b.byteLength); dir[k] = [off, u.length, b.constructor.name]; parts.push(u); const p = (4 - u.length % 4) % 4; if (p) parts.push(Buffer.alloc(p)); off += u.length + p; } let h = Buffer.from(JSON.stringify({ meta, dir })); h = Buffer.concat([h, Buffer.alloc((4 - h.length % 4) % 4, 32)]); const l = Buffer.alloc(4); l.writeUInt32LE(h.length); const z = zlib.gzipSync(Buffer.concat([l, h, ...parts]), { level: 9 }); fs.writeFileSync(file, z); return z.length; }

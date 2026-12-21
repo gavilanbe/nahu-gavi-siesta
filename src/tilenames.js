@@ -3,4 +3,4 @@ export const NAMES = ['white','grass','grass2','dirt','rock','rock2','sand','soi
   'wicker','leaves','leafcut','fringe','tuft','flowers','wheatcut','water','foam','fall','plaid','dots','stripes','knit','pillow','spots',
   'bars','feathers','wool','shell','fur','enamel','rust','brass','glass','puff','blob','smoke','drop','feather','leaf','zeta',
   'hit','wave','sign','hay','rings','seeds','petal','cabbage','aguayo','sheet','rope','clock','coffee','moons','stitch','hedge',
-  'vine','lavender','poppy','cloud','reed','net','tilefloor','carpet','sucker','mossrock','palmleaf','towel','radio','shellsand','lightray','sock'];
+  'vine','lavender','poppy','cloud','reed','net','tilefloor','carpet','sucker','mossrock','palmleaf','towel','radio','shellsand','lightray','sock','mask','tie'];
