@@ -15,6 +15,14 @@ Object.assign(EYE, {
   puerta: { skin: '#9a98ac', iris: '#7a6ab0', line: '#3a3248', irisR: .6, pupilR: .36, conv: .5 },
   moka: { skin: '#b9c0d4', iris: '#8a4a24', line: '#2c2434', irisR: .62, pupilR: .34, conv: 1 },
   gallito: { skin: '#e8b44c', iris: '#ff7a1e', line: '#3a1410', irisR: .56, pupilR: .26, conv: 1.2 },
+  espanta: { skin: '#e2bd86', iris: '#4a9ad8', line: '#4a2a18', irisR: .50, pupilR: .26, conv: .5 },
+  marisol: { skin: '#8a4e22', iris: '#4aa83c', line: '#2a1208', irisR: .64, pupilR: .36, conv: .4 }, mirasol: { skin: '#6e3a1c', iris: '#d8842a', line: '#2a1208', irisR: .64, pupilR: .36, conv: .4 }, solete: { skin: '#a4622c', iris: '#3c8ad0', line: '#2a1208', irisR: .68, pupilR: .40, conv: .4 },
+  expres: { skin: '#b8d468', iris: '#c8641e', line: '#3a4a1c', irisR: .42, pupilR: .16, conv: 1.1, veins: 1 },
+  tenor: { skin: '#e0a03c', iris: '#e8b81e', line: '#3a1410', irisR: .56, pupilR: .28, conv: 1, veins: 1 },
+  cuervo: { skin: '#3c3a5c', iris: '#ffd23c', line: '#14122a', irisR: .62, pupilR: .34, conv: .8 },
+  gallina: { skin: '#e8d0b0', iris: '#a8642c', line: '#4a2418', irisR: .56, pupilR: .34, conv: .6 },
+  pato: { skin: '#f8c42a', iris: '#2c5a9c', line: '#8a5a10', irisR: .60, pupilR: .40, conv: .4 },
+  molinero: { skin: '#d8a070', iris: '#5a8ac0', line: '#4a2a18', irisR: .56, pupilR: .34, conv: .5 },
   trompetijo: { skin: '#6a4a9c', iris: '#ff4a6c', line: '#2a1034', irisR: .6, pupilR: .3, conv: 1.4 },
 });
 export const POSE = {
