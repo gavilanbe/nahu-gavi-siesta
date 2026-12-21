@@ -55,6 +55,9 @@ export class UI {
   }
   toScreen(p) { const q = m4.proj(this.G.gl.vp, p); if (q[3] <= 0) return null; return [(q[0] * .5 + .5) * this.W, (.5 - q[1] * .5) * H, q[3]]; }
   say(b) { this.bub = b; return b; }
+  glyph(c, f = 't') { const g = FONT[f].g[c]; if (!g) return null; const [la, px, py, w] = g; return { l: FONT0 + la, w, uv: [px / 64, (py + .3) / 64, (px + w) / 64, (py + 31.7) / 64] }; }
+  // rótulo dentro del mundo, mirando a cámara
+  world(str, p, s, c = [2, 2, 2]) { const fx = this.G.fx; fx.basis(); const X = fx.X, Y = fx.Y, q = s / 24; let w = 0; for (const ch of str) w += (FONT.t.g[ch]?.[5] || 7) * q; let x = -w / 2; for (const ch of str) { const g = FONT.t.g[ch]; if (!g) { x += 7 * q; continue; } const [la, px, py, gw, l, ad] = g, a = x - l * q, b = a + gw * q, y0 = -10 * q, y1 = 22 * q, P = (i, j) => [p[0] + X[0] * i + Y[0] * j, p[1] + X[1] * i + Y[1] * j, p[2] + X[2] * i + Y[2] * j]; fx.al.quad(P(a, y0), P(b, y0), P(b, y1), P(a, y1), c, 1, FONT0 + la, [px / 64, (py + .3) / 64, (px + gw) / 64, (py + 31.7) / 64]); x += ad * q; } }
   drawBanner(b) { const t = b.t, a = clamp(t / .35) * clamp((b.d - t) / .35), W = this.W, s = ease.back(clamp(t / .45)); this.text(b.s, W / 2, b.y || 92, { k: (b.k || 30) * lerp(.6, 1, s), al: .5, c: b.c || '#fff3cf', c2: b.c2 || '#ffb43c', a, wave: 1.4, sh: 2 }); if (b.s2) this.text(b.s2, W / 2, (b.y || 92) + 20, { k: 14, al: .5, c: '#ffffff', a: a * clamp((t - .35) * 4), sh: 1 }); }
 }
 // ---- globo de diálogo: texto con ritmo, énfasis y pausas
