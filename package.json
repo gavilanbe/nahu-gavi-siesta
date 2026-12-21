@@ -1,0 +1,19 @@
+{
+  "name": "nahu-gavi-siesta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "models": "node tools/models.mjs",
+    "levels": "node tools/levels.mjs",
+    "build": "node tools/build.mjs"
+  },
+  "devDependencies": {
+    "@kninnug/constrainautor": "^4.1.0",
+    "delaunator": "^5.1.0",
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "puppeteer-core": "^24.43.1"
+  }
+}

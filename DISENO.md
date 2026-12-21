@@ -1,0 +1,40 @@
+# Nahu&Gavi — El robo de la siesta
+
+Plataformas 3D de coleccionar, con imagen de N64 de 1998 (colores de vértice, texturas de 64×64 con
+filtro de 3 puntos, sombreado Gouraud). Todo el arte, la música y el código son propios.
+
+## La idea
+Modorra es un valle donde la siesta es sagrada. A las cuatro de la tarde se duerme hasta la montaña.
+**Doña Ojeriza**, una búho real que lleva trescientos años sin pegar ojo, no soporta oírlos roncar:
+clava el sol en el cielo a las cuatro en punto y, montada en su aspiradora (**la Sorbona**), se traga
+todas las siestas. La bolsa tenía un agujero: las siestas (almohadas) quedan repartidas por ahí.
+**Nahu**, jaguar, campeón comarcal de siesta, se despierta por primera vez en años.
+**Gavi**, gavilán, no ha echado una siesta en su vida: le da miedo perderse algo.
+
+Todo sale de ahí: los enemigos son cosas que no te dejan dormir, los mundos se abren haciendo la cama,
+las puertas son caras de piedra que bostezan, y el premio final es que por fin se haga de noche.
+
+## Objetos
+- **Siesta** (almohada que respira): el objeto grande. Al cogerla se despliega una hamaca y Nahu cae frito.
+- **Zeta** (Z de madera/tela): 60–100 por mundo. Se echan en la boca de las Puertas Bostezonas.
+- **Ovejas de contar**: 5 por mundo, numeradas. Al juntarlas saltan la valla en orden y dejan una siesta.
+- **Galletas**: la vida. **Pipas**: munición de Gavi (de los girasoles).
+
+## Reparto
+- Nahu: antifaz de dormir en la frente, mantita de cuadros a modo de capa, pantalón de pijama.
+- Gavi: va subido a la espalda, corbata; lleva a Nahu por el pellejo cuando aletea.
+- Don Pausa: perezoso, maestro de movimientos, cuelga boca abajo y habla despacísimo.
+- La Nana: tortuga abuela con caparazón de ganchillo; con su nana Nahu anda sonámbulo por el mundo soñado.
+- El Abuelo: la montaña. Lleva mil años durmiendo y ahora no puede.
+- Doña Ojeriza y la Sorbona.
+
+## Movimientos
+Correr · salto · aleteo (segundo salto) · planeo · zarpazo (combo de 3) · salto felino (corriendo) ·
+picado (en el aire) · a cuatro patas (galope, trepa cuestas) · salto de tigre (agachado + salto) ·
+metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
+
+## Mundos
+1. **Modorra** (valle central y aprendizaje)
+2. **Huerta Duermevela** — campos como una colcha de retales, molino, girasoles, gallo con megáfono
+3. **Cala Legaña** — playa, barco-cama, cangreguetones, el tapón de la bahía
+4. **Faro Desvelado** — subida final y Doña Ojeriza junto al sol clavado
