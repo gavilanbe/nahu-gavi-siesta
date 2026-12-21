@@ -18,7 +18,7 @@ void main(){
     vec4 r0=mix(u_b[j],u_b[i],w), r1=mix(u_b[j+1],u_b[i+1],w), r2=mix(u_b[j+2],u_b[i+2],w);
     p=vec4(dot(r0,p),dot(r1,p),dot(r2,p),1.); n=vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n));
     v_tri=a_n.w>.5?1.:0.; em = a_n.w<-.5?1.:0.;
-  } else { em=float(a_m.y)/255.; float s=max(a_n.w,0.); if(s>0.){ float t=u_time*1.7+a_p.x*.35+a_p.z*.28; p.xz+=vec2(sin(t)+sin(t*2.3+1.)*.4,cos(t*.8)*.6)*s*.5; } }
+  } else { em=float(a_m.y)/255.; if(a_m.z>0u) v_tri=1.+float(a_m.z)/32.; float s=max(a_n.w,0.); if(s>0.){ float t=u_time*1.7+a_p.x*.35+a_p.z*.28; p.xz+=vec2(sin(t)+sin(t*2.3+1.)*.4,cos(t*.8)*.6)*s*.5; } }
   if(u_wave>0.) p.y+=(sin(u_time*1.3+a_p.x*.35)+sin(u_time*1.05+a_p.z*.41+a_p.x*.12))*u_wave;
   vec4 w=u_m*p; v_rp=a_p; v_rn=a_n.xyz; vec3 N=normalize(mat3(u_m)*n);
   vec3 c=a_c.rgb;
@@ -46,7 +46,7 @@ uniform vec3 u_fogc; uniform vec4 u_fog; uniform float u_cut, u_tri, u_night; un
 out vec4 o;
 void main(){
   vec4 t;
-  if(v_tri>.5){ vec3 b=pow(abs(normalize(v_rn)),vec3(5.)); b/=b.x+b.y+b.z; vec3 p=v_rp*u_tri; t=tex3(p.zy,v_l)*b.x+tex3(p.xz,v_l)*b.y+tex3(p.xy,v_l)*b.z; }
+  if(v_tri>.5){ vec3 b=pow(abs(normalize(v_rn)),vec3(5.)); b/=b.x+b.y+b.z; vec3 p=v_rp*(v_tri>1.001?v_tri-1.:u_tri); p.y=-p.y; t=tex3(p.zy,v_l)*b.x+tex3(p.xz,v_l)*b.y+tex3(p.xy,v_l)*b.z; if(v_tri>1.001){ vec3 r=p*.29+.31; vec3 q=tex3(r.zy,v_l).rgb*b.x+tex3(r.xz,v_l).rgb*b.y+tex3(r.xy,v_l).rgb*b.z; t.rgb*=.58+.42*dot(q,vec3(.3,.59,.11))/.47; } }
   else t=tex3(v_uv,v_l);
   vec4 c=vec4(t.rgb*v_c.rgb*2.,t.a*v_c.a);
   if(u_kind==1){ if(t.a*min(v_c.a*4.,1.)<u_cut) discard; c.a=1.; }              // recorte
@@ -60,15 +60,13 @@ void main(){
 }`;
 // cielo: degradado vertical + dos capas de nubes que se proyectan en un techo
 const SKYV = HEAD + `layout(location=0) in vec2 a_p; out vec2 v; void main(){ v=a_p; gl_Position=vec4(a_p,.9999,1.); }`;
-const SKYF = HEAD + TAP + `
-in vec2 v; uniform mat4 u_ivp; uniform vec3 u_cam, u_top, u_mid, u_hor, u_low, u_cloud; uniform float u_time, u_layer, u_camt, u_stars; out vec4 o;
+const SKYF = HEAD + `
+in vec2 v; uniform mat4 u_ivp; uniform vec3 u_cam, u_top, u_mid, u_hor, u_low, u_hz; uniform float u_time, u_stars; out vec4 o;
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
   vec4 a=u_ivp*vec4(v,1.,1.); vec3 d=normalize(a.xyz/a.w-u_cam); float y=d.y;
   vec3 c=y<0.?mix(u_hor,u_low,smoothstep(0.,-.35,y)):mix(mix(u_hor,u_mid,smoothstep(0.,.22,y)),u_top,smoothstep(.16,.75,y));
   if(u_stars>0.){ vec2 s=vec2(atan(d.z,d.x)*22.,asin(y)*26.); vec2 i=floor(s), f=fract(s)-.5; float k=h(i); vec2 j=vec2(h(i+7.)-.5,h(i+3.)-.5)*.6; float r=length(f-j); if(k>.72&&y>-.02) c+=vec3(1.,.96,.84)*u_stars*smoothstep(.10+.05*h(i+1.),0.,r)*(.65+.35*sin(u_time*2.+k*90.)); }
-  if(y>.015&&u_camt>0.){ for(int i=0;i<2;i++){ float H=i==0?1.:1.7, S=i==0?.42:.3; vec2 p=d.xz/(y+.14)*H; p=p*S+vec2(u_time*(i==0?.0052:.003),float(i)*.37); vec2 g=p*vec2(1.,1.35); vec2 id=floor(g); vec2 q=fract(g); float k=h(id+float(i)*31.);
-      if(k>.42){ vec2 off=(vec2(h(id+2.),h(id+5.))-.5)*.3; float sz=.62+.5*h(id+9.); vec2 w=(q-.5-off)/sz+.5; if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){ vec4 t=tap(vec2(w.x,w.y),u_layer); float al=t.a*smoothstep(.015,.17,y)*u_camt*(i==0?.95:.7); c=mix(c,t.rgb*u_cloud,al); } } } }
   o=vec4(c,1.);
 }`;
 const POSTV = HEAD + `layout(location=0) in vec2 a_p; out vec2 v; void main(){ v=a_p*.5+.5; gl_Position=vec4(a_p,0.,1.); }`;
@@ -122,7 +120,7 @@ export class GL {
     const g = this.g, e = this.env; this.cam = cam; g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.w, this.h); g.depthMask(true); g.disable(g.SCISSOR_TEST);
     g.clearColor(...e.hor, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.CULL_FACE); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, this.arr);
     this.view = m4.look(cam.eye, cam.at, cam.up || [0, 1, 0]); this.pr = m4.persp(cam.fov, this.asp, cam.near || .15, cam.far || 700); this.vp = m4.mul(this.pr, this.view);
-    if (!opt.nosky) { const { p, u } = this.P.sky; g.useProgram(p); g.disable(g.DEPTH_TEST); g.disable(g.BLEND); g.uniformMatrix4fv(u.ivp, false, m4.inv(this.vp)); g.uniform3fv(u.cam, cam.eye); g.uniform3fv(u.top, e.top); g.uniform3fv(u.mid, e.mid); g.uniform3fv(u.hor, e.hor); g.uniform3fv(u.low, e.low); g.uniform3fv(u.cloud, e.cloud); g.uniform1f(u.time, this.time); g.uniform1f(u.layer, NAMES.indexOf('cloud')); g.uniform1f(u.camt, e.clouds); g.uniform1f(u.stars, e.stars); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); }
+    if (!opt.nosky) { const { p, u } = this.P.sky; g.useProgram(p); g.disable(g.DEPTH_TEST); g.disable(g.BLEND); g.uniformMatrix4fv(u.ivp, false, m4.inv(this.vp)); g.uniform3fv(u.cam, cam.eye); g.uniform3fv(u.top, e.top); g.uniform3fv(u.mid, e.mid); g.uniform3fv(u.hor, e.hor); g.uniform3fv(u.low, e.low); g.uniform1f(u.time, this.time); g.uniform1f(u.stars, e.stars); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); }
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); this.useWorld(this.vp, cam.eye); this.draws = 0;
   }
   useWorld(vp, eye) { const g = this.g, e = this.env, { p, u } = this.P.world; g.useProgram(p); this.u = u; g.uniformMatrix4fv(u.vp, false, vp); g.uniform3fv(u.cam, eye); g.uniform3fv(u.sun, e.sun); g.uniform3fv(u.sunc, e.sunc); g.uniform3fv(u.amb, e.amb); g.uniform3fv(u.ambg, e.ambg); g.uniform3fv(u.rim, e.rim); g.uniform1f(u.time, this.time); g.uniform1f(u.night, e.night); g.uniform3fv(u.fogc, e.fogc); g.uniform4f(u.fog, e.fog[0], 1 / (e.fog[1] - e.fog[0]), e.fog[2], -999); this.kind = -1; this.setKind(0); }

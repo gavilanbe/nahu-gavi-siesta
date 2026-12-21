@@ -1,0 +1,3 @@
+// node tools/lview.mjs nivel prefijo '[{"eye":[..],"at":[..]}]'
+import { open, ROOT } from './chrome.mjs'; const [, , lvl, pre, list, wh] = process.argv, [w, h] = (wh || '1500x850').split('x').map(Number);
+const { pg, url, close } = await open({ w, h }); await pg.goto(url + '/tools/lview.html'); try { await pg.waitForFunction('window.ready', { timeout: 15000 }); await pg.evaluate(n => load(n), lvl); let i = 0; for (const o of JSON.parse(list)) { const d = await pg.evaluate(o => shot(o), o); await pg.screenshot({ path: `${ROOT}/.shots/${pre}${i++}.png` }); } } catch (e) { console.log('ERR', e.message); } await close();
