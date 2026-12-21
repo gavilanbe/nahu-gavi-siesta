@@ -15,6 +15,7 @@ export function build() {
   T.mesa(blobPts(56, 10, 16, 16, 10, .1, 7), 4.6, { w: 1.5, mids: 1 }); T.mesa(blobPts(62, 5, 9.5, 9.5, 8, .08, 8), 9.4, { w: 1.4, mids: 1 });
   T.mesa(blobPts(-2, -47, 21, 11.5, 10, .07, 9), 3.6, { w: 1.3, mids: 1 }); T.mesa(blobPts(-43, -34, 14, 12, 9, .1, 10), 3.2, { w: 1.4, mids: 1 }); T.mesa(blobPts(47, -32, 13.5, 11.5, 9, .1, 12), 1.9, { w: 1.6 });
   // agua
+  T.pit([[20.9, -51], [20.6, -57], [19.6, -62], [21.6, -67], [28.4, -67], [30.4, -62], [29.3, -57], [29.2, -51]], .35, { w: 1.2, mids: 1, curve: false, fringe: false });
   const rio = (pts, w, b) => { const l = [], r = []; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], q = Math.hypot(dx, dz); l.push([p[0] + dz / q * w, p[1] - dx / q * w]); r.push([p[0] - dz / q * w, p[1] + dx / q * w]); }); return [...l, ...r.reverse()]; };
   const R1 = rio(RIO, 3.6), R2 = rio(SAL, 3.4); T.pit(R1, -2.5, { w: 2.2, soft: true, fringe: false }); T.pit(R2, -2.5, { w: 2.2, soft: true, fringe: false }); T.pit(BALSA, -3.4, { w: 3, soft: true, fringe: false });
   T.mesa(blobPts(5, 1, 3.4, 3.1, 7, .1, 3), .55, { w: 1.6, soft: true, fringe: false });
@@ -23,7 +24,7 @@ export function build() {
   // caminos y suelos
   T.road([[-7, 50], [-1, 47], [3, 43], [5, 36], [6, 28], [-2, 23], [-10, 20]], 3.8); T.road([[6, 29], [13, 26], [20, 19.5], [28, 16], [37, 14.8], [47, 12.5], [54, 12]], 3.4); T.road([[-15, 17], [-18, 6], [-17, -8], [-9, -20], [-5, -27], [-3, -38], [-2, -50]], 3.6); T.road([[-16, 14], [-23, 17], [-31, 22], [-38, 22.5], [-44, 19], [-50, 12]], 3.2); T.road([[-14, -14], [-22, -17], [-29, -23], [-35, -28], [-43, -34]], 3.2); T.road([[-6, -23], [6, -25], [18, -27], [31, -27], [40, -30.5], [47, -33]], 3.2);
   T.area(blobPts(-14, 21, 9, 8, 9, .08, 2), 'cobble', { edge: 1.2, scale: 2.2 }); T.area(blobPts(48, -33, 9.5, 8, 9, .1, 3), 'sand', { edge: 1.6, scale: 3.4 }); T.area(blobPts(-2, -52, 9, 5, 9, .08, 6), 'cobble', { edge: 1.2, scale: 2.2 }); T.area(blobPts(15, 58, 4.2, 3.4, 8, .06, 6), 'soil', { edge: .6, scale: 2.4 });
-  T.area(BALSA, 'sand', { edge: 1.2, scale: 3 }); T.area(R1, 'sand', { edge: 1, scale: 3 }); T.area(R2, 'sand', { edge: 1, scale: 3 });
+  T.area(BALSA, 'sand', { edge: 1.2, scale: 3 }); T.area(R1, 'sand', { edge: 1, scale: 3 }); T.area([[21.6, -55.5], [21, -62], [22.4, -65.6], [27.6, -65.6], [29, -62], [28.4, -55.5]], 'cobble', { edge: .8, scale: 2.4, curve: false }); T.area(R2, 'sand', { edge: 1, scale: 3 });
   T.build(); L.pool(BALSA, -.55, { depth: 2.6 }); L.pool(R1, -.55, { depth: 2.2, sc: [.01, .05] }); L.pool(R2, -.55, { depth: 2.2, sc: [.03, .03] });
 
   // --- el Abuelo: montaña con cara (párpados, cejas y quijada van aparte, animados)
@@ -34,9 +35,13 @@ export function build() {
   // bigote y barba de hierba y enredaderas
   // faro en la coronilla
   const faro = new Model('faro'); faro.info = { surf: 2 }; P.lathe(faro, [[5.2, -3], [4.9, .4], [4.0, .5]], { seg: 16, l: 'bricks', us: 9, vs: 2.4, c: '#cfc6c8' }); P.lathe(faro, Array.from({ length: 13 }, (_, i) => [lerp(3.7, 2.35, i / 12), .5 + i * 1.35]), { seg: 16, l: 'plaster', us: 6, vs: 4, c: (u, v) => Math.floor(v * 12 / 2.4) % 2 ? '#d2483e' : '#fff2dc' }); P.lathe(faro, [[2.3, 16.6], [3.3, 17.2], [3.4, 17.6], [2.6, 17.7]], { seg: 16, l: 'planks', us: 9, vs: 2, c: '#a8785a' }); L.put(faro, 0, 42.6, -84, { col: null }); L.mark('faro', 0, -84, 0, 42.6);
+  // cascada: brota del carrillo del Abuelo, cae por delante de una cueva
+  const vis = new Model('visera'); vis.range = 12; vis.aos = 8; vis.info = { tri: .16, surf: SURF.stone }; vis.sdf({ body: [[disp(SUB(U(1.2, box([25, 12.2, -61.6], [6.4, 2.4, 5.6], 1.6), ell([20.2, 9.6, -57.6], [2.0, 4.4, 1.9]), ell([29.9, 9.6, -57.6], [2.0, 4.4, 1.9]), ell([20.0, 3, -57.4], [1.5, 5, 1.6]), ell([30.0, 3, -57.4], [1.5, 5, 1.6])), ell([25, 14.9, -58.5], [2.1, 1.3, 7]), .6), .5, .4), 0]], cell: .62, tris: 900, lo: [16.5, -1.5, -68.5], hi: [33.5, 16.5, -54.5], paint: [{ c: (x, y, z, n) => mixc([.70, .64, .74], [1.12, 1.06, 1.0], clamp(.42 + y / 26 + noise2(x * .3, y * .3) * .25)), l: 'rock', tri: 1 }, { nf: (n, c) => n[1] > .7 && c[1] > 12, c: '#d9f08c', l: 'grass', tri: 1 }] }); L.put(vis, 0, 0, 0, {});
+  { const S = [[-66.5, 15.6, 1.3], [-63, 14.35, 1.7], [-59, 13.95, 1.95], [-56.1, 13.75, 2.1], [-55.0, 13.1, 2.2], [-54.4, 11.4, 2.3], [-54.0, 8, 2.45], [-53.75, 4, 2.6], [-53.6, .4, 2.8], [-53.55, -.6, 2.9]], N = 6; let d = 0; const R = S.map(([z, y, w], i) => { if (i) d += Math.hypot(z - S[i - 1][0], y - S[i - 1][1]); return Array.from({ length: N + 1 }, (_, k) => { const u = k / N * 2 - 1; return L.vert([25 + u * w, y - u * u * .12, z - (1 - u * u) * -.35], [0, .3, 1], [k / N * 1.6, d / 5], i > 7 ? [1.5, 1.6, 1.65] : [1.05, 1.2, 1.3], .93 - Math.abs(u) ** 6 * .5, 25, { unlit: .7 }); }); }); for (let i = 0; i + 1 < R.length; i++) for (let k = 0; k < N; k++) { const o = { ds: 1, nocol: 1, noshadow: 1, sc: [0, -.55] }; L.tri([R[i][k], R[i + 1][k], R[i + 1][k + 1]], 5, o); L.tri([R[i][k], R[i + 1][k + 1], R[i][k + 1]], 5, o); } }
+  for (const [x, z, h] of [[21.6, -63.4, .9], [22.6, -64.9, .6], [28.6, -62.2, .75], [21.2, -59.6, .5]]) { L.put(P.seta('#7fe0d8', h, h * .9), x, null, z, { unlit: .85 }); L.lamp(x, L.h(x, z) + h + .5, z, 9, [.42, .82, .86]); }
   // --- casas
-  const kids = (c, x, z, yaw, y = null, s = 1) => { const m = L.put(c, x, y, z, { yaw, s, col: null }); const p = [m[12], m[13], m[14]]; L.drum(p[0], p[1], p[2], 3.35 * s, 3.4 * s, 12, SURF.stone, false); L.drum(p[0], p[1] + 3.35 * s, p[2], 3.95 * s, .5 * s, 12, SURF.cloth); return m; };
-  kids(P.casa('#d8483c', '#fff1d8', '#ffe9c4', 1, 3.1, 1), -11, 57, .55, 3.3); kids(P.casa('#3f7fc0', '#fff1d8', '#ffe2d2', 2, 3.1, -1), -25, 29, 1.75); kids(P.casa('#e0a030', '#fff6e0', '#e8f0d8', 3, 3.1, 1), -27, 1, 1.5); kids(P.casa('#7a5ab0', '#ffe9b8', '#ffeccc', 4, 3.1, -1), 28, 3, -1.9, null, .94);
+  const kids = (c, x, z, yaw, y = null, s = 1, lean = 1) => { const m = L.put(c, x, y, z, { yaw, s, col: null }); const p = [m[12], m[13], m[14]]; L.drum(p[0], p[1], p[2], 3.35 * s, 3.45 * s, 12, SURF.stone, false); P.gorroCol(L, m, 3.1, lean); return m; };
+  kids(P.casa('#d8483c', '#fff1d8', '#ffe9c4', 1, 3.1, 1), -11, 57, .55, 3.3); kids(P.casa('#3f7fc0', '#fff1d8', '#ffe2d2', 2, 3.1, -1), -25, 29, 1.75, null, 1, -1); kids(P.casa('#e0a030', '#fff6e0', '#e8f0d8', 3, 3.1, 1), -27, 1, 1.5); kids(P.casa('#7a5ab0', '#ffe9b8', '#ffeccc', 4, 3.1, -1), 28, 3, -1.9, null, .94, -1);
   L.put(P.casaNana(), -57, null, 14, { yaw: 1.65, col: null }); L.drum(-57, 5.4, 14, 4.0, 3.3, 14, SURF.cloth, false); L.drum(-57, 8.7, 14, 3.1, 1.2, 12, SURF.cloth); L.mark('nana', -48.6, 18.5, 1.7);
   // --- mobiliario
   L.put(P.puente(9.6, 2.7, .9), 20.6, -.15, 19.2, { yaw: .36 }); L.put(P.puente(9.8, 2.7, .9), 19, -.12, -27, { yaw: .02 });
@@ -59,6 +64,13 @@ export function build() {
   L.scatter(60, 23, [-20, -58, 60, 60], (x, z, r) => { const h = L.h(x, z); if (h > -.5 || h < -1.0) return false; L.tuft(x, z, 'reed', r.range(1.3, 1.9), 1.2, '#fff', h); });
   for (const [x, z, c, h, s] of [[-30, 14, '#e2503c', .8, .7], [-31.3, 15, '#f2a83c', .5, .45], [35, 26, '#e2503c', .7, .6], [-20, -28, '#8a5ac0', .9, .8], [-21.6, -28.6, '#e2503c', .5, .45], [26, 58, '#f2a83c', .7, .7]]) L.put(P.seta(c, h, s), x, null, z);
   // marcas
-  L.mark('inicio', 4, 53, 2.9).mark('puertaFaro', 0, -56, 0, 3.6).mark('camaHuerta', -45, -36, .8).mark('camaCala', 49, -35, -.75).mark('pausa1', 10.5, 44, 2.6).mark('pausa2', -20, 10, 1).mark('pausa3', 43, 17, -1.2).mark('pausa4', -30, -31, 1.4);
+  L.mark('inicio', 4, 53, 2.9).mark('puertaFaro', 0, -56, 0, 3.6).mark('camaHuerta', -45, -36, .8).mark('camaCala', 49, -35, -.75).mark('pausa1', 9.4, 47.6, -.75).mark('pausa2', -21, 9, 1).mark('pausa3', 50, 17.5, -1.7).mark('pausa4', -19.5, -27.5, -.55);
+  for (const k of [1, 2, 3, 4]) { const [x, y, z, a] = L.marks['pausa' + k]; L.put(P.percha(), x, y, z, { yaw: a }); }
+  // ovejas, zetas, enemigos
+  L.list('ovejas', [61, 4, 0], [-33, 35, 0], [32, 52, 0], [-64, 1, 0], [36, -46, 0]);
+  L.list('zetas', [4.3, 47.5], [4.6, 44.4], [5, 41], [5.6, 37.5], [6.4, 33], [15, 58.4], [16.6, 57.2], [-19, 44.6], [-16.4, 43.2], [20.6, 19.2, 1.0], [23.6, 18.1, .7], [17.6, 20.3, .7], [19, -27, .95], [-9, 26.5, 2.4], [-28, 20.4], [-33.6, 22.5], [-38.4, 22.6], [-44.4, 19.4], [-62, 9, 0], [-60, -4, 0], [-66, -2, 0], [38.6, 14.8], [43, 13.8], [47.4, 12.6], [66, 9, 0], [58, 1, 0], [-29, -23.4], [-34, -27.4], [-40, -38], [-50, -31], [33, -28], [38, -30], [53, -37], [44, -39], [-6, -30], [-3.4, -34.6], [-8, -50], [4, -50], [22.6, -61], [27.4, -61], [25, -64.6]);
+  L.listAt('zetas', [-2, -.4, 6], [9.6, -.4, -4], [23, -.4, -44], [30, -.4, 31], [-11, 9.5, 57], [-25, 6.2, 29], [-27, 6.2, 1], [28, 5.8, 3]);
+  L.list('despertaton', [-20, -13], [31, 27], [45, -26]).list('trompetijo', [9, 17], [-33, -22], [27, -15]);
+  L.mark('nana0', -45.5, 15.8, 1.9).mark('isla', 4.2, .2, 0).mark('baba', 25, -63, 0).mark('corral', -14, 21, -1.2).mark('abuelo', 0, -45.5, 0).mark('barrera', -17.5, 24, 1.2);
   L.extra = { rio: R1, sal: R2, balsa: BALSA }; return L.bake().save('cooked/modorra.bin');
 }

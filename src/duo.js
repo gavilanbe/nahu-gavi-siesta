@@ -11,6 +11,7 @@ export const MOUNT = {
   gun: { b: 'chest', p: [-.31, -.235, .10], r: [0, .0, 0], flat: 1 },
   crouch: { b: 'chest', p: [0, .32, -.27], r: [-.78, 0, 0] },
   swim: { b: 'chest', p: [0, .28, -.27], r: [-.95, 0, 0] },
+  cabeza: { b: 'head', p: [0, .455, -.05], r: [0, 0, 0] },
   tuck: { b: 'chest', p: [0, .30, -.27], r: [-.1, 0, 0] },
 };
 // matriz → posición + base; mezcla y reortonormaliza
