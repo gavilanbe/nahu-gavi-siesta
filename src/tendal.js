@@ -1,6 +1,6 @@
 // Opciones y mandos de la portada: una sábana tendida con pinzas que cae de arriba y se queda al aire, con el sol detrás.
 import { Lona, Cuerda } from './tela.js'; import { Pano, pieza } from './pano.js'; import { Teatro } from './teatro.js'; import { m4, clamp, lerp, damp, smooth, sin, cos, abs, PI, Spring, noise2 } from './math.js'; import { H } from './ui.js';
-const EST = { opciones: { l: 'sheet', c: [.42, .40, .92], tono: [.50, .47, 1.0], x: -84, W: 326, n: 5, per: [172, 34] }, mandos: { l: 'sheet', c: [.60, .34, .74], tono: [.70, .44, .84], x: 0, W: 512, n: 7 } }, ALZA = 330, K = .955;
+const EST = { opciones: { l: 'sheet', c: [.42, .40, .92], tono: [.50, .47, 1.0], x: -84, W: 326, n: 5, per: [172, 34] }, mandos: { l: 'sheet', c: [.24, .44, .78], tono: [.30, .52, .88], x: 0, W: 512, n: 7 } }, ALZA = 330, K = .955;
 export class Tendal {
   constructor(G) { this.G = G; this.P = []; this.a = null; this.t = 0; this.gp = new Spring(0, 90, 5); this.pesa = 0; this.so = new Cuerda(G.gl, 44, { l: 'rope', c: [1.05, .86, .58], k: 7, e: .10 }); }
   // tiende la página P, o recoge la que haya
