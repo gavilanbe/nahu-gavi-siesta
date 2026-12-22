@@ -60,14 +60,14 @@ vec3 niebla(vec3 c, vec3 P, float d, bool suma){ float f=clamp((d-u_fog.x)*u_fog
 export const VS = HEAD + DEF + `
 layout(location=5) in vec4 a_s;
 uniform mat4 u_vp; uniform vec3 u_cam; uniform vec2 u_scroll; uniform vec4 u_tint;
-out vec2 v_uv; out vec4 v_c; out vec4 v_s; flat out float v_l; out vec3 v_w; out vec3 v_n; out vec3 v_rp; out vec3 v_rn; flat out float v_tri; out float v_em;
+out vec2 v_uv; centroid out vec4 v_c; centroid out vec4 v_s; flat out float v_l; out vec3 v_w; out vec3 v_n; out vec3 v_rp; out vec3 v_rn; flat out float v_tri; out float v_em;
 void main(){
   vec4 p; vec3 n; deforma(p,n,v_tri,v_em); vec4 w=u_m*p; v_w=w.xyz; v_n=mat3(u_m)*n; v_rp=a_p; v_rn=a_n.xyz;
   v_c=a_c*u_tint; v_s=vec4(a_s.rgb*u_tint.rgb,a_s.a); v_uv=a_uv+u_scroll; v_l=float(a_m.x); gl_Position=u_vp*w;
 }`;
 
 export const FS = (NMAT) => HEAD + `
-in vec2 v_uv; in vec4 v_c; in vec4 v_s; flat in float v_l; in vec3 v_w; in vec3 v_n; in vec3 v_rp; in vec3 v_rn; flat in float v_tri; in float v_em;
+in vec2 v_uv; centroid in vec4 v_c; centroid in vec4 v_s; flat in float v_l; in vec3 v_w; in vec3 v_n; in vec3 v_rp; in vec3 v_rn; flat in float v_tri; in float v_em;
 uniform sampler2DArray u_tex, u_nrm; uniform sampler2D u_dep, u_scn; uniform vec4 u_mat[${NMAT}];
 uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_skyh, u_skyt; uniform float u_time, u_night, u_cut, u_tri, u_fade, u_soft, u_cloud, u_hdr, u_sunk; uniform vec4 u_flash, u_zp, u_roca; uniform int u_kind, u_lit, u_skin, u_hd; uniform vec2 u_scroll2, u_res;
 out vec4 o;
@@ -93,10 +93,10 @@ vec3 marco(vec3 N, vec3 P, vec2 uv, vec2 s){
   float m=max(dot(T,T),dot(B,B)); if(m<1e-14) return vec3(0.); m=inversesqrt(m); return T*m*s.x+B*m*s.y;
 }
 void main(){
-  int hd=u_hd; vec4 t, r=vec4(.5,.5,0.,1.); vec3 N=normalize(v_n), V=u_cam-v_w; float d=length(V); V/=max(d,1e-4); vec3 G=vec3(0.); int L=int(v_l+.5); vec4 M=L<${NMAT}?u_mat[L]:vec4(0.);
+  int hd=u_hd; vec4 t, r=vec4(.5,.5,0.,1.); vec3 N=v_n; if(dot(N,N)<1e-4) N=cross(dFdx(v_w),dFdy(v_w))+vec3(0.,1e-6,0.); N=normalize(N); vec3 V=u_cam-v_w; float d=length(V); V/=max(d,1e-4); vec3 G=vec3(0.); int L=int(v_l+.5); vec4 M=L<${NMAT}?u_mat[L]:vec4(0.);
   bool bul=hd==1&&M.y>0.&&u_kind<3&&d<70.;
   if(v_tri>.5){
-    vec3 b=pow(abs(normalize(v_rn)),vec3(5.)); b/=b.x+b.y+b.z; vec3 p=v_rp*(v_tri>1.001?v_tri-1.:u_tri); p.y=-p.y;
+    vec3 b=pow(abs(normalize(v_rn+vec3(0.,1e-5,0.))),vec3(5.)); b/=b.x+b.y+b.z; vec3 p=v_rp*(v_tri>1.001?v_tri-1.:u_tri); p.y=-p.y;
     t=lee(p.zy,v_l)*b.x+lee(p.xz,v_l)*b.y+lee(p.xy,v_l)*b.z;
     if(v_tri>1.001){ vec3 q=p*.29+.31; vec3 m=lee(q.zy,v_l).rgb*b.x+lee(q.xz,v_l).rgb*b.y+lee(q.xy,v_l).rgb*b.z; t.rgb*=.58+.42*dot(m,LU)/.47; }
     if(bul&&u_skin==0){ vec4 x=texture(u_nrm,vec3(p.zy,v_l)), y=texture(u_nrm,vec3(p.xz,v_l)), z=texture(u_nrm,vec3(p.xy,v_l)); r=x*b.x+y*b.y+z*b.z; vec2 a=x.xy-.5, c=y.xy-.5, e=z.xy-.5; G=vec3(0.,-a.y,a.x)*b.x+vec3(c.x,0.,c.y)*b.y+vec3(e.x,-e.y,0.)*b.z; G*=2.; }
@@ -157,7 +157,7 @@ void main(){
   if(u_soft>0.){ float zb=lin(texelFetch(u_dep,ivec2(gl_FragCoord.xy),0).r), zs=lin(gl_FragCoord.z); al*=smoothstep(0.,1.,(zb-zs)/u_soft); }
   if(u_hdr<1.) c=mix(min(c,vec3(1.)),c,max(v_em,u_hdr)); // las partículas no deslumbran salvo que se diga
   c=mix(c,u_flash.rgb,u_flash.a);
-  c=niebla(c,v_w,f,u_kind==4);
+  c=niebla(c,v_w,f,u_kind==4); if(!(dot(c,c)<1e6)) c=vec3(.5); c=clamp(c,0.,6.);
   o=vec4(c,al);
 }`;
 
@@ -179,8 +179,8 @@ in vec3 v_a; in vec3 v_s; in vec3 v_w; in float v_h; in float v_k; uniform vec3 
 ` + LUZ + NIEBLA + `
 void main(){
   vec3 V=v_w-u_cam; float d=length(V); float sh=sombra(v_w,vec3(0.,1.,0.),1.); if(u_cloud>0.&&u_sh>0.){ vec2 q=v_w.xz*.0052+u_time*vec2(.0036,.0021); sh*=1.-u_cloud*smoothstep(.50,.66,texture(u_tex,vec3(q,RUIDO)).r); }
-  vec3 alb=mix(u_raiz,u_punta,smoothstep(.1,1.,v_h))*2.*(1.+v_k); float oc=mix(.62,1.12,smoothstep(0.,.75,v_h)); float b=pow(max(dot(V/d,u_sun),0.),3.);
-  vec3 c=alb*(v_a*oc+v_s*sh*u_sunk*oc*(1.+b*1.3*v_h)); c=mix(c,c*vec3(.30,.38,.78),u_night); o=vec4(niebla(c,v_w,d,false),1.);
+  vec3 alb=mix(u_raiz,u_punta,smoothstep(.1,1.,v_h))*2.*(1.+clamp(v_k,-.4,.4)); float oc=mix(.62,1.12,smoothstep(0.,.75,v_h)); float b=pow(max(dot(V/d,u_sun),0.),3.);
+  vec3 c=alb*(v_a*oc+v_s*sh*u_sunk*oc*(1.+b*1.3*clamp(v_h,0.,1.))); c=mix(c,c*vec3(.30,.38,.78),u_night); o=vec4(niebla(c,v_w,d,false),1.);
 }`;
 
 // ---- cielo: degradado, halo del sol, estrellas y nubes altas

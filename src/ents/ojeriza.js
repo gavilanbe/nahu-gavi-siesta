@@ -45,7 +45,7 @@ export class SolC extends Npc {
   golpe() { this.ay = .42; this.a.sq.kick(-3.4); this.cl = Math.max(-.5, this.cl - .10); }
   think(dt) { this.ay = Math.max(0, this.ay - dt); this.cl = damp(this.cl, this.cl0 || 0, 5, dt); Object.assign(this.a.a, { cl: this.cl, pull: this.tir, sin: this.sin, hondo: this.hondo || 0, sonr: this.sonr }); { const c = this.G.cam.eye, d = hyp(c[0] - this.p[0], c[2] - this.p[2]); this.cerca = damp(this.cerca ?? 1, this.G.mode === 'play' ? clamp((d - 7) / 6, .12, 1) : 1, 8, dt); } const p = this.mirar || [this.G.pl.p[0], this.G.pl.p[1] + 1, this.G.pl.p[2]], h = this.a.at('body', [0, 1, 4]), a = wrap(hacia(h, p) - this.yaw_), e = Math.atan2(p[1] - h[1], hyp(p[0] - h[0], p[2] - h[2])); this.lx = damp(this.lx, clamp(a * 1.5, -1, 1), 4, dt); this.ly = damp(this.ly, clamp(e * 1.6, -1, 1), 4, dt); if (!this.busy && !this.fijo) this.a.mood(this.ay > 0 ? { mood: 'shut', ang: -1 } : { ...this.mood0, lx: this.lx, ly: this.ly }); }
   draw() { this.a.draw(this.cerca < .98 ? { fade: this.cerca } : {}); }
-  drawFx(gl, fx) { const b = this.a.at('body', [0, 0, -3]), s = this.s / .8, X = [cos(this.yaw_), 0, -sin(this.yaw_)], Y = [0, 1, 0], k = 15 * s * (1 + sin(this.t * 1.3) * .03), q = (i, j) => v3.add(b, v3.add(v3.mul(X, i * k), v3.mul(Y, j * k))); fx.ad.quad(q(-1, -1), q(1, -1), q(1, 1), q(-1, 1), [2, 1.35, .55], .42 * (this.halo ?? 1) * (this.cerca ?? 1), TILE.blob); }
+  drawFx(gl, fx) { const b = this.a.at('body', [0, 0, -3]), s = this.s / .8, X = [cos(this.yaw_), 0, -sin(this.yaw_)], Y = [0, 1, 0], k = 15 * s * (1 + sin(this.t * 1.3) * .03), q = (i, j) => v3.add(b, v3.add(v3.mul(X, i * k), v3.mul(Y, j * k))); fx.ad.quad(q(-1, -1), q(1, -1), q(1, 1), q(-1, 1), [2, 1.35, .55], .42 * (this.halo ?? 1) * (this.cerca ?? 1), TILE.halo); }
 }
 export const tubos = L => L.lists.sombra.forEach((v, i) => L.add(new Tubo([v[0], 0, v[2]], { k: 'tubo' + i })));
 // ---- la Sorbona. Licenciada
@@ -110,7 +110,7 @@ export class Jefa extends Npc {
   }
   // --- recibe
   golpe(kind, dir) {
-    const G = this.G, A = this.asp; if (this.inm > 0 || !this.barra) return; this.inm = 1.2; this.dn++; this.rulo(); G.stop(.12); G.cam.shake(.4, .35); this.a.flash = 1; this.a.sq.kick(-8); G.snd.play('golpe', { p: this.p, r: .8 }); G.snd.play('grito_ojeriza', { p: this.p, v: .8 });
+    const G = this.G, A = this.asp; if (this.inm > 0 || !this.barra) return; this.inm = 1.2; this.dn++; this.rulo(); G.stop(.12); G.cam.shake(.4, .35); this.a.flash = .8; this.a.sq.x = .82; this.a.sq.kick(4); this.empuje(dir, 5); G.snd.play('golpe', { p: this.p, r: .8 }); G.snd.play('grito_ojeriza', { p: this.p, v: .8 });
     if (this.fase === 1) { A.vul = false; A.a.flash = 1; A.a.sq.kick(-9); A.gordo = this.dn * .16; G.fx.hit(A.saco(), dir, 1.6); G.fx.stuffing(A.saco(), 16, 1.2); if (this.dn >= 3) return this.revienta(); this.set('hit', { fade: .05 }); this.go('toca'); if (this.dn === 1) G.bark(this, '¡La *bolsa* no! ¡Que está *llena*!', 1.1); else G.bark(this, '¡Mis *rulos*!', .9); return; }
     G.fx.hit([this.p[0], this.p[1] + 1.4, this.p[2]], dir, 1.6); G.fx.feathers([this.p[0], this.p[1] + 1.6, this.p[2]], 16, [.9, .62, .38]); if (this.dn >= 2) return this.agarra(); this.go('sube'); this.set('hit', { fade: .05 }); G.bark(this, '¡No me he *caído*! ¡He *bajado*!', 1.1);
   }
