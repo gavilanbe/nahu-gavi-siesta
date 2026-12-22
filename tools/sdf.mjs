@@ -86,7 +86,7 @@ export class Model {
   constructor(name, bones = {}) { this.name = name; this.bones = Object.keys(bones); this.par = []; this.piv = []; for (const k of this.bones) { const [p, x, y, z] = bones[k]; this.par.push(p === null ? -1 : this.bones.indexOf(p)); this.piv.push([x, y, z]); } this.v = []; this.i = []; this.g = []; this.info = {}; }
   bone(b) { if (b === undefined) return 0; const i = typeof b === 'number' ? b : this.bones.indexOf(b); if (i < 0) throw new Error(this.name + ': hueso ' + b); return i; }
   vert(p, n, uv, c, a, layer, b0 = 0, b1 = 0, w = 1, tri = 0) { this.v.push([p, n, uv, c, a, layer, b0, b1, w, tri]); return this.v.length - 1; }
-  group(k = 0, o = {}) { const l = this.g[this.g.length - 1]; if (l && l.k === k && !!l.ds === !!o.ds && !o.sc && !l.sc) return; this.g.push({ s: this.i.length, n: 0, k, ...o }); }
+  group(k = 0, o = {}) { const l = this.g[this.g.length - 1]; if (l && l.k === k && !!l.ds === !!o.ds && !o.sc && !l.sc && !!l.capa === !!o.capa) return; this.g.push({ s: this.i.length, n: 0, k, ...o }); }
   end() { const G = this.g; for (let i = 0; i < G.length; i++) G[i].n = (i + 1 < G.length ? G[i + 1].s : this.i.length) - G[i].s; this.g = G.filter(g => g.n); }
   // body: [f, hueso, k] ...; paint: [{f?, c, l, tri}] en orden (el último que contiene al punto manda)
   sdf({ body, sub, cell = .04, tris = 400, paint, lo, hi, keep, ao = 1, soft = .03, uv, crease = 0, shade = 1, k = 0, xf, cal = this.cal || CAL }) {

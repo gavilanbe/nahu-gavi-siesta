@@ -18,7 +18,7 @@ export class Rig {
   compute() {
     const { par, piv } = this.M, o = this.out; for (let i = 0; i < this.n; i++) {
       const k = i * 3, p = par[i], a = piv[i], b = p < 0 ? [0, 0, 0] : piv[p]; m4.trs([a[0] - b[0] + this.pos[k], a[1] - b[1] + this.pos[k + 1], a[2] - b[2] + this.pos[k + 2]], [this.rot[k], this.rot[k + 1], this.rot[k + 2]], [this.scl[k], this.scl[k + 1], this.scl[k + 2]], this.L);
-      const W = this.W[i]; if (p < 0) W.set(this.L); else m4.mul(this.W[p], this.L, W); const tx = W[12] - W[0] * a[0] - W[4] * a[1] - W[8] * a[2], ty = W[13] - W[1] * a[0] - W[5] * a[1] - W[9] * a[2], tz = W[14] - W[2] * a[0] - W[6] * a[1] - W[10] * a[2], j = i * 12;
+      const W = this.W[i]; if (p < 0) W.set(this.L); else m4.mul(this.W[p], this.L, W); if (this.soft) this.soft[i]?.paso(W, this.E); const tx = W[12] - W[0] * a[0] - W[4] * a[1] - W[8] * a[2], ty = W[13] - W[1] * a[0] - W[5] * a[1] - W[9] * a[2], tz = W[14] - W[2] * a[0] - W[6] * a[1] - W[10] * a[2], j = i * 12;
       o[j] = W[0]; o[j + 1] = W[4]; o[j + 2] = W[8]; o[j + 3] = tx; o[j + 4] = W[1]; o[j + 5] = W[5]; o[j + 6] = W[9]; o[j + 7] = ty; o[j + 8] = W[2]; o[j + 9] = W[6]; o[j + 10] = W[10]; o[j + 11] = tz; }
     return o;
   }
