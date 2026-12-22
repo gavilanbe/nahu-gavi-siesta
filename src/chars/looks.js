@@ -21,6 +21,7 @@ Object.assign(EYE, {
   expres: { skin: '#b8d468', iris: '#c8641e', line: '#3a4a1c', irisR: .42, pupilR: .16, conv: 1.1, veins: 1 },
   tenor: { skin: '#e0a03c', iris: '#e8b81e', line: '#3a1410', irisR: .56, pupilR: .28, conv: 1, veins: 1 },
   cuervo: { skin: '#3c3a5c', iris: '#ffd23c', line: '#14122a', irisR: .62, pupilR: .34, conv: .8 },
+  marmota: { skin: '#6e452c', iris: '#a8642c', line: '#2a140c', irisR: .58, pupilR: .32, conv: .5, veins: 1 }, liron: { skin: '#33242c', iris: '#7a4420', line: '#1a1014', irisR: .74, pupilR: .50, conv: .5, veins: 1 }, tronco: { skin: '#cf9a60', iris: '#5f9a3e', line: '#24160c', irisR: .56, pupilR: .30, conv: .5 },
   gallina: { skin: '#e8d0b0', iris: '#a8642c', line: '#4a2418', irisR: .56, pupilR: .34, conv: .6 },
   pato: { skin: '#f8c42a', iris: '#2c5a9c', line: '#8a5a10', irisR: .60, pupilR: .40, conv: .4 },
   molinero: { skin: '#d8a070', iris: '#5a8ac0', line: '#4a2a18', irisR: .56, pupilR: .34, conv: .5 },
