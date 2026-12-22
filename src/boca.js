@@ -1,14 +1,15 @@
 // Boca pintada en marcha, como los ojos: una lámina pegada a la cara. Dice vocales y también lleva la expresión.
 // Medidas en unidades de 64 con el centro de los labios en (32, 22).
-import { clamp, lerp } from './math.js';
+import { clamp, lerp } from './math.js'; import { Cara } from './caras.js';
 const CX = 32, CY = 22;
 // vocal → [abierta, ancha (−1 redonda, 1 estirada), dientes]
 export const VOCAL = { a: [1, .12, .55], e: [.58, .62, .85], i: [.30, .95, 1], o: [.70, -.72, .15], u: [.36, -1, 0] };
-export class Boca {
-  constructor(gl, layer, o = {}) { this.gl = gl; this.layer = layer; this.c = document.createElement('canvas'); this.c.width = this.c.height = 256; this.x = this.c.getContext('2d'); this.x.scale(4, 4); this.st = { W: 18, linea: '#4a2018', gr: 3, f0: '#2e0a16', f1: '#7c2234', lengua: '#e8606e', dientes: 'fila', labio: null, puntadas: 0, abre: 1, ...o }; this.key = ''; this.set({}); }
+export class Boca extends Cara {
+  constructor(gl, m, o = {}) { super(gl, m, 1); this.st = { W: 18, linea: '#4a2018', gr: 3, f0: '#2e0a16', f1: '#7c2234', lengua: '#e8606e', dientes: 'fila', labio: null, puntadas: 0, abre: 1, ...o }; this.set({}); }
   // o abierta 0..1,2 · w ancho −1..1 · sm sonrisa −1..1 · di dientes 0..1 · as torcida −1..1
-  set({ o = 0, w = 0, sm = .4, di = 0, as = 0 }) {
-    const q = v => Math.round(v * 28) / 28, k = [q(o), q(w), q(sm), q(di), q(as)].join(); if (k === this.key) return; this.key = k; const x = this.x, S = this.st; x.clearRect(0, 0, 64, 64); o = Math.max(0, o) * S.abre;
+  set(p) { const N = this.m.px > .1 ? 36 : 18, q = v => Math.round(v * N); this.pide([q(p.o || 0), q(p.w || 0), q(p.sm ?? .4), q(p.di || 0), q(p.as || 0), N].join(), p); }
+  dibuja(x, { o = 0, w = 0, sm = .4, di = 0, as = 0 }) {
+    const S = this.st; o = Math.max(0, o) * S.abre;
     const red = Math.max(0, -w), W = Math.max(4.5, S.W * (w >= 0 ? 1 + .20 * w : 1 + .60 * w) * (1 - .06 * o)), yL = CY - sm * 6 + as * 3.4, yR = CY - sm * 6 - as * 3.4, ym = CY + sm * 4.4, hx = W * lerp(.62, 1, red), yc = (yL + yR) / 2, C = y => (y - .25 * yc) / .75, up = C(ym - o * (3.4 + 5 * red)), dn = C(ym + o * (25 - 3 * red)), a = CX - W, b = CX + W, ab = o > .07;
     const arriba = () => x.bezierCurveTo(CX - hx, up, CX + hx, up, b, yR), abajo = () => x.bezierCurveTo(CX + hx, dn, CX - hx, dn, a, yL); x.lineCap = x.lineJoin = 'round';
     if (S.labio) { x.strokeStyle = S.labio; x.lineWidth = S.gr * 2.5; x.beginPath(); x.moveTo(a, yL); arriba(); if (ab) { abajo(); x.closePath(); } x.stroke(); if (!ab) { x.beginPath(); x.moveTo(CX - W * .55, ym + 1.6); x.quadraticCurveTo(CX, ym + 4.6 + sm, CX + W * .55, ym + 1.6); x.lineWidth = S.gr * 1.6; x.stroke(); } }
@@ -20,6 +21,5 @@ export class Boca {
     x.strokeStyle = S.linea; x.lineWidth = S.labio ? S.gr * .6 : S.gr; if (!S.labio || !ab) { x.beginPath(); x.moveTo(a, yL); arriba(); if (ab) { abajo(); x.closePath(); } x.stroke(); }
     if (!S.labio && sm > .25) { x.lineWidth = S.gr * .8; const h = 2.2 + sm * 1.6; for (const [X, Y, s] of [[a, yL, -1], [b, yR, 1]]) { x.beginPath(); x.moveTo(X + s * .4, Y - h); x.quadraticCurveTo(X + s * 1.9, Y - h * .1, X + s * -.4, Y + h * .55); x.stroke(); } } // comisuras
     if (S.puntadas) { x.lineWidth = S.gr * .85; const P = t => { const u = 1 - t; return [u * u * u * a + 3 * u * u * t * (CX - hx) + 3 * u * t * t * (CX + hx) + t * t * t * b, u * u * u * yL + 3 * u * u * t * up + 3 * u * t * t * up + t * t * t * yR]; }; for (let i = 0; i < S.puntadas; i++) { const [X, Y] = P((i + .5) / S.puntadas), k = (i % 2 ? 1 : -1) * .7; x.beginPath(); x.moveTo(X - k, Y - 3.4); x.lineTo(X + k, Y + 3.2); x.stroke(); } }
-    this.gl.putLayer(this.layer, this.c);
   }
 }

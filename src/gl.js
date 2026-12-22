@@ -2,7 +2,7 @@
 //   sombras (dos mapas del sol) → begin: cielo y sólidos → opaco: copia de fondo y oclusión → agua, humo y luces
 //   → post: brillo, haces, lente y revelado → interfaz → end: al lienzo.
 import { m4, v3 } from './math.js';
-import { NAMES } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js';
+import { NAMES } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js'; import { Caras } from './caras.js';
 const { HEAD, MAXB } = SH; export { MAXB };
 export const EYES = NAMES.length, EYE_LAYERS = 100, STRIDE = 32, FONT0 = EYES + EYE_LAYERS, TEX = 256, NIV = 9;
 const NLAY = NAMES.length;
@@ -17,7 +17,7 @@ export class GL {
     const P = (v, f) => this.prog(v, f), Q = SH.POSTV; this.P = { world: P(SH.VS, SH.FS(NLAY)), sh: P(SH.SHV, SH.SHF), hier: P(SH.HV, SH.HF), sky: P(SH.SKYV, SH.SKYF), rel: P(Q, SH.RELIEVE), ao: P(Q, SH.AOF), aob: P(Q, SH.AOB), aom: P(Q, SH.AOM), down: P(Q, SH.DOWN), up: P(Q, SH.UP), haces: P(Q, SH.HACES), lente: P(Q, SH.LENTE), comp: P(Q, SH.COMP), fin: P(Q, SH.FINAL) };
     for (const k in this.P) { const { p, u } = this.P[k]; g.useProgram(p); for (const [n, i] of [['tex', 0], ['nrm', 1], ['smap', 2], ['dep', 3], ['scn', 4]]) if (u[n]) g.uniform1i(u[n], i); } g.useProgram(this.P.world.p); g.uniform4fv(this.P.world.u.mat, new Float32Array(NAMES.flatMap(n => MAT[n] || [0, .6, 0, 0])));
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    this.tiles(sheet, font); this.dyn = this.dynamic(60000); this.mapa();
+    this.tiles(sheet, font); this.caras = new Caras(this, EYES, EYE_LAYERS); this.dyn = this.dynamic(60000); this.mapa();
     this.env = { fogc: [.75, .85, .95], fog: [60, 220, .85], sun: v3.norm([.5, .8, .35]), sunc: [.55, .5, .4], amb: [.62, .66, .74], ambg: [.36, .32, .36], rim: [.18, .17, .14], top: [.16, .45, .85], mid: [.42, .72, .95], hor: [.85, .93, .95], low: [.6, .75, .8], cloud: [1, 1, 1], clouds: 1, stars: 0, night: 0, sat: 1.06, con: 1.03, tone: [1, 1, 1] };
     this.time = 0; this.dith = 0; this.sharp = 1.6; this.vig = .22; this.push = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; this.gust = [0, 0, 0, 0]; this.radial = 0; this.radc = [.5, .5]; this.golpe = 0; this.golpec = [.55, .10, .42]; this.lente = null; this.resize();
   }
@@ -32,12 +32,11 @@ export class GL {
     g.activeTexture(g.TEXTURE0); this.arr = mk(n); const pon = (i, d) => g.texSubImage3D(g.TEXTURE_2D_ARRAY, 0, 0, 0, i, T, T, 1, g.RGBA, g.UNSIGNED_BYTE, d);
     for (let i = 0; i < NLAY; i++) { const d = X.getImageData((i % 10) * T, Math.floor(i / 10) * T, T, T).data, m = Y.getImageData((i % 10) * T, Math.floor(i / 10) * T, T, T).data; for (let k = 3; k < d.length; k += 4) d[k] = m[k - 1]; pon(i, new Uint8Array(d.buffer)); }
     if (font) { const F = lee(font); for (let i = 0; i < NFONT; i++) { const d = F.getImageData((i % 10) * T, Math.floor(i / 10) * T, T, T).data; for (let k = 0; k < d.length; k += 4) d[k + 2] = d[k + 2]; pon(FONT0 + i, new Uint8Array(d.buffer)); } }
-    g.generateMipmap(g.TEXTURE_2D_ARRAY); this.nEye = 0;
+    g.generateMipmap(g.TEXTURE_2D_ARRAY);
     this.nrm = mk(NLAY); const f = g.createFramebuffer(), { p, u } = this.P.rel; g.bindFramebuffer(g.FRAMEBUFFER, f); g.useProgram(p); g.bindVertexArray(this.quad); g.viewport(0, 0, T, T); g.disable(g.DEPTH_TEST); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.bindTexture(g.TEXTURE_2D_ARRAY, this.arr); for (let i = 0; i < NLAY; i++) { g.framebufferTextureLayer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, this.nrm, 0, i); g.uniform1f(u.l, i); g.drawArrays(g.TRIANGLES, 0, 3); } g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(f); g.bindTexture(g.TEXTURE_2D_ARRAY, this.nrm); g.generateMipmap(g.TEXTURE_2D_ARRAY);
     this.media = NAMES.map((_, i) => { const d = X.getImageData((i % 10) * T, Math.floor(i / 10) * T, T, T).data, q = [0, 0, 0]; let c = 0; for (let k = 0; k < d.length; k += 52) { q[0] += d[k]; q[1] += d[k + 1]; q[2] += d[k + 2]; c += 255; } return q.map(v => v / c); });
   }
-  eyeLayer() { if (this.nEye >= EYE_LAYERS) this.nEye = 20; return EYES + this.nEye++; }
-  putLayer(layer, cv) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, this.arr); let c = cv; for (let l = 0; l < NIV; l++) { const s = TEX >> l; if (l) { const k = (this._m ||= [])[l] ||= (() => { const q = document.createElement('canvas'); q.width = q.height = s; return q.getContext('2d'); })(); k.clearRect(0, 0, s, s); k.drawImage(c, 0, 0, s, s); c = k.canvas; } g.texSubImage3D(g.TEXTURE_2D_ARRAY, l, 0, 0, layer, s, s, 1, g.RGBA, g.UNSIGNED_BYTE, c); } }
+  putLayer(layer, cv) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, this.arr); let c = cv; for (let l = 0; l < NIV; l++) { const s = TEX >> l; if (l) { const k = (this._m ||= [])[l] ||= (() => { const q = document.createElement('canvas'); q.width = q.height = s; return q.getContext('2d', { willReadFrequently: true }); })(); k.clearRect(0, 0, s, s); k.drawImage(c, 0, 0, s, s); c = k.canvas; } g.texSubImage3D(g.TEXTURE_2D_ARRAY, l, 0, 0, layer, s, s, 1, g.RGBA, g.UNSIGNED_BYTE, c); } }
   mapa() { const g = this.g, S = this.SM; this.smap = g.createTexture(); g.bindTexture(g.TEXTURE_2D_ARRAY, this.smap); g.texStorage3D(g.TEXTURE_2D_ARRAY, 1, g.DEPTH_COMPONENT24, S, S, 2); for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['COMPARE_MODE', 'COMPARE_REF_TO_TEXTURE'], ['COMPARE_FUNC', 'LEQUAL']]) g.texParameteri(g.TEXTURE_2D_ARRAY, g['TEXTURE_' + k], g[v]); this.fs = [0, 1].map(k => { const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTextureLayer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, this.smap, 0, k); g.drawBuffers([g.NONE]); g.readBuffer(g.NONE); return f; }); g.bindFramebuffer(g.FRAMEBUFFER, null); }
   resize() {
     const g = this.g, d = Math.min(devicePixelRatio || 1, 2), iw = innerWidth || 1280, ih = innerHeight || 720, cw = Math.min(iw, ih * 2.4), ch = Math.min(ih, iw / 1.5), W = Math.max(320, Math.round(cw * d)), H = Math.max(213, Math.round(ch * d)), st = this.canvas.style; this.canvas.width = W; this.canvas.height = H; this.W = W; this.H = H; st.width = cw + 'px'; st.height = ch + 'px'; st.left = (iw - cw) / 2 + 'px'; st.top = (ih - ch) / 2 + 'px'; // entre 3:2 y 2,4:1; fuera de ahí, franjas
@@ -73,7 +72,7 @@ export class GL {
   }
   comunes(u) { const g = this.g; if (u.time) g.uniform1f(u.time, this.time); if (u.push) g.uniform4fv(u.push, this.push.flat()); if (u.gust) g.uniform4fv(u.gust, this.gust); }
   drawSh(m, mat, o) { // en el mapa: solo lo macizo y lo recortado
-    const g = this.g, u = this.su; g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1f(u.wave, 0);
+    const g = this.g, u = this.su; if (m.cara) { this.caras.sale(m); g.uniform2f(u.cara, m.cara[0], m.cara[1]); } g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1f(u.wave, 0);
     if (m.sh && !o.kind && !o.partes) { g.bindVertexArray(m.sh.vao); g.uniform1f(u.cut, 0); g.drawElements(g.TRIANGLES, m.sh.a, g.UNSIGNED_INT, 0); if (m.sh.c) { g.uniform1f(u.cut, .5); g.drawElements(g.TRIANGLES, m.sh.c, g.UNSIGNED_INT, m.sh.a * 4); } return; }
     g.bindVertexArray(m.vao); for (const q of m.groups) { const k = o.kind ?? q.k; if (k > 1 || o.partes && !o.partes(q)) continue; g.uniform1f(u.cut, k === 1 ? q.cut || .5 : 0); g.drawElements(g.TRIANGLES, q.n, m.type, q.s * (m.type === g.UNSIGNED_INT ? 4 : 2)); }
   }
@@ -99,7 +98,7 @@ export class GL {
   // o: {lit, bones, tint, flash, tri, fade, scroll, cut, sin: no da sombra}
   draw(m, mat, o = {}, pass = null) {
     if (this.sm) { if (!o.sin && (o.fade ?? 1) > .5) this.drawSh(m, mat, pass ? { ...o, partes: pass } : o); return; }
-    const g = this.g, u = this.u; g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1i(u.lit, o.lit ? 1 : 0); g.uniform4fv(u.tint, o.tint || ONE); g.uniform4fv(u.flash, o.flash || ZERO); g.uniform1f(u.tri, o.tri || 1); g.uniform1f(u.fade, o.fade ?? 1);
+    const g = this.g, u = this.u; if (m.cara) { this.caras.sale(m); g.uniform2f(u.cara, m.cara[0], m.cara[1]); } g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1i(u.lit, o.lit ? 1 : 0); g.uniform4fv(u.tint, o.tint || ONE); g.uniform4fv(u.flash, o.flash || ZERO); g.uniform1f(u.tri, o.tri || 1); g.uniform1f(u.fade, o.fade ?? 1);
     g.bindVertexArray(m.vao);
     for (const q of m.groups) { if (pass && !pass(q)) continue; this.setKind(o.kind ?? q.k, !(q.ds || o.ds)); const s = q.sc || o.scroll || Z2; g.uniform2f(u.scroll, (s[0] * this.time) % 1, (s[1] * this.time) % 1); if (this.kind === 3) g.uniform2f(u.scroll2, (this.time * .021) % 1, (this.time * -.017) % 1); g.uniform1f(u.wave, q.wv || 0); g.uniform1f(u.cut, q.cut || .5); g.drawElements(g.TRIANGLES, q.n, m.type, q.s * (m.type === g.UNSIGNED_INT ? 4 : 2)); this.draws++; }
   }

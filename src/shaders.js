@@ -13,6 +13,7 @@ vec3 empuja(vec3 q, float s){ // lo blando se aparta de quien pasa y de las onda
   if(u_gust.w>0.){ vec2 d=q.xz-u_gust.xy; float l=length(d), f=exp(-pow((l-u_gust.z)*1.1,2.))*u_gust.w; q.xz+=d/(l+.1)*f*s; q.y-=f*s*.4; }
   return q; }
 vec2 viento(vec2 q){ float t=u_time*1.7+q.x*.35+q.y*.28; return vec2(sin(t)+sin(t*2.3+1.)*.4,cos(t*.8)*.6); }
+uniform vec2 u_cara; float capa(){ return a_m.x==250u?u_cara.x:a_m.x==251u?u_cara.y:float(a_m.x); } // los ojos y la boca, en el hueco que tenga cada cual
 void deforma(out vec4 p, out vec3 n, out float tri, out float em){
   p=vec4(a_p,1.); n=a_n.xyz; em=0.; tri=0.;
   if(u_skin==1){
@@ -26,7 +27,7 @@ void deforma(out vec4 p, out vec3 n, out float tri, out float em){
 // ---- mapa de sombras: solo profundidad
 export const SHV = HEAD + DEF + `
 uniform mat4 u_lvp; out vec2 v_uv; flat out float v_l; out float v_a;
-void main(){ vec4 p; vec3 n; float t,e; deforma(p,n,t,e); gl_Position=u_lvp*(u_m*p); gl_Position.z=max(gl_Position.z,-gl_Position.w); v_uv=a_uv; v_l=float(a_m.x); v_a=a_c.a; }`;
+void main(){ vec4 p; vec3 n; float t,e; deforma(p,n,t,e); gl_Position=u_lvp*(u_m*p); gl_Position.z=max(gl_Position.z,-gl_Position.w); v_uv=a_uv; v_l=capa(); v_a=a_c.a; }`;
 export const SHF = HEAD + `
 in vec2 v_uv; flat in float v_l; in float v_a; uniform sampler2DArray u_tex; uniform float u_cut;
 void main(){ if(u_cut>0.&&texture(u_tex,vec3(v_uv,v_l)).a*min(v_a*4.,1.)<u_cut) discard; }`;
@@ -63,7 +64,7 @@ uniform mat4 u_vp; uniform vec3 u_cam; uniform vec2 u_scroll; uniform vec4 u_tin
 out vec2 v_uv; centroid out vec4 v_c; centroid out vec4 v_s; flat out float v_l; out vec3 v_w; out vec3 v_n; out vec3 v_rp; out vec3 v_rn; flat out float v_tri; out float v_em;
 void main(){
   vec4 p; vec3 n; deforma(p,n,v_tri,v_em); vec4 w=u_m*p; v_w=w.xyz; v_n=mat3(u_m)*n; v_rp=a_p; v_rn=a_n.xyz;
-  v_c=a_c*u_tint; v_s=vec4(a_s.rgb*u_tint.rgb,a_s.a); v_uv=a_uv+u_scroll; v_l=float(a_m.x); gl_Position=u_vp*w;
+  v_c=a_c*u_tint; v_s=vec4(a_s.rgb*u_tint.rgb,a_s.a); v_uv=a_uv+u_scroll; v_l=capa(); gl_Position=u_vp*w;
 }`;
 
 export const FS = (NMAT) => HEAD + `

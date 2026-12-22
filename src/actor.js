@@ -4,7 +4,7 @@ import { clamp, lerp, damp, m4, Spring, wrap } from './math.js'; import { Interp
 export const K = (t, keys, e = x => x * x * (3 - 2 * x)) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const [a, u] = keys[i - 1], [b, v, f] = keys[i]; return lerp(u, v, (f || e)((t - a) / (b - a))); } return keys[keys.length - 1][1]; };
 export class Actor {
   constructor(gl, name) {
-    this.gl = gl; this.name = name; this.rig = new Rig(name); this.mesh = meshOf(gl, name); this.eyes = this.mesh.eye ? new Eyes(gl, this.mesh.eye, EYE[name] || {}) : null; const n = this.rig.n * 3; this.F = [new Float32Array(n), new Float32Array(n), new Float32Array(n)]; this.bt = 1; this.bd = 0; this.t = 0; this.anim = null; this.a = {}; this.mat = m4.id();
+    this.gl = gl; this.name = name; this.rig = new Rig(name); this.mesh = meshOf(gl, name); if (this.mesh.cara) this.mesh.de = this; this.eyes = this.mesh.eye ? new Eyes(gl, this.mesh, EYE[name] || {}) : null; const n = this.rig.n * 3; this.F = [new Float32Array(n), new Float32Array(n), new Float32Array(n)]; this.bt = 1; this.bd = 0; this.t = 0; this.anim = null; this.a = {}; this.mat = m4.id();
     this.face = { lx: 0, ly: 0, lid: 0, low: 0, ang: 0, mood: '', big: 1, mouth: 0 }; this.want = { ...this.face }; this.blink = 2 + Math.random() * 3; this.blinkT = -1; this.talk = 0; this.flash = 0; this.tint = [1, 1, 1, 1]; this.sq = new Spring(1, 320, 17); this.speed = 1; this.noblink = false; const F = FICHA[name]; this.int = F ? new Interprete(this, F) : null; // con ficha, del paso entre posturas se encarga un intérprete
   }
   play(anim, { fade = .12, speed = 1, restart = false, ...a } = {}) { this.a = { ...a }; this.speed = speed; if (this.anim === anim && !restart) return this; if (this.int) { this.int.cambia(fade > 0 && this.anim); this.anim = anim; this.t = 0; return this; } const r = this.rig, Z = this.Z || [r.rot, r.pos, r.scl]; for (let i = 0; i < Z[0].length; i++) this.F[0][i] = wrap(Z[0][i]); this.F[1].set(Z[1]); this.F[2].set(Z[2]); this.bt = 0; this.bd = this.anim ? fade : 0; this.anim = anim; this.t = 0; return this; }
@@ -17,6 +17,8 @@ export class Actor {
     if (this.fin) { const Z = this.Z ||= [r.rot.slice(), r.pos.slice(), r.scl.slice()]; Z[0].set(r.rot); Z[1].set(r.pos); Z[2].set(r.scl); this.fin(r, dt); } if (r.soft) { r.E.M = this.mat; r.E.I = m4.inv(this.mat); r.E.dt = dt; r.E.y = this.suelo ?? -1e9; }
     r.compute(); if (this.eyes) this.eyes.set({ ...f, lid: this.noblink ? f.lid : Math.max(f.lid, b) }); this.sq.step(dt); this.flash = Math.max(0, this.flash - dt * 6); return this;
   }
+  // para lo que se dibuja fuera del mundo (menús, créditos): la cara, al día y ya
+  repinta() { this.mesh.C?.forEach(c => c.pinta()); return this; }
   place(p, yaw = 0, s = 1, rx = 0, rz = 0) { const q = this.sq.x, w = 1 / Math.sqrt(Math.max(.2, q)); m4.trs(p, [rx, yaw, rz], [s * w, s * q, s * w], this.mat); return this; }
   draw(o = {}, partes = null) { this.gl.draw(this.mesh, this.mat, { lit: true, bones: this.rig.out, tri: MODELS[this.name].info.tri || 2, tint: this.tint, flash: this.flash > 0 ? [1, 1, 1, this.flash * .7] : null, ...o }, partes); }
   at(b, off) { return m4.pt(this.mat, this.rig.at(b, off)); }
