@@ -58,13 +58,23 @@ const O = {
   jump(r, t, a) { const k = clamp(t * 6); r.r('body', -.28 + t * .56); for (const s of S) { r.r('fl' + s, lerp(-1.25, -.35, smooth(.45, 1, t)) * k); r.r('bl' + s, lerp(1.15, .30, smooth(.55, 1, t)) * k); r.r('ear' + s, 0, 0, (.8 - t * .5) * X[s]); } r.r('head', .16 - t * .34); r.r('tail', -.5); },
   sleep(r, t, a) { const b = sin(a.tt * 1.6 + a.s); r.t('body', 0, -.24, 0); r.s('body', 1 + b * .03, 1 + b * .04, 1 + b * .02); r.r('head', .45 + b * .04, .3, .2); r.r('earL', 0, 0, -.35 + bache((a.tt * .15 + a.s * .1) % 1, .3, .34) * .7); r.r('earR', 0, 0, .35); for (const s of S) { r.r('fl' + s, -1.35); r.r('bl' + s, 1.35); } a.quieta = 1; },
 };
-// ---- el Abuelo es una montaña: solo tiene cara, y pesa. o: párpado, b: ceja [izq, der], z: hacia dentro (enfado) o hacia fuera (pena), g: guías del bigote
-const gesto = (r, a, { o = .42, lo = 0, b = [0, 0], z = 0, g = 0 }) => { const T = a.tt, q = sin(T * .8), op = a.open === undefined || a.open === .42 ? o : a.open; S.forEach((s, i) => { const x = X[s]; r.r('lid' + s, lerp(.92, -.30, op)); r.r('low' + s, lerp(-.34, .02, op) - lo * .34); r.t('brow' + s, 0, (b[i] + (a.brow || 0)) * 1.25 + q * .08 + a.gol * .55, 0); r.r('brow' + s, 0, 0, -z * .17 * x); const m = a.talk || 0; r.r('big' + s, 0, 0, (.05 * sin(T * .8 - .5) - m * .15 + g * .16) * x); r.t('big' + s, 0, q * .10 + m * .55 + g * .3, 0); }); r.t('jaw', 0, -(a.jaw || 0) * 8.8, 0); };
+// ---- el Abuelo es una montaña: solo tiene cara, y pesa. o: párpado, lo: sube el de abajo, b: cejas [izq, der], z: hacia dentro (enfado) o hacia fuera (pena), g: guías del bigote, t: ceja que se tuerce
+const gesto = (r, a, { o = .42, lo = 0, b = [0, 0], z = 0, g = 0, ab = 0 }) => {
+  const T = a.tt, q = sin(T * .8), op = (a.open ?? o) * (1 - (a.parp || 0)), m = a.talk || 0, cer = 1 - (a.jaw || 0); S.forEach((s, i) => { const x = X[s];
+    r.r('lid' + s, lerp(.92, -.52, op)); r.r('low' + s, lerp(-.34, .02, min(1, op)) - lo * .34); r.t('brow' + s, 0, (b[i] + (a.brow || 0)) * 1.9 + q * .10 + a.gol * 1.15, 0); r.r('brow' + s, 0, 0, -z * .34 * x - (b[i] - (b[0] + b[1]) / 2) * .16 * x);
+    r.r('big' + s, 0, 0, (.05 * sin(T * .8 - .5) + (m + ab * .6) * .17 + g * .24) * x); r.t('big' + s, 0, q * .12 + (m + ab) * .95 + g * .35 + a.gol * .22, 0); }); r.t('jaw', 0, -(a.jaw || 0) * 8.8 - (m * 3.5 + ab * 6) * cer, 0); };
 const A = {
-  idle(r, t, a) { const T = a.tt, u = (T * .071) % 1; gesto(r, a, { b: [bache(u, .30, .48) * .7, bache(u, .33, .46) * -.15] }); },
-  t_neutral(r, t, a) { gesto(r, a, { o: .44, b: [[.35, 0], [0, .45], [.1, .1]][alt(a, 3)] }); }, t_happy(r, t, a) { gesto(r, a, { o: .50, lo: 1.3, b: [.6, .6], z: -.4, g: 1 }); }, t_angry(r, t, a) { gesto(r, a, { o: .34, lo: .3, b: [-.75, -.75], z: 1, g: -.6 }); }, t_sad(r, t, a) { gesto(r, a, { o: .36, b: [.15, .15], z: -1.15, g: -1 }); },
-  t_surprise(r, t, a) { const k = entra(t, .3); gesto(r, a, { o: lerp(.42, 1, k), b: [1.35 * k, 1.35 * k], z: -.4 * k, g: .6 * k }); }, t_think(r, t, a) { gesto(r, a, { o: .40, b: [1.2, -.35], z: .3, g: .2 }); }, t_point(r, t, a) { A.t_neutral(r, t, a); }, t_shrug(r, t, a) { gesto(r, a, { o: .38, b: [.8, .8], z: -.7, g: -.4 }); },
-  t_sleepy(r, t, a) { const [c, j] = cabezada(a.tt, .16); gesto(r, a, { o: .30 * (1 - c) + .5 * j, b: [-.2 * c + j, -.2 * c + j], g: -.3 }); }, t_facepalm(r, t, a) { gesto(r, a, { o: .04, b: [-.2, -.2], g: -.5 }); },
+  // rumia, una ceja se le va sola y de vez en cuando suelta el aire por el bigote
+  idle(r, t, a) { const T = a.tt, u = (T * .071) % 1, v = (T * .093 + .4) % 1, f = bache(v, .1, .3); gesto(r, a, { o: .44 - .16 * f, b: [bache(u, .30, .48) * .8 - .1 * f, bache(u, .33, .46) * -.2 - .1 * f], g: .5 * bache(v, .22, .40) + .12 * sin(T * 23) * bache(v, .24, .38), ab: .05 * f }); },
+  t_neutral(r, t, a) { gesto(r, a, { o: .46, b: [[.55, -.1], [-.1, .65], [.15, .15]][alt(a, 3)] }); }, t_happy(r, t, a) { const h = sin(t * 9) * smooth(1.3, .2, t); gesto(r, a, { o: .52, lo: 1.35, b: [.75 + .2 * h, .75 + .2 * h], z: -.45, g: 1 + .3 * h }); },
+  t_angry(r, t, a) { const k = entra(t, .25); gesto(r, a, { o: .40, lo: .4, b: [-.72 * k, -.72 * k], z: 1.05 * k, g: -.7 * k }); }, t_sad(r, t, a) { gesto(r, a, { o: .34, b: [.25, .25], z: -1.05, g: -1 }); },
+  t_surprise(r, t, a) { const k = entra(t, .3) * (1 - .35 * smooth(1.4, 2.6, t)); gesto(r, a, { o: lerp(.42, 1.02, k), b: [1.25 * k, 1.25 * k], z: -.4 * k, g: .5 * k, ab: .18 * k }); }, t_think(r, t, a) { gesto(r, a, { o: .42, b: [1.05, -.4], z: .25, g: .15 + .2 * sin(t * 1.7) }); },
+  t_point(r, t, a) { gesto(r, a, { o: .62, b: [.5, .5], z: -.1, g: .3 }); }, t_shrug(r, t, a) { const k = entra(t, .3); gesto(r, a, { o: .36, b: [.95 * k, .95 * k], z: -.8 * k, g: -.5 * k }); },
+  t_sleepy(r, t, a) { const [c, j] = cabezada(a.tt, .16); gesto(r, a, { o: .32 * (1 - c) + .55 * j, b: [-.3 * c + .8 * j, -.3 * c + .8 * j], g: -.4 }); }, t_facepalm(r, t, a) { gesto(r, a, { o: .03, b: [-.45, -.45], z: .3, g: -.6 }); },
+  // el bostezo que abre la puerta, y el estornudo
+  bosteza(r, t, a) { const k = smooth(0, 1.6, t); gesto(r, a, { o: lerp(.42, .02, smooth(.3, 1.6, t)), b: [1.2 * k, 1.2 * k], z: -.5 * k, g: .9 * k, ab: k }); },
+  achis(r, t, a) { const k = entra(t, .06) * (1 - smooth(.35, 1.2, t)); gesto(r, a, { o: 0, lo: .8 * k, b: [-.9 * k, -.9 * k], z: .9 * k, g: 1.6 * k, ab: 1.15 * k }); },
+  sleep(r, t, a) { const b = sin(a.tt * 1.1), s = smooth(-.2, 1, b); gesto(r, a, { o: .02, b: [-.25 + .15 * s, -.25 + .15 * s], g: -.2 + 1.0 * s + .10 * sin(a.tt * 26) * s, ab: .16 * s }); },
 };
 for (const [o, k] of [[O, ['walk', 'jump']]]) for (const n of k) o[n].libre = 1;
 Object.assign(ANIM, { nana: N, pausa: Z, oveja: O, abuelo: A });

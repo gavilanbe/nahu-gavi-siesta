@@ -24,6 +24,7 @@ function mide(r, name) {
   for (const s of A.solo ? [A.solo] : ['L', 'R']) { const a = A.solo ? A.b[0] : A.b[0] + s, b = A.solo ? A.b[1] : A.b[1] + s, x = s === 'L' ? 1 : -1, ib = r.idx[b], pb = M.piv[ib], hijos = new Set([b, 'hand' + s]), W = de(q => hijos.has(q)).map(v => [v, Math.hypot(v[0] - pb[0], v[1] - pb[1], v[2] - pb[2])]).sort((p, q) => q[1] - p[1]).slice(0, 14), k = name === 'espanta' ? .80 : name === 'nana' ? 0 : .92; let tip = [0, 1, 2].map(i => W.reduce((q, w) => q + w[0][i], 0) / W.length); if (name === 'nana') tip = [.16 * x, .80, .52]; else tip = v3.lerp(pb, tip, k); const pa = M.piv[r.idx[a]]; C.S[s] = { a, b, x, tip, h: pa, L: v3.dist(pa, pb) + v3.dist(pb, tip) }; }
   DEF.set(name, C); return C;
 }
+export const conBrazos = n => !!ANAT[n];
 export const anat = r => DEF.get(r.M.name) || mide(r, r.M.name);
 // punto de la superficie de la cabeza o del tronco, mirando desde su centro hacia d
 const SUP = new Map(); function sup(C, r, que, s, d) { const k = r.M.name + que + s + d; let v = SUP.get(k); if (v) return v; const [b, L, c, h] = que === 'c' ? C.c : C.t, x = C.S[s].x, u = v3.norm([d[0] * x * h[0], d[1] * h[1], d[2] * h[2]]); let m = -1e9, p = c; for (const q of L) { const w = [q[0] - c[0], q[1] - c[1], q[2] - c[2]], a = v3.dot(w, u), e = Math.sqrt(max(0, v3.dot(w, w) - a * a)), f = a - e * 1.6; if (f > m) { m = f; p = q; } } const pv = r.M.piv[r.idx[b]]; v = { b, o: [p[0] - pv[0], p[1] - pv[1], p[2] - pv[2]], n: u }; SUP.set(k, v); return v; }

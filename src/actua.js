@@ -61,7 +61,7 @@ export class Interprete {
   desvia(t, d) { this.des = t; const s = Math.random() < .5 ? -1 : 1; this.dy = d ? [d[0] * s, d[1]] : [s * (.35 + Math.random() * .3), .25 + Math.random() * .3]; }
   apunta(dt) {
     const a = this.a, m = this.mira, L = this.F.giro || [1.05, .5], P = this.F.parte ?? .78; let y = 0, p = 0; if (m) { const E = a.at(a.rig.M.bones[this.oi], this.oo), l = m4.dir(m4.inv(a.mat), v3.sub(m, E)); y = Math.atan2(l[0], l[2]); p = -Math.atan2(l[1], Math.hypot(l[0], l[2])); this.atras = abs(y) > 2.2; if (this.atras) y = p = 0; }
-    if (this.des > 0) { this.des -= dt; y += this.dy[0] * .55; p -= this.dy[1] * .4; } y = clamp(y * P, -L[0], L[0]); p = clamp(p * P, -L[1], L[1]);
+    if (this.des > 0) { this.des -= dt; y += this.dy[0] * .55; p -= this.dy[1] * .4; } y = clamp(y * P, -L[0], L[0]); p = clamp(p * (p > 0 ? this.F.baja ?? P : P), -L[1], L[1]);
     if (abs(y - this.hy) + abs(p - this.hp) > (this.F.pereza ?? .10)) { if ((this.hd -= dt) < 0) { this.hy = y; this.hp = p; } } else this.hd = .05 + Math.random() * .09; // la cabeza sale un poco después que los ojos, y se está quieta mientras valga
   }
   ojos(dt, f, w) {
@@ -86,7 +86,7 @@ export class Interprete {
     if (r.idx.browL !== undefined) { const h = (M_h(r.M) * .012) * clamp(cj, -1, 1.6); r.t('browL', 0, h, 0); r.t('browR', 0, h, 0); }
     if (r.soft && F.flojos) for (const [b, k0, k1] of F.flojos) { const q = r.soft[r.idx[b]]; q.k = lerp(k1, k0, A.flojo); q.g = lerp(0, -9, A.flojo); }
     this.cara(dt, f, w, cj, A); this.labios(dt, f); this.dale(r, f);
-    a.blink -= dt; if (a.blink < 0) { a.blinkT = 0; a.blink = (F.parpado || 1) * (1.4 + Math.random() * 3.8); if (Math.random() < .2) a.blink = .22; } let b = 0; if (a.blinkT >= 0) { const v = F.lento || 1; a.blinkT += dt / v; b = a.blinkT < .06 ? a.blinkT / .06 : a.blinkT < .10 ? 1 : 1 - (a.blinkT - .10) / .08; if (a.blinkT > .18) { a.blinkT = -1; b = 0; } }
+    a.blink -= dt; if (a.blink < 0) { a.blinkT = 0; a.blink = (F.parpado || 1) * (1.4 + Math.random() * 3.8); if (Math.random() < .2) a.blink = .22; } let b = 0; if (a.blinkT >= 0) { const v = F.lento || 1; a.blinkT += dt / v; b = a.blinkT < .06 ? a.blinkT / .06 : a.blinkT < .10 ? 1 : 1 - (a.blinkT - .10) / .08; if (a.blinkT > .18) { a.blinkT = -1; b = 0; } } A.parp = b;
     a.extra?.(r, dt, f); if (a.fin) a.fin(r, dt); if (r.soft) { r.E.M = a.mat; r.E.I = m4.inv(a.mat); r.E.dt = dt; r.E.y = a.suelo ?? -1e9; } r.compute(); if (!this.lejos) this.ojos(dt, f, w); let b2 = b; if (F.tuerto) { this.bh ||= []; this.bh.push(b); if (this.bh.length > F.tuerto) this.bh.shift(); b2 = this.bh[0]; } if (a.eyes) a.eyes.set({ ...f, lid: a.noblink ? f.lid : max(f.lid, b), lid2: a.noblink ? f.lid : max(f.lid, b2) }); a.sq.step(dt); a.flash = max(0, a.flash - dt * 6); return a;
   }
   // la cara no se queda puesta: la risa cierra los ojos en los golpes, el susto se pasa, la pena baja la vista

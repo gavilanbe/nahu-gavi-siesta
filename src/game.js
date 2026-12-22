@@ -78,7 +78,7 @@ export class Game {
   draw(dt) {
     const gl = this.gl, L = this.lvl; if (!L) { this.title?.draw(dt); return; } const c = this.cam.get(), vivos = L.ents.filter(e => !e.gone && !e.off), foco = this.focoSombra(c); this.empujes(dt);
     gl.sombras(foco, (k, R) => { L.draw(gl); for (const e of vivos) if (e.draw && (!e.p || Math.hypot(e.p[0] - foco[0], e.p[2] - foco[2]) < R + (e.ancho || 14))) e.draw(gl); this.pl.draw(); }, this.gl.env.sombra ?? 1);
-    gl.begin(c); L.sky.draw(dt, c.eye); if (L.def.sky) L.def.sky(L, dt); L.draw(gl); for (const e of vivos) e.draw?.(gl); this.pl.draw(); this.drawShots(); this.pl.shadow(); for (const e of vivos) e.shadow?.(this.fx); this.fx.drawShadows(); gl.opaco();
+    gl.begin(c); L.sky.draw(dt, c.eye); if (L.def.sky) L.def.sky(L, dt); L.draw(gl); let oc = this.scene?.ocultos; if (!oc && this.oc) { for (const e of this.oc) if (v3.dist(c.eye, [e.p[0], e.p[1] + .9, e.p[2]]) > (e.r || .5) + 2.1 || !(this.cam.bt < this.cam.bd)) this.oc.delete(e); oc = this.oc.size ? this.oc : this.oc = null; } for (const e of vivos) if (!oc?.has(e)) e.draw?.(gl); if (!oc?.has(this.pl)) this.pl.draw(); this.drawShots(); this.pl.shadow(); for (const e of vivos) e.shadow?.(this.fx); this.fx.drawShadows(); gl.opaco();
     L.drawAlpha(gl); for (const e of vivos) e.drawFx?.(gl, this.fx); this.aire.draw(); this.fx.draw(); gl.post(); this.ui.draw(); gl.end();
   }
   // en los diálogos el fondo se desenfoca; en los planos abiertos y jugando, no
