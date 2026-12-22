@@ -7,7 +7,7 @@ export const RIO = [[25, -56], [24, -46], [21, -33], [15, -21], [10, -10]], SAL 
 export function build() {
   const L = new Level('modorra'); L.sun = v3.norm([.72, .62, .44]); L.light = { sky: [.52, .58, .78], sun: [1.02, .84, .54], gnd: [.42, .36, .26], ao: 10 };
   const E = []; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, r = 104 + 5 * sin(a * 3 + 1); E.push([cos(a) * r, sin(a) * r]); }
-  const T = new Terrain(L, { cell: 6.2, step: 3.1, edge: E, base: (x, z) => 13.5 + fbm2(x * .03, z * .03, 2) * 5 + smooth(60, 100, Math.hypot(x, z)) * 4 }); L.terr = T;
+  const T = new Terrain(L, { cell: 6.2, step: 3.1, edge: E, base: (x, z) => 13.5 + fbm2(x * .03, z * .03, 2) * 5 + smooth(60, 100, Math.hypot(x, z)) * 4 }); L.terr = T; T.vides = .42;
   T.pit(VALLE, (x, z) => fbm2(x * .045, z * .045, 2) * .75 + smooth(48, 72, Math.hypot(x, z)) * 1.2, { w: 4.6, mids: 2, step: 4 });
   // mesetas
   T.mesa(blobPts(0, 54, 23, 14.5, 10, .1, 2), (x, z) => 3.4 + noise2(x * .1, z * .1) * .12, { w: 1.3, mids: 1 });
