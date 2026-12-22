@@ -59,18 +59,18 @@ export class UI {
   // solo: sin marcador ni globos, para las pantallas que no son el mundo
   draw(solo = false) {
     const G = this.G, gl = G.gl, g = gl.g, W = this.W; if (!solo) this.capas(W); this.lids(this.lid); if (this.fade > .001) this.rect(0, 0, W, H, this.fadeC, this.fade);
-    this.remata(g, gl);
+    this.remata(g, gl, solo);
   }
   capas(W) {
     const G = this.G; this.drawHud(); if (this.bars > .01) { const b = 24 * this.bars; this.rect(0, 0, W, b, [.05, .02, .06]); this.rect(0, H - b, W, b, [.05, .02, .06]); }
     if (this.pr > .01 && this.lastPrompt) { const p = this.lastPrompt, q = this.toScreen(p.at); if (q) { const y = q[1] - 6 + sin(this.t * 4) * 2, s = this.pr, w = Math.max(16, this.width(G.in.name('use'), 'd', 13) + 11); this.dot(q[0], y + 11 * s, 2 * s); this.pillow(q[0], y, w * s, 17 * s, { tass: 0, n: 20, puff: .4 }); if (s > .6) this.text(G.in.name('use'), q[0], y + 4.6, { f: 'd', k: 13, c: INK, al: .5 }); } }
     if (G.pl?.dream > 0 && G.mode === 'play') { const N = 9, k = G.pl.dream / G.dreamD * N; for (let i = 0; i < N; i++) { const a = clamp(k - i), x = W / 2 + (i - (N - 1) / 2) * 19, y = 24 + sin(this.t * 2.4 + i * .5) * 3; if (a > .02) this.text('z', x, y + 6, { k: (13 + i * 1.1) * (.5 + a * .5), al: .5, c: a < 1 && this.t % .3 < .15 ? '#ffffff' : '#e8d8ff', c2: '#a88af0', a: Math.min(1, a * 2), sh: 1 }); } }
-    this.bub?.draw(this); if (this.banner) this.drawBanner(this.banner); G.scene2d?.(this); if (G.scene?.av > 0) this.text(G.in.name('pause') + ' otra vez: saltar', this.W - 14, H - 8, { f: 'd', k: 13, al: 1, c: [1.7, 1.6, 1.4], a: Math.min(1, G.scene.av * 3) });
+    this.bub?.draw(this); if (G.pancs.length) for (const q of G.pancs) q.sombra(this); if (this.banner) this.drawBanner(this.banner); G.scene2d?.(this); if (G.scene?.av > 0) this.text(G.in.name('pause') + ' otra vez: saltar', this.W - 14, H - 8, { f: 'd', k: 13, al: 1, c: [1.7, 1.6, 1.4], a: Math.min(1, G.scene.av * 3) });
   }
   // capa plana + modelos por delante
-  remata(g, gl) {
+  remata(g, gl, solo = false) {
     const G = this.G; gl.post();
-    this.orto(() => { g.disable(g.DEPTH_TEST); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.lid < .55 && this.models.length) for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } if (G.velo) { g.clear(g.DEPTH_BUFFER_BIT); G.velo.draw(this); } });
+    this.orto(() => { g.disable(g.DEPTH_TEST); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.lid < .55 && this.models.length) for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } if (!solo) for (const q of G.pancs) { g.clear(g.DEPTH_BUFFER_BIT); q.draw(); } if (G.velo) { g.clear(g.DEPTH_BUFFER_BIT); G.velo.draw(this); } });
   }
   // lo que pase dentro se dibuja sobre la imagen ya revelada, de frente, en unidades de interfaz (con la y hacia arriba)
   orto(fn, luz = PLANO) { const gl = this.G.gl, g = gl.g, sv = gl.env, W = this.W; gl.env = { ...sv, ...luz }; g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); gl.useWorld(m4.ortho(0, W, 0, H, -400, 400), [W / 2, H / 2, 500]); g.enable(g.DEPTH_TEST); fn(); gl.env = sv; }
@@ -79,7 +79,11 @@ export class UI {
   glyph(c, f = 't') { const g = FONT[f].g[c]; if (!g) return null; const [la, px, py, w] = g; return { l: FONT0 + la, w, uv: [px / 64, (py + .3) / 64, (px + w) / 64, (py + 31.7) / 64] }; }
   // rótulo dentro del mundo, mirando a cámara
   world(str, p, s, c = [2, 2, 2]) { const fx = this.G.fx; fx.basis(); const X = fx.X, Y = fx.Y, q = s / 24; let w = 0; for (const ch of str) w += (FONT.t.g[ch]?.[5] || 7) * q; let x = -w / 2; for (const ch of str) { const g = FONT.t.g[ch]; if (!g) { x += 7 * q; continue; } const [la, px, py, gw, l, ad] = g, a = x - l * q, b = a + gw * q, y0 = -10 * q, y1 = 22 * q, P = (i, j) => [p[0] + X[0] * i + Y[0] * j, p[1] + X[1] * i + Y[1] * j, p[2] + X[2] * i + Y[2] * j]; fx.al.quad(P(a, y0), P(b, y0), P(b, y1), P(a, y1), c, 1, FONT0 + la, [px / 64, (py + .3) / 64, (px + gw) / 64, (py + 31.7) / 64]); x += ad * q; } }
-  drawBanner(b) { const t = b.t, a = clamp(t / .35) * clamp((b.d - t) / .35), W = this.W, s = ease.back(clamp(t / .45)); this.text(b.s, W / 2, b.y || 92, { k: (b.k || 30) * lerp(.6, 1, s), al: .5, c: b.c || '#fff3cf', c2: b.c2 || '#ffb43c', a, wave: 1.4, sh: 2 }); if (b.s2) this.text(b.s2, W / 2, (b.y || 92) + 20, { k: 14, al: .5, c: '#ffffff', a: a * clamp((t - .35) * 4), sh: 1 }); }
+  // gritos cortos: cada letra salta por su cuenta y se va igual. Los sitios y los jefes llevan pancarta (pancarta.js)
+  drawBanner(b) {
+    if (b.panc) return; const t = b.t, n = b.s.length, k = b.k || 30, y = b.y || 92, W = this.W, ancho = this.width(b.s, 't', k), q0 = Math.min(1, (W - 40) / ancho), queda = b.d - t; let x = W / 2 - ancho * q0 / 2; [...b.s].forEach((ch, i) => { const w = this.width(ch, 't', k * q0), u = clamp((t - i * .030) / .26), v = clamp((queda - (n - 1 - i) * .012) / .13); if (u > 0 && v > 0 && ch !== ' ') { const e = ease.back(u), z = k * q0 * Math.max(.05, lerp(.35, 1, e)) * (v < 1 ? (1 + .45 * sin(v * PI)) * Math.sqrt(v) : 1), dy = -22 * (1 - u) ** 2 + sin(this.t * 6 - i * .7) * 1.3 * u - 13 * (1 - v), gi = (1 - e) * (i & 1 ? .5 : -.5) + sin(this.t * 4 + i) * .03; this.text(ch, x + w / 2, y + dy, { k: z, al: .5, c: b.c || '#fff3cf', c2: b.c2 || '#ffb43c', a: Math.min(1, u * 3) * Math.min(1, v * 4), rot: gi, sh: 2 }); } x += w; });
+    if (b.s2) this.text(b.s2, W / 2, y + 20, { k: 14, al: .5, c: '#ffffff', a: clamp((t - .35) * 4) * clamp(queda / .35), sh: 1 });
+  }
 }
 // ---- globo de diálogo: texto con ritmo, énfasis y pausas
 // *énfasis* ~temblor~ {gesto}: el gesto entra con la letra siguiente
