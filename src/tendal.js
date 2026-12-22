@@ -19,16 +19,18 @@ export class Tendal {
   }
   forma(q) { const T = this.t, e = q.e, W = e.W, n = e.n, on = q.on.x, y0 = q.y.x, vy = clamp(q.y.v * .006, -3, 3), paso = W / (n - 1); q.L.pon((x, y) => { const k = clamp(y / H, -.04, 1.05), pk = x / paso, d = abs(pk - Math.round(pk)) * 2, cae = 4.6 * d * d * (1 - .75 * clamp(k * 3)), pl = sin(x * .118 + .7) * 2.6 * (1 - clamp(k * 2.4)) * (1 - d * .5), vi = sin(x * .017 + y * .012 - T * 1.75) * (1.0 + 5.0 * k * k) + sin(x * .035 - y * .02 - T * 2.6) * 1.5 * k, bo = on * 9 * k * k + vy * -7 * k; return [(x - W / 2) * K * (1 + .0 * k) + sin(T * 1.1 + y * .02) * 1.2 * k, (H / 2 - y) * K - cae + y0 + bo * .12 + 1.5 * k * sin(T * 1.75 - x * .02), 26 + pl + vi + bo + 14 * k * k]; }); }
   punto(x, y) { return this.a.L.pt(x, y); }
+  // en pantallas poco anchas, la de los mandos se encoge un poco para no comerse el margen
+  sitio(q) { const s = q.id === 'mandos' ? clamp(.94 + (this.G.gl.asp - 1.5) * .26, .94, 1) : 1; return m4.trs([q.e.x - (1 - s) * 40, 0, 0], [0, 0, 0], s); }
   // antes de dibujar la escena
   pinta() { for (const q of this.P) if (q.y.x < ALZA - 8) { q.pano.pinta(null); this.forma(q); } if (this.teatro && this.cine > .02) this.teatro.pinta(); }
   draw(F, luz) {
-    const gl = this.G.gl, T = this.t; for (const q of this.P) { if (q.y.x > ALZA - 8) continue; const e = q.e, M = m4.mul(F, m4.trs([e.x, 0, 0])), FM = M, a = q === this.a, X = Math.hypot(F[0], F[1], F[2]), f = a ? m4.pt(FM, q.L.pt(this.fx || 60, this.fy || 60)) : null, z = m4.dir(F, [0, 0, 1]), p = f && [f[0] + z[0] * 230, f[1] + z[1] * 230 + X * 40, f[2] + z[2] * 230], d = f && [f[0] - p[0], f[1] - p[1], f[2] - p[2]], l = d && Math.hypot(...d);
+    const gl = this.G.gl, T = this.t; for (const q of this.P) { if (q.y.x > ALZA - 8) continue; const e = q.e, M = m4.mul(F, this.sitio(q)), FM = M, a = q === this.a, X = Math.hypot(F[0], F[1], F[2]), f = a ? m4.pt(FM, q.L.pt(this.fx || 60, this.fy || 60)) : null, z = m4.dir(F, [0, 0, 1]), p = f && [f[0] + z[0] * 230, f[1] + z[1] * 230 + X * 40, f[2] + z[2] * 230], d = f && [f[0] - p[0], f[1] - p[1], f[2] - p[2]], l = d && Math.hypot(...d);
       q.L.draw(FM, { pag: q.pano.pag, tejido: [.018, .018, 0, 0], rug: .8, ...luz, pasa: [.34, .17, .13], sinsol: 1, linterna: f ? { p, d: d.map(v => v / l), a: .42, k: .34 * (1 - this.cine * .7), c: [1.2, .92, .66] } : null, sombras: q.id === 'mandos' && this.teatro ? { ...this.teatro.sombra(q.pano.foco, [2.0, 1.42, .84]), k: this.cine } : null });
       q.pano.aguja(FM, q.L); q.pano.piezas(FM, q.L, { luz: [2.1, 1.35, .75] }); gl.setKind(0); q.pano.planas();
       const W = e.W, n = e.n, Q = [], C = Array.from({ length: n }, (_, i) => { const b = q.L.pt(i * W / (n - 1), -8); return [b[0], b[1] + 2.2, b[2] - 1.5]; }), a0 = C[0], z0 = C[n - 1], g = this.percha(q); C.unshift([a0[0] - 60, a0[1] + 14, a0[2] - 6]); if (g) C.push([g[0] - e.x, g[1], g[2]], [e.per[0] - e.x + 116, lerp(g[1], z0[1] + 14, .8), z0[2] - 8]); else C.push([z0[0] + 60, z0[1] + 14, z0[2] - 6]); const m = C.length - 1; for (let i = 0; i < 44; i++) { const u = i / 43 * m, j = Math.min(m - 1, u | 0), f = u - j, a = C[j], b = C[j + 1], co = j === 0 || j >= n ? (g && j >= n ? 3 : 0) : 1.6; Q.push(m4.pt(FM, [lerp(a[0], b[0], f), lerp(a[1], b[1], f) - co * sin(f * PI), lerp(a[2], b[2], f)])); } this.so.pon(Q, X * 1.35); this.so.draw(null, { ...luz, sinsol: 1 });
       const A = pieza(this.G, 'pinza'); for (let i = 0; i < n; i++) { const x = clamp(i * W / (n - 1), 3, W - 3); A.mat.set(m4.mul(FM, q.L.en(x, -4.5, 1.2, 15, sin(i * 2.3) * .16 + .03 * sin(T * 2 + i)))); A.tint = [1, 1, 1, 1]; A.draw({ ds: true, sin: true }); } }
   }
-  zonas(aP) { const q = this.a; if (!this.abierta) return null; const M = m4.trs([q.e.x, 0, 0]); return q.pano.zonas((x, y) => aP(m4.pt(M, q.L.pt(x, y)))); }
+  zonas(aP) { const q = this.a; if (!this.abierta) return null; const M = this.sitio(q); return q.pano.zonas((x, y) => aP(m4.pt(M, q.L.pt(x, y)))); }
   libera() { for (const q of this.P) { q.L.libera(); q.pano.libera(); } this.so.libera(); this.teatro?.libera(); this.P = []; }
 }
 void smooth; void cos; void PI; void noise2;
