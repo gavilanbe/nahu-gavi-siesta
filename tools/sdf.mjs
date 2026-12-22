@@ -80,6 +80,8 @@ function cut(M, g) {
 }
 
 // ---------- construcción de modelos
+// finura: tri multiplica los triángulos de los volúmenes, celda encoge la rejilla y seg multiplica las divisiones de tubos y superficies
+export const CAL = { tri: 1, celda: 1, seg: 1 };
 export class Model {
   constructor(name, bones = {}) { this.name = name; this.bones = Object.keys(bones); this.par = []; this.piv = []; for (const k of this.bones) { const [p, x, y, z] = bones[k]; this.par.push(p === null ? -1 : this.bones.indexOf(p)); this.piv.push([x, y, z]); } this.v = []; this.i = []; this.g = []; this.info = {}; }
   bone(b) { if (b === undefined) return 0; const i = typeof b === 'number' ? b : this.bones.indexOf(b); if (i < 0) throw new Error(this.name + ': hueso ' + b); return i; }
@@ -87,8 +89,8 @@ export class Model {
   group(k = 0, o = {}) { const l = this.g[this.g.length - 1]; if (l && l.k === k && !!l.ds === !!o.ds && !o.sc && !l.sc) return; this.g.push({ s: this.i.length, n: 0, k, ...o }); }
   end() { const G = this.g; for (let i = 0; i < G.length; i++) G[i].n = (i + 1 < G.length ? G[i + 1].s : this.i.length) - G[i].s; this.g = G.filter(g => g.n); }
   // body: [f, hueso, k] ...; paint: [{f?, c, l, tri}] en orden (el último que contiene al punto manda)
-  sdf({ body, sub, cell = .04, tris = 400, paint, lo, hi, keep, ao = 1, soft = .03, uv, crease = 0, shade = 1, k = 0, xf }) {
-    const P = body.map(b => ({ f: b[0], b: Array.isArray(b[1]) ? null : this.bone(b[1]), bf: Array.isArray(b[1]) ? b[1].map(x => this.bone(x)) : null, k: b[2] ?? .05 }));
+  sdf({ body, sub, cell = .04, tris = 400, paint, lo, hi, keep, ao = 1, soft = .03, uv, crease = 0, shade = 1, k = 0, xf, cal = this.cal || CAL }) {
+    tris = Math.round(tris * cal.tri); cell *= cal.celda; const P = body.map(b => ({ f: b[0], b: Array.isArray(b[1]) ? null : this.bone(b[1]), bf: Array.isArray(b[1]) ? b[1].map(x => this.bone(x)) : null, k: b[2] ?? .05 }));
     let f = (x, y, z) => { let d = P[0].f(x, y, z); for (let i = 1; i < P.length; i++) d = smin(d, P[i].f(x, y, z), P[i].k); return d; }; if (sub) { const f0 = f; f = (x, y, z) => { let d = f0(x, y, z); for (const s of sub) d = smax(d, -s[0](x, y, z), s[1] ?? .02); return d; }; }
     if (!lo) { // caja por tanteo
       lo = [1e9, 1e9, 1e9]; hi = [-1e9, -1e9, -1e9]; const R = this.range || 3, s = this.range ? this.range / 28 : .1; for (let x = -R; x <= R; x += s) for (let y = -R * .4; y <= R * 1.6; y += s) for (let z = -R; z <= R; z += s) if (f(x, y, z) < s * .9) { lo = [min(lo[0], x), min(lo[1], y), min(lo[2], z)]; hi = [max(hi[0], x), max(hi[1], y), max(hi[2], z)]; } if (lo[0] > hi[0]) throw new Error(this.name + ': volumen vacío'); }
@@ -108,14 +110,14 @@ export class Model {
     return this;
   }
   // superficie paramétrica: fn(u,v) -> {p, uv, c, w:[b0,b1,w]}
-  surf(nu, nv, fn, { l = 'white', c = '#fff', bone, k = 0, ds = false, closeU = false, flip = false, em = 0, group = {} } = {}) {
-    const G = [], h = 1e-3; this.group(k, { ds, ...group }); const b = this.bone(bone);
+  surf(nu, nv, fn, { l = 'white', c = '#fff', bone, k = 0, ds = false, closeU = false, flip = false, em = 0, group = {}, cal = this.cal || CAL } = {}) {
+    const Q = cal.seg; if (Q > 1) { if (nu > 1 || closeU) nu = Math.round(nu * Q); if (nv > 1) nv = Math.round(nv * Q); } const G = [], h = 1e-3; this.group(k, { ds, ...group }); const b = this.bone(bone);
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = j / nv, q = fn(u, v), P = Array.isArray(q) ? { p: q } : q, g = (a, d) => { const r = fn(a, d); return Array.isArray(r) ? r : r.p; }; const u0 = closeU ? u - h : max(0, u - h), u1 = closeU ? u + h : min(1, u + h); let n = v3.cross(v3.sub(g(u1, v), g(u0, v)), v3.sub(g(u, min(1, v + h)), g(u, max(0, v - h)))); if (v3.len(n) < 1e-12) { const v2 = v < .5 ? v + .02 : v - .02; n = v3.cross(v3.sub(g(u1, v2), g(u0, v2)), v3.sub(g(u, min(1, v2 + h)), g(u, max(0, v2 - h)))); } n = v3.norm(n); if (flip) n = v3.mul(n, -1); const w = P.w ? [this.bone(P.w[0]), this.bone(P.w[1] ?? P.w[0]), P.w[2] ?? 1] : [b, b, 1]; G.push(this.vert(P.p, P.n || n, P.uv || [u, v], hex(P.c || c), P.a ?? 1, TILE[P.l || l], w[0], w[1], w[2], em ? -1 : 0)); }
     const at = (i, j) => G[j * (nu + 1) + i]; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; const tr = [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]; for (const t of tr) { const [A, B, C] = t.map(x => this.v[x][0]); if (v3.len(v3.cross(v3.sub(B, A), v3.sub(C, A))) < 1e-9) continue; flip ? this.i.push(t[0], t[2], t[1]) : this.i.push(...t); } } return this;
   }
   // tubo/torneado a lo largo de una curva; r(t) -> [rx, ry] ; ang inicial
-  tube(P, R, { seg = 8, l = 'white', c = '#fff', bone, w, uv = [1, 1], caps = true, k = 0, up = [0, 1, 0], c2 } = {}) {
-    const n = P.length, D = P.map((p, i) => v3.norm(v3.sub(P[min(n - 1, i + 1)], P[max(0, i - 1)]))); let X = v3.norm(v3.cross(abs(v3.dot(up, D[0])) > .95 ? [1, 0, 0] : up, D[0])); this.group(k); const rows = [], b = this.bone(bone); let s = 0;
+  tube(P, R, { seg = 8, l = 'white', c = '#fff', bone, w, uv = [1, 1], caps = true, k = 0, up = [0, 1, 0], c2, cal = this.cal || CAL } = {}) {
+    if (cal.seg > 1 && seg > 4) seg = Math.round(seg * cal.seg); const n = P.length, D = P.map((p, i) => v3.norm(v3.sub(P[min(n - 1, i + 1)], P[max(0, i - 1)]))); let X = v3.norm(v3.cross(abs(v3.dot(up, D[0])) > .95 ? [1, 0, 0] : up, D[0])); this.group(k); const rows = [], b = this.bone(bone); let s = 0;
     for (let i = 0; i < n; i++) { X = v3.norm(v3.sub(X, v3.mul(D[i], v3.dot(X, D[i])))); const Y = v3.cross(D[i], X), r = Array.isArray(R[i]) ? R[i] : [R[i], R[i]]; if (i) s += v3.dist(P[i], P[i - 1]); const row = []; const wt = w ? w(i / (n - 1), P[i]) : [b, b, 1]; for (let j = 0; j <= seg; j++) { const a = j / seg * PI * 2, ca = cos(a), sa = sin(a); const p = v3.add(P[i], v3.add(v3.mul(X, ca * r[0]), v3.mul(Y, sa * r[1]))); const dr = i < n - 1 ? (Array.isArray(R[i + 1]) ? R[i + 1][0] : R[i + 1]) - r[0] : r[0] - (Array.isArray(R[i - 1]) ? R[i - 1][0] : R[i - 1]); const ds = max(1e-4, v3.dist(P[min(n - 1, i + 1)], P[i < n - 1 ? i : i - 1])); let nn = v3.norm(v3.add(v3.mul(X, ca * r[1]), v3.mul(Y, sa * r[0]))); nn = v3.norm(v3.sub(nn, v3.mul(D[i], dr / ds))); const cc = typeof c === 'function' ? c(i / (n - 1), a, p, nn) : c; row.push(this.vert(p, nn, [j / seg * uv[0], s * uv[1]], hex(cc), 1, TILE[l], this.bone(wt[0]), this.bone(wt[1] ?? wt[0]), wt[2] ?? 1, 0)); } rows.push(row); }
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) this.i.push(rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i][j], rows[i + 1][j + 1], rows[i + 1][j]);
     if (caps) for (const [i, sg] of [[0, -1], [n - 1, 1]]) { const r = Array.isArray(R[i]) ? R[i][0] : R[i]; if (r < .004) continue; const wt = w ? w(i / (n - 1), P[i]) : [b, b, 1], nn = v3.mul(D[i], sg), cc = hex(c2 || (typeof c === 'function' ? c(i / (n - 1), 0, P[i], nn) : c)), W = [this.bone(wt[0]), this.bone(wt[1] ?? wt[0]), wt[2] ?? 1]; const o = this.vert(P[i], nn, [.5, .5], cc, 1, TILE[l], ...W, 0); const ring = rows[i].map((v, j) => this.vert(this.v[v][0], nn, [.5 + .5 * cos(j / seg * PI * 2), .5 + .5 * sin(j / seg * PI * 2)], cc, 1, TILE[l], ...W, 0)); for (let j = 0; j < seg; j++) sg > 0 ? this.i.push(o, ring[j], ring[j + 1]) : this.i.push(o, ring[j + 1], ring[j]); }
