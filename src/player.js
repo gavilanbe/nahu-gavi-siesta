@@ -48,6 +48,7 @@ export class Player {
       case 'climb': this.climb(dt, w); this.vis(dt, w); return;
       case 'launch': drive = false; grav = this.lg ?? 22; term = -40; if (v[1] < 0 && (ground || this.t > 6)) this.set('ground'); if (play && this.t > .8 && I.hit('jump', .1)) { this.set('flap'); this.flapIn(); } break;
     }
+    if (this.guia > 0) { this.guia -= dt; if (ground || this.st !== 'air') this.guia = 0; else drive = false; }
     if (this.air && ['air', 'ground'].includes(this.st)) { acc = 21; turn = 7.5; if (this.gall) { top = T.gallop; acc = 14; turn = 3.2; } if (this.st === 'ground') this.set('air'); if (this.cut && v[1] > 4 && !I.on('jump')) { v[1] *= Math.exp(-14 * dt); } if (abs(v[1]) < 2.2 && I.on('jump')) grav *= .62; }
     // ---- moverse
     if (drive) {
@@ -84,7 +85,7 @@ export class Player {
     if (G.mode === 'play' && this.ctl && I.hit('jump', .14)) { this.jump(11.4); G.fx.splash([p[0], wy, p[2]], 14, 1); G.snd.play('chof', { p }); this.d.to('back'); } this.ground = false; this.air = false;
   }
   climb(dt, w) { const G = this.G, I = G.in, P = this.pole, p = this.p; const a = G.mode === 'play' && this.ctl ? I.y : 0, b = G.mode === 'play' && this.ctl ? I.x : 0; const sp = a * 4.2; p[1] = clamp(p[1] + sp * dt, P.y0, P.y1); this.pa = (this.pa || 0) - b * 2.6 * dt; this.ph += (abs(sp) + abs(b) * 2.4) * dt * 3.2; if (P.m) { const c = m4.pt(P.m(), [0, 0, 0]); P.x = c[0]; P.z = c[2]; } p[0] = P.x + sin(this.pa) * (P.r + .3); p[2] = P.z + cos(this.pa) * (P.r + .3); this.yaw = this.pa + PI; this.v = [0, 0, 0]; if (abs(sp) > 1 && Math.floor(this.ph / PI) !== this.pk) { this.pk = Math.floor(this.ph / PI); G.snd.play('trepa', { p, r: .9 + Math.random() * .2 }); }
-    if (p[1] >= P.y1 - .01 && a > .3 && P.top !== false) { this.yaw = this.pa + PI; this.jump(9.6); this.v[0] = sin(this.yaw) * 3.4; this.v[2] = cos(this.yaw) * 3.4; this.cut = false; this.noPole = .5; return; } if (p[1] <= P.y0 + .01 && a < -.3) { this.set('air'); this.air = true; this.noPole = .3; return; }
+    if (p[1] >= P.y1 - .01 && a > .3 && P.top !== false) { this.yaw = this.pa + PI; let go = 3.4; const q = P.to?.(); if (q) { this.yaw = Math.atan2(q[0] - p[0], q[2] - p[2]); go = Math.hypot(q[0] - p[0], q[2] - p[2]) / .52; this.guia = .62; } this.jump(9.6); this.v[0] = sin(this.yaw) * go; this.v[2] = cos(this.yaw) * go; this.cut = false; this.noPole = .5; return; } if (p[1] <= P.y0 + .01 && a < -.3) { this.set('air'); this.air = true; this.noPole = .3; return; }
     if (I.hit('jump', .13)) { this.yaw = this.pa; this.jump(T.jump * .95); this.v[0] = sin(this.pa) * 6.4; this.v[2] = cos(this.pa) * 6.4; this.noPole = .35; } if (I.hit('low', .1)) { this.air = true; this.set('air'); this.noPole = .4; } }
   collide(dt, col) {
     const G = this.G, p = this.p, v = this.v; if (!col) return; const steps = Math.max(1, Math.ceil(Math.hypot(v[0], v[1], v[2]) * dt / .3)), h = dt / steps; this.wall = null; let landed = null;
