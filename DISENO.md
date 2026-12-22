@@ -71,6 +71,21 @@ metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo
 - **El reencuentro de los calcetines** (`src/ents/cala2.js`): se miden de arriba abajo, se abrazan y se enroscan hasta ser
   una bola con dos caras.
 
+## La portada, la pausa y los carteles
+Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de interfaz aparte (`src/tela.js`).
+- **La portada** (`src/title.js`): Nahu duerme en una cama entre nubes. Las letras del título son cojines que le caen
+  encima (`src/rotulo.js`), Gavi aterriza y cuelga una escalera de cuerda con las opciones (`src/escalera.js`). Opciones y
+  Mandos son sábanas tendidas (`src/tendal.js`). Con el ratón se toca todo: las letras, las nubes, el sol.
+- **La pausa** (`src/bajomanta.js`): la mantita sube y tapa el juego. Debajo están los dos, y Gavi alumbra con una linterna
+  la opción elegida. Las siestas recuperadas son remiendos; las que faltan, agujeros por los que entra la luz de fuera.
+  Si no la tocas, Nahu se duerme. Al seguir, alguien tira de la manta.
+- **Los paños** (`src/pano.js`): cada página va bordada, subraya una aguja, el volumen es una cremallera y las opciones de
+  dos valores, un botón que cambia de ojal. En Mandos, un teatro de sombras enseña cada movimiento (`src/teatro.js`).
+- **Las pancartas** (`src/pancarta.js`): la de cada mundo cuelga de un palo; la de los jefes la suben entre dos.
+- **Caer** (`src/escenas/frito.js`): tres ovejas de contar, se le cierran los ojos y al abrirlos se ve lo que ve Nahu:
+  a Gavi en su barriga, de mal humor. Cualquier botón lo salta.
+- En pantallas estrechas el dúo encoge para no tapar lo que se lee.
+
 ## Mundos
 1. **Modorra** (valle central y aprendizaje)
 2. **Huerta Duermevela** — campos como una colcha de retales, molino, girasoles, gallo con megáfono

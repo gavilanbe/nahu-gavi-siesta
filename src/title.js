@@ -96,6 +96,6 @@ export class Title {
     gl.opaco(); this.nub.mar(c.eye, c.at, this.V, TARDE.sund); this.nub.espuma((x, y, z) => this.P(x, y, z), c.eye, f === 'sale' ? 2.2 : 1); G.fx.draw(); if (this.pr > .012) { G.fx.basis(); gl.pompa(this.pc, this.pr, G.fx.X, G.fx.Y, { len: .05, z: [.03 * sin(T * 5), -.03 * sin(T * 5)] }); }
     const fo = this.P(-.05, 1.05, 1.2); gl.lente = { f: v3.dist(c.eye, fo) + .3, r: f === 'siesta' ? 1.6 : 3.6, s: .55 }; gl.post(); gl.lente = null; G.ui.draw(true); gl.end();
   }
-  libera() { this.G.gl.RAD[0] = this.rad; this.colcha.libera(); this.rot.libera(); this.esc.libera(); this.ten.libera(); const d = this.G.pl.d; d.n.noblink = false; d.miraG = null; d.rx = d.rz = 0; d.free = null; d.n.mood({}); d.g.mood({}); d.olvida(); }
+  libera() { this.G.gl.RAD[0] = this.rad; this.sky.free(); this.colcha.libera(); this.rot.libera(); this.esc.libera(); this.ten.libera(); const d = this.G.pl.d; d.n.noblink = false; d.miraG = null; d.rx = d.rz = 0; d.free = null; d.n.mood({}); d.g.mood({}); d.olvida(); }
 }
 const m4x = M => Math.asin(clamp(-M[9], -1, 1));
