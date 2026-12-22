@@ -40,8 +40,11 @@ function closest(p, P, k) { // punto más cercano de un triángulo
 }
 // pieza móvil: triángulos locales + matriz. Quien vaya encima se mueve con ella.
 export class Mover {
-  constructor(tris, surf = 3) { this.L = new Float32Array(tris); this.soup = new Soup(new Float32Array(tris), new Uint8Array(tris.length / 9).fill(surf)); this.m = m4.id(); this.pm = m4.id(); this.box = new Float32Array(6); this.off = false; this.set(this.m); this.pm.set(this.m); }
-  set(m) { this.pm.set(this.m); this.m.set(m); const P = this.soup.P, L = this.L, b = this.box; b[0] = b[1] = b[2] = 1e9; b[3] = b[4] = b[5] = -1e9; for (let i = 0; i < L.length; i += 3) { const x = L[i], y = L[i + 1], z = L[i + 2]; for (let k = 0; k < 3; k++) { const v = m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]; P[i + k] = v; if (v < b[k]) b[k] = v; if (v > b[k + 3]) b[k + 3] = v; } } for (let i = 0; i < this.soup.n; i++) this.soup.tri(i); return this; }
+  constructor(tris, surf = 3) { this.L = new Float32Array(tris); this.soup = new Soup(new Float32Array(tris), new Uint8Array(tris.length / 9).fill(surf)); this.m = m4.id(); this.pm = m4.id(); this.box = new Float32Array(6); this.off = false; this.set(this.m); this.pm.set(this.m); this.nuevo = true; }
+  // la primera vez es colocarlo, no moverlo: quien esté encima no viaja con él
+  set(m) { this.pm.set(this.nuevo ? m : this.m); this.nuevo = false; this.mov = true; this.m.set(m); const P = this.soup.P, L = this.L, b = this.box; b[0] = b[1] = b[2] = 1e9; b[3] = b[4] = b[5] = -1e9; for (let i = 0; i < L.length; i += 3) { const x = L[i], y = L[i + 1], z = L[i + 2]; for (let k = 0; k < 3; k++) { const v = m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]; P[i + k] = v; if (v < b[k]) b[k] = v; if (v > b[k + 3]) b[k + 3] = v; } } for (let i = 0; i < this.soup.n; i++) this.soup.tri(i); return this; }
+  // cada fotograma: si nadie lo ha movido, está quieto
+  paso() { if (!this.mov) this.pm.set(this.m); this.mov = false; }
   carry(p) { return m4.pt(this.m, m4.pt(m4.inv(this.pm), p)); }
   yaw() { return Math.atan2(this.m[8], this.m[10]) - Math.atan2(this.pm[8], this.pm[10]); }
   static box(hx, hy, hz, surf = 3, oy = 0) { const p = []; for (let i = 0; i < 8; i++) p.push([i & 1 ? hx : -hx, (i & 2 ? hy : -hy) + oy, i & 4 ? hz : -hz]); const t = []; for (const [a, b, c, d] of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) t.push(...p[a], ...p[c], ...p[b], ...p[a], ...p[d], ...p[c]); return new Mover(t, surf); }

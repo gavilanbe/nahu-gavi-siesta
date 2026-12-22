@@ -8,7 +8,7 @@ export class World {
   add(e) { e.G = this.G; e.L = this; this.ents.push(e); e.init?.(); return e; }
   at(m) { const k = this.marks[m]; if (!k) throw new Error('marca ' + m + ' en ' + this.name); return [k[0], k[1], k[2]]; } yaw(m) { return this.marks[m][3] || 0; }
   ground(x, z, y = 60) { return this.col.floor(x, y, z, .5, 200)?.y ?? 0; }
-  update(dt) { this.t += dt; for (const e of this.ents) if (!e.gone) e.update?.(dt); this.def.update?.(this, dt); if (this.ents.some(e => e.gone)) this.ents = this.ents.filter(e => !e.gone); }
+  update(dt) { this.t += dt; for (const m of this.col.movers) m.paso(); for (const e of this.ents) if (!e.gone) e.update?.(dt); this.def.update?.(this, dt); if (this.ents.some(e => e.gone)) this.ents = this.ents.filter(e => !e.gone); }
   draw(gl) { if (gl.sm) return gl.drawSh(this.mesh, null, {}); gl.draw(this.mesh, null, {}, q => q.k <= 2 && !q.part); this.hierba?.draw(); }
   drawAlpha(gl) { gl.draw(this.mesh, null, {}, q => q.k > 2 && !q.part); }
 }
