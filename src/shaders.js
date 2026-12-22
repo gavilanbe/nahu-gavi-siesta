@@ -114,7 +114,7 @@ void main(){
   // el suelo no se repite: otra lectura mucho más grande cambia el tono por zonas
   if(hd==1&&M.z>0.&&u_kind<3&&u_skin==0){ vec2 q=v_tri>.5?v_w.xz*.05:v_uv*.137+.37; float m=dot(texture(u_tex,vec3(q,v_l)).rgb,LU)/max(dot(textureLod(u_tex,vec3(.5,.5,v_l),8.).rgb,LU),.05); t.rgb*=mix(1.,clamp(m,.55,1.5),M.z); }
   if(musgo>0.) t.rgb=mix(t.rgb,vec3(.26,.40,.12)*(.35+1.5*dot(t.rgb,LU)),musgo); G+=F/max(M.y,.1); float al=t.a*v_c.a; vec3 alb=t.rgb*2.; float f=d;
-  if(u_kind==1){ float a=t.a*min(v_c.a*4.,1.); if(hd==1){ float w=max(fwidth(a),.02); al=clamp((a-u_cut)/w+.5,0.,1.); if(al<.02) discard; } else { if(a<u_cut) discard; al=1.; } }
+  if(u_kind==1){ float a=t.a*min(v_c.a*4.,1.); if(hd==1){ float w=max(fwidth(a),.02); al=clamp((a-u_cut)/w+.5,0.,1.); if(u_lit==0) al*=smoothstep(.6,1.9,d); if(al<.02) discard; } else { if(a<u_cut||(u_lit==0&&d<1.)) discard; al=1.; } }
   else if(u_kind==2){ float a=clamp((v_c.a*2.1-1.05)*1.6+(t.a-.5)*1.5+.5,0.,1.); al=hd==1?smoothstep(.32,.68,a):smoothstep(.18,.82,a); if(al<.01) discard; }
   else if(u_kind==0) al=1.;
   if(u_fade<1.){ vec2 g=mod(gl_FragCoord.xy,4.); float m=fract(dot(floor(g),vec2(.25,.0625))*5.+floor(mod(g.x+g.y,2.))*.5); if(m>u_fade) discard; }
