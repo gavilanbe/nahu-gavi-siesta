@@ -8,9 +8,9 @@ const QUEJA = { nana: ['¡Niño! Esas *manos*.', 'A tu abuela no se le pega. Se 
 export const HABLA = {
   // la frase manda sobre la boca y el cuerpo
   voice(c, q) { this.G.snd.voice(this.voz, c, q); this.a.int.dice(q); },
-  cara(g, e) { const { lx, ly, ...f } = FACE[g] || {}, I = this.a.int; this.a.mood({ ...this.mood0, ...f, ...(e || {}) }); I.Lt = (g !== 'neutral' && LABIOS[g]) || this.labios || I.F.labios || LABIOS.neutral; if (lx) I.desvia(1.0, [lx, ly]); },
-  act(g, o = {}) { this.busy = true; this.oyendo = null; this.a.int.empieza(); this.cara(g || 'neutral', o.e); if (g) this.set('t_' + g); },
-  gesto(g) { this.cara(g); this.set('t_' + g); },
+  cara(g, e) { const { lx, ly, ...f } = FACE[g] || {}, I = this.a.int; I.gs = g; I.gt = 0; I.ri = 0; this.a.mood({ ...this.mood0, ...f, ...(e || {}) }); I.Lt = (g !== 'neutral' && LABIOS[g]) || this.labios || I.F.labios || LABIOS.neutral; if (lx) I.desvia(1.0, [lx, ly]); },
+  act(g, o = {}) { this.busy = true; this.oyendo = null; const I = this.a.int, F = I.F; I.empieza(); I.tras(F.retraso || 0, () => { this.cara(g || 'neutral', o.e); if (g) this.set('t_' + g); }); },
+  gesto(g) { this.a.int.tras((this.a.int.F.retraso || 0) * .6, () => { this.cara(g); this.set('t_' + g); }); },
   acaba() { this.a.int.acaba(); },
   // escuchar
   listen(w) { this.a.int.calla(); this.set(this.base || 'idle'); this.cara('neutral'); this.oyendo = w || 1; }, hush() { },
