@@ -167,7 +167,7 @@ layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_q; layout(location=
 uniform mat4 u_vp; uniform vec3 u_cam, u_sun; uniform float u_time, u_lej; uniform vec4 u_push[4]; uniform vec4 u_gust; uniform vec3 u_raiz, u_punta;
 out vec3 v_a; out vec3 v_s; out vec3 v_w; out float v_h; out float v_k;
 void main(){
-  float an=i_s.a*6.2832, cs=cos(an), sn=sin(an), al=mix(.55,1.35,i_a.a); vec3 p=a_p; p.xz=mat2(cs,sn,-sn,cs)*p.xz; float D=distance(i_p.xz,u_cam.xz), em=1.-smoothstep(u_lej*.62,u_lej,D+fract(i_s.a*37.)*u_lej*.22);
+  float an=i_s.a*6.2832, cs=cos(an), sn=sin(an), al=mix(.55,1.35,i_a.a); vec3 p=a_p; p.xz=mat2(cs,sn,-sn,cs)*p.xz; float D=distance(i_p.xz,u_cam.xz), em=(1.-smoothstep(u_lej*.62,u_lej,D+fract(i_s.a*37.)*u_lej*.22))*smoothstep(.6,1.6,distance(i_p,u_cam));
   float h=a_q.x; p.y*=al*em; p.xz*=mix(.6,1.,em); vec3 w=i_p+p;
   float t=u_time*1.7+w.x*.35+w.z*.28, raf=sin(u_time*.8+w.x*.11+w.z*.07)*.5+.5; vec2 v=vec2(sin(t)+sin(t*2.3+1.)*.4,cos(t*.8)*.6)*(.35+.65*raf); w.xz+=v*h*h*.085*al;
   float ap=0.; for(int i=0;i<4;i++){ vec4 k=u_push[i]; if(k.w<=0.) continue; vec2 d=i_p.xz+p.xz*.4-k.xz; float l=length(d), f=smoothstep(k.w,0.,l)*smoothstep(1.2,.1,abs(i_p.y-k.y)); w.xz+=d/(l+.06)*f*h*.30; w.y-=f*h*.17*al; ap=max(ap,f); }
