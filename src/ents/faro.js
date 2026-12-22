@@ -3,7 +3,7 @@ import { Ent, near } from './cosas.js'; import { Actor } from '../actor.js'; imp
 const R = Math.random, LIT = (G, n, o = {}) => ({ lit: true, bones: G.rigOf(n).out, ...o }), hyp = Math.hypot;
 export const gr = d => d * PI / 180, pol = (a, r, y = 0) => [sin(a) * r, y, cos(a) * r];
 export const TONO = {
-  garganta: { amb: [.76, .56, .58], ambg: [.54, .38, .40], sunc: [.26, .18, .16], rim: [.24, .12, .12], fogc: [.36, .12, .16], fog: [14, 62, .80], sat: 1.08, tone: [1.04, .99, .97] },
+  garganta: { amb: [.72, .60, .66], ambg: [.50, .38, .46], sunc: [.26, .18, .16], rim: [.24, .12, .12], fogc: [.30, .10, .18], fog: [14, 62, .80], sat: .92, tone: [1.0, 1, 1.03] },
   cafe: { amb: [.80, .70, .66], ambg: [.60, .48, .40], sunc: [.42, .30, .16], rim: [.26, .17, .08], fogc: [.38, .22, .15], fog: [22, 90, .50], sat: 1.10, tone: [1.04, 1, .95] },
   reloj: { amb: [.78, .70, .80], ambg: [.58, .48, .50], sunc: [.38, .28, .20], rim: [.22, .14, .20], fogc: [.28, .16, .32], fog: [22, 90, .50], sat: 1.10, tone: [1.03, .99, 1] },
   libro: { amb: [.82, .74, .66], ambg: [.60, .50, .40], sunc: [.40, .30, .16], rim: [.22, .18, .08], fogc: [.26, .16, .12], fog: [22, 90, .50], sat: 1.10, tone: [1.04, 1, .95] },

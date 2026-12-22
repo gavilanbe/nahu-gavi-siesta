@@ -3,7 +3,7 @@
 import { Batch, FONT0 } from './gl.js'; import { TILE } from './tiles.js'; import { FONT } from './fontdata.js'; import { m4, v3, clamp, lerp, damp, sin, cos, PI, TAU, ease, hex, smooth, abs, Spring, mixc } from './math.js'; import { Actor } from './actor.js';
 export const H = 288; const INK = [.20, .09, .16], CREAM = [1.0, .965, .87];
 export class UI {
-  constructor(G) { this.G = G; this.B = new Batch(30000); this.t = 0; this.lid = 0; this.lidT = 0; this.lidV = 3.2; this.hud = { hp: 0, seeds: 0, siestas: 0, zetas: 0, sheep: 0 }; this.sh = { hp: 9, seeds: 9, siestas: 9, zetas: 9, sheep: 9 }; this.bump = { hp: new Spring(1, 300, 12), seeds: new Spring(1, 300, 12), siestas: new Spring(1, 300, 12), zetas: new Spring(1, 300, 12), sheep: new Spring(1, 300, 12) }; this.bub = null; this.toast = null; this.prompt = null; this.pr = 0; this.fade = 0; this.fadeC = [0, 0, 0]; this.bars = 0; this.barT = 0; this.models = []; this.idle = 0; this.hidden = false; this.banner = null; }
+  constructor(G) { this.G = G; this.B = new Batch(30000); this.t = 0; this.lid = 0; this.lidT = 0; this.lidV = 3.2; this.hud = { hp: 0, seeds: 0, siestas: 0, zetas: 0, sheep: 0 }; this.sh = { hp: 9, seeds: 9, siestas: 9, zetas: 9, sheep: 9 }; this.bump = { hp: new Spring(1, 300, 12), seeds: new Spring(1, 300, 12), siestas: new Spring(1, 300, 12), zetas: new Spring(1, 300, 12), sheep: new Spring(1, 300, 12) }; this.gir = {}; this.tem = {}; this.val = {}; this.migas = []; this.bub = null; this.toast = null; this.prompt = null; this.pr = 0; this.fade = 0; this.fadeC = [0, 0, 0]; this.bars = 0; this.barT = 0; this.models = []; this.idle = 0; this.hidden = false; this.banner = null; }
   get W() { return H * this.G.gl.asp; }
   // ---- primitivas
   P(x, y) { return [x, H - y, 0]; }
@@ -25,22 +25,28 @@ export class UI {
   }
   dot(x, y, r, c = CREAM, a = 1, o = 1.4) { for (const [q, cc] of [[r + o, INK], [r, c]]) for (let i = 0; i < 16; i++) { const a0 = i / 16 * TAU, a1 = (i + 1) / 16 * TAU; this.tri4([x, y], [x + cos(a0) * q, y + sin(a0) * q], [x + cos(a1) * q, y + sin(a1) * q], [x, y], v3.mul(cc, 1.04), v3.mul(cc, .9 - .1 * sin(a0)), v3.mul(cc, .9 - .1 * sin(a1)), v3.mul(cc, 1.04), a); } }
   // ---- marcador
-  show(k, bad) { this.sh[k] = 0; this.bump[k].kick(bad ? -3 : 5); this.G.G2 = 0; }
+  show(k, bad) { this.sh[k] = 0; this.bump[k].kick(bad ? -3 : 5); if (bad) this.tem[k] = 1; else if (!(this.gir[k] > .3)) this.gir[k] = 1; this.G.G2 = 0; }
+  // la galleta que se pierde se rompe en migas; las demás se llevan el susto
+  susto() { const x = this.W - 24 - this.G.pl.hp * 21, y = 25; this.tem.hp = 1; for (let i = 0; i < 13; i++) { const a = Math.random() * TAU, v = 30 + Math.random() * 90, r = i < 4 ? 2.6 + Math.random() * 1.6 : 1 + Math.random() * 1.4; this.migas.push({ x: x + cos(a) * 5, y: y + sin(a) * 5, vx: cos(a) * v, vy: sin(a) * v - 60, r, t: 0, c: i % 4 === 1 ? [.30, .16, .12] : [.95, .66, .30] }); } }
+  // número que llega corriendo a su sitio, de uno en uno
+  corre(k, v, dt) { let q = this.val[k]; if (q === undefined || this.G.lvl !== this.vL) { this.val[k] = v; return; } if (q === v) { this.vt = 0; return; } this.vt = (this.vt || 0) + dt; const n = Math.floor(this.vt / .032); if (!n) return; this.vt -= n * .032; const d = v - q; this.val[k] = q + Math.sign(d) * Math.min(Math.abs(d), n * Math.max(1, Math.ceil(Math.abs(d) / 24))); if (d > 0) this.bump[k].kick(1.1); }
   showAll() { for (const k in this.sh) this.sh[k] = Math.min(this.sh[k], 1.2); }
   model(name, x, y, s, yaw = 0, rx = 0, z = 0, o = {}) { this.models.push({ name, x, y, s, yaw, rx, z, o }); }
   update(dt) {
     const G = this.G; this.t += dt; const v = this.lidV * dt; this.lid = this.lid < this.lidT ? Math.min(this.lidT, this.lid + v) : Math.max(this.lidT, this.lid - v); this.bars = damp(this.bars, this.barT, 7, dt); for (const k in this.sh) { this.sh[k] += dt; this.bump[k].step(dt); const vis = !this.hidden && G.pl && (G.mode === 'play' || G.mode === 'get' || this.pin) && (this.sh[k] < 3.4 || G.pl.idle > 1.6 || this.pin); this.hud[k] = damp(this.hud[k], vis ? 1 : 0, vis ? 11 : 7, dt); }
+    for (const k in this.gir) this.gir[k] = Math.max(0, this.gir[k] - dt * 1.7); for (const k in this.tem) this.tem[k] = Math.max(0, this.tem[k] - dt * 2.6); if (G.pl && G.save) { this.corre('seeds', G.pl.seeds, dt); this.vL = G.lvl; } for (let i = this.migas.length - 1; i >= 0; i--) { const m = this.migas[i]; m.t += dt; m.vy += 420 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > H + 9) this.migas.splice(i, 1); }
     this.pr = damp(this.pr, this.prompt && G.mode === 'play' ? 1 : 0, 14, dt); if (this.prompt) this.lastPrompt = this.prompt; if (this.bub) this.bub.update(dt); if (this.toast) { this.toast.t += dt; if (this.toast.t > this.toast.d) this.toast = null; } if (this.banner) { this.banner.t += dt; if (this.banner.t > this.banner.d) this.banner = null; }
   }
-  num(k, v, x, y, o = {}) { const b = this.bump[k].x; this.text(String(v), x, y + 2, { k: 21 * lerp(1, b, .6), c: '#fff6d8', c2: '#ffc24a', ...o }); }
+  num(k, v, x, y, o = {}) { const b = this.bump[k].x, q = this.tem[k] || 0; this.text(String(v), x + sin(this.t * 62) * 3 * q, y + 2, { c: q > .05 ? mixc(hex('#fff6d8'), hex('#ff5a48'), Math.min(1, q * 1.6)) : '#fff6d8', c2: q > .05 ? mixc(hex('#ffc24a'), hex('#d8203c'), Math.min(1, q * 1.6)) : '#ffc24a', ...o, k: (o.k || 21) * lerp(1, b, .6) }); }
   drawHud() {
-    const G = this.G, h = this.hud, W = this.W, t = this.t, s = G.save, L = G.lvl; if (!s || !L) return; const inb = q => 1 - q;
+    const G = this.G, h = this.hud, W = this.W, t = this.t, s = G.save, L = G.lvl; if (!s || !L) return; const inb = q => 1 - q, giro = k => { const q = this.gir[k] || 0; return q * q * q * TAU * 2; };
     // arriba izquierda: siestas; debajo zetas y ovejas del mundo. Arriba derecha: vida; debajo pipas.
-    if (h.siestas > .01) { const x = 30 - inb(h.siestas) * 90, y = 27; this.model('siesta', x, y + 2, 21 * lerp(1, this.bump.siestas.x, .5), sin(t * 1.6) * .5, .12); this.num('siestas', G.count('siestas'), x + 22, y + 8, { k: 25 }); }
-    if (h.zetas > .01 && L.nz) { const x = 30 - inb(h.zetas) * 90, y = 60; this.model('zeta', x, y + 1, 21 * lerp(1, this.bump.zetas.x, .5), t * 1.8); this.num('zetas', G.zetas(), x + 21, y + 6, { k: 18 }); }
+    if (h.siestas > .01) { const x = 30 - inb(h.siestas) * 90, y = 27; this.model('siesta', x, y + 2, 21 * lerp(1, this.bump.siestas.x, .5), sin(t * 1.6) * .5 + giro('siestas'), .12); this.num('siestas', G.count('siestas'), x + 22, y + 8, { k: 25 }); }
+    if (h.zetas > .01 && L.nz) { const x = 30 - inb(h.zetas) * 90, y = 60; this.model('zeta', x, y + 1, 21 * lerp(1, this.bump.zetas.x, .5), t * 1.8 + giro('zetas')); this.num('zetas', G.zetas(), x + 21, y + 6, { k: 18 }); }
     if (h.sheep > .01 && L.sheep) { const x = 29 - inb(h.sheep) * 160, y = 95; for (let i = 0; i < 5; i++) { const on = L.sheepGot?.has(i + 1); this.model('oveja', x + i * 25, y + 4 - (on ? abs(sin(t * 3 + i * .7)) * 2 : 0), 15, .75, .12, 0, on ? {} : { tint: [.42, .38, .56, 1] }); if (on) this.text(String(i + 1), x + i * 25 + 7, y + 17, { k: 11, al: .5, c: '#fff6d8', c2: '#ffc24a' }); } }
-    if (h.hp > .01) { const n = G.pl.hpMax, x0 = W - 24 + inb(h.hp) * 130, y = 25 * 1; for (let i = 0; i < n; i++) { const on = i < G.pl.hp, x = x0 - i * 21, q = lerp(1, this.bump.hp.x, i === G.pl.hp ? .8 : .25); this.model('galleta', x, y, 8.6 * q, on ? sin(t * 2 + i) * .25 : 0, .1, 0, on ? {} : { tint: [.22, .16, .24, 1] }); } }
-    if (h.seeds > .01) { const x = W - 62 + inb(h.seeds) * 130, y = 58; this.model('pipa', x, y, 15 * lerp(1, this.bump.seeds.x, .5), t * 1.5, .3); this.num('seeds', G.pl.seeds, x + 15, y + 6, { k: 18 }); }
+    if (h.hp > .01) { const n = G.pl.hpMax, x0 = W - 24 + inb(h.hp) * 130, y = 25 * 1; const Tm = this.tem.hp || 0, poca = G.pl.hp === 1 && G.pl.st !== 'ko'; for (let i = 0; i < n; i++) { const on = i < G.pl.hp, nueva = i === G.pl.hp - 1, x = x0 - i * 21 + sin(t * 58 + i * 1.9) * 3.2 * Tm, q = lerp(1, this.bump.hp.x, i === G.pl.hp || nueva ? .8 : .25) * (poca && on ? 1 + .16 * Math.max(0, sin(t * 7.4)) ** 3 : 1); this.model('galleta', x, y + cos(t * 49 + i * 2.3) * 2 * Tm, 8.6 * q, (on ? sin(t * 2 + i) * .25 : 0) + (nueva ? giro('hp') * .5 : 0), .1, 0, on ? { rz: poca ? sin(t * 14.8) * .10 : 0 } : { tint: [.22, .16, .24, 1] }); } }
+    if (h.seeds > .01) { const x = W - 62 + inb(h.seeds) * 130, y = 58; this.model('pipa', x, y, 15 * lerp(1, this.bump.seeds.x, .5), t * 1.5 + giro('seeds'), .3); this.num('seeds', this.val.seeds ?? G.pl.seeds, x + 15, y + 6, { k: 18 }); }
+    for (const m of this.migas) this.dot(m.x, m.y, m.r, m.c, 1, 1.1);
     L.def.hud?.(L, this);
   }
   lids(k) { // párpados de Nahu: transición de pantalla

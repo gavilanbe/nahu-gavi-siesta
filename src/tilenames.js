@@ -5,4 +5,4 @@ export const NAMES = ['white','grass','grass2','dirt','rock','rock2','sand','soi
   'hit','wave','sign','hay','rings','seeds','petal','cabbage','aguayo','sheet','rope','clock','coffee','moons','stitch','hedge',
   'vine','lavender','poppy','cloud','reed','net','tilefloor','carpet','sucker','mossrock','palmleaf','towel','radio','shellsand','lightray','sock','mask','tie',
   'vichy','costura','maiz','girasol','burbuja','alga','papel','poros','estrella','engrane','libros','nota',
-  'ruido','polvo','algodon','garra','huella','onda','chispa','impacto','cascara','retal','raya','pelusa','impacto2','boton','hilo','espiral','descosido'];
+  'ruido','polvo','algodon','garra','huella','onda','chispa','impacto','cascara','retal','raya','pelusa','impacto2','boton','hilo','espiral','descosido','ala','tajo'];
