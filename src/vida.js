@@ -6,8 +6,9 @@ const R = Math.random, X = { L: 1, R: -1 }, S = ['L', 'R'], hay = (r, b) => r.id
 // sube al entrar, aguanta y baja al salir
 const env = (t, d, a = .28, b = .4) => smooth(0, a, t) * (1 - smooth(d - b, d, t));
 // una sílaba suelta, con su boca
-export function suelta(e, v, o = {}) { const G = e.G, d = v3.dist(e.p, G.pl.p); if (d > (o.lejos || 11)) return; e.a.int.sil = { v, t: 0, d: o.du || .2, f: o.f || 1 }; G.snd.voice(e.voz, 'h', { so: 1, nu: v, ton: o.ton ?? 1, si: o.si ?? 0, sn: o.sn ?? 2, fin: o.fin || '!', gol: o.gol || 0, ons: o.ons || '', v: e.i }); }
-const son = (e, k, o) => { if (v3.dist(e.p, e.G.pl.p) < 13) e.G.snd.play(k, { p: e.p, v: .35, ...o }); };
+const lejos = e => e.p ? v3.dist(e.p, e.G.pl.p) : 0;
+export function suelta(e, v, o = {}) { const G = e.G, d = lejos(e); if (d > (o.lejos || 11)) return; e.a.int.sil = { v, t: 0, d: o.du || .2, f: o.f || 1 }; G.snd.voice(e.voz, 'h', { so: 1, nu: v, ton: o.ton ?? 1, si: o.si ?? 0, sn: o.sn ?? 2, fin: o.fin || '!', gol: o.gol || 0, ons: o.ons || '', v: e.i }); }
+const son = (e, k, o) => { if (lejos(e) < 13) e.G.snd.play(k, { p: e.p, v: .35, ...o }); };
 const voz = (t, v, o) => [t, e => suelta(e, v, o)], suena = (t, k, o) => [t, e => son(e, k, o)];
 // una manía: cuánto dura, qué hace cada fotograma (r, t, a, actor, vecino), qué cara pone y qué pasa por el camino
 const M = (d, fn, o = {}) => ({ d, fn, ...o });
@@ -177,7 +178,7 @@ export function vive(e, dt, d) {
 }
 // el bostezo de uno se le pega al de al lado, y de ahí al siguiente
 export function pega(e, p) { if (!e.vi || e.vi.bz > e.t - 16 || !vale(e) || v3.dist(p, e.p) > 9 || !(MANIA[e.m] || SALUDO[e.m])) return false; e.vi.bz = e.t; e.a.int.tras(.7 + R() * 1.7, () => { if (!vale(e)) return; corta(e); hacer(e, BOSTEZO(e.m === 'pausa' ? .42 : e.m === 'expres' ? 2 : 1)); e.a.int.tras(1.3, () => e.G.contagia(e.p, e)); }); return true; }
-export function salta(e, p) { if (!vale(e)) { if (e.base === 'sleep') e.a.sq.kick(2.5); return; } corta(e); const k = 1 - v3.distXZ(p, e.p) / 9; e.a.sq.kick(4 * k); e.a.int.respingo(.8 * k); hacer(e, BOTE); }
+export function salta(e, p) { if (!vale(e)) { if (e.base === 'sleep') e.a.sq.kick(2.5); return; } if (!MANIA[e.m] && !SALUDO[e.m]) return e.a.int.respingo(.5); corta(e); const k = 1 - v3.distXZ(p, e.p) / 9; e.a.sq.kick(4 * k); e.a.int.respingo(.8 * k); hacer(e, BOTE); }
 // ---- paseo corto: elige un sitio llano cerca de casa, va, y se queda un rato
 export function pasea(e, dt, d, { r = 1.8, v = .62, ph = 14, pausa = [3, 8], args = null, para = 4.4, gira = 4.5, ancho = 1 } = {}) {
   const b = e.loc && e.b, P = e.pas ||= { t: R() * pausa[1], casa: (b ? e.loc : e.p).slice(), to: null, turn: e.turn }, G = e.G, L = e.L, alto = () => { P.to = null; P.t = pausa[0] + R() * (pausa[1] - pausa[0]); e.ph = null; if (e.turn === false) e.turn = P.turn; if (P.turn) e.yaw0 = e.yaw_; if (e.k === 'walk') e.set(e.base); };

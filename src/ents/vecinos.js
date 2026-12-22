@@ -20,7 +20,7 @@ export class Vecino extends Npc {
   hit() { if (this.G.mode === 'play') this.protesta(GOLPE[this.m], ++this.ng, this.m === 'liron' ? 'uy' : 'angry'); this.toc = .10; return false; }
   quiet() { super.quiet(); this.te = .55; }
   acaba() { super.acaba(); if (!this.busy) this.te = 1.7; }
-  useAt() { return [this.p[0], this.p[1] + 2.9, this.p[2]]; } marco() { return marco({ a: this.a, p: this.q, yaw: this.yaw_, s: this.s }); }
+  useAt() { return [this.p[0], this.p[1] + 2.9, this.p[2]]; } firme() { return this.head(); } marco() { return marco({ a: this.a, p: this.q, yaw: this.yaw_, s: this.s }); }
   // ---- llamar a la puerta
   async ponte(s) { this.plano(s); await s.walk(this.P(1.9), { v: 4, yaw: this.yaw_ + PI }); }
   plano(s) { const a = this.yaw_ + .82, p = this.p; s.cam([p[0] + sin(a) * 5.0, p[1] + 1.95, p[2] + cos(a) * 5.0], [p[0] + sin(this.yaw_) * .15, p[1] + 1.42, p[2] + cos(this.yaw_) * .15], .8, .45); }

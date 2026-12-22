@@ -23,6 +23,8 @@ export class Npc extends Ent {
   set(k, o = {}) { this.k = k; const I = this.a.int; I.reposo = animOf(this.m, this.base); this.a.play(animOf(this.m, k), { fade: .18, restart: true, ...o }); Object.assign(this.a.a, this.keep || {}); return this; }
   yaw() { return this.yaw_; } get voz() { return this.o.voice || this.m; }
   head() { const [b, o] = this.o.top || TOP[this.m] || ['root', [0, 1.6, 0]]; return this.a.at(b, o); }
+  // la misma cabeza en postura de reposo: un encuadre no puede depender del gesto de ese instante
+  firme() { if (this.head !== Npc.prototype.head) return this.head(); const [b, o] = this.o.top || TOP[this.m] || ['root', [0, 1.6, 0]], M = this.a.rig.M, i = M.bones.indexOf(b); return m4.pt(m4.trs(this.p, [this.rx || 0, this.yaw_, this.rz || 0], this.s), v3.add(i < 0 ? [0, 0, 0] : M.piv[i], o)); }
   // a quién mira: a quien habla, al dúo si anda cerca y, de vez en cuando, a sus cosas
   atiende(dt, d) {
     const I = this.a.int, G = this.G, D = G.pl.d; I.mira = null; if (!this.look || this.k === 'sleep' || this.base === 'sleep') return; const w = this.oyendo; if (w && w !== 1 && w.head) { I.mira = w.head(); return; } { const q = G.scene?.last; if (q && q !== this && !this.busy && d < 9 && q.head) { I.mira = q.head(); return; } }
