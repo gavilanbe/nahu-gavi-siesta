@@ -133,6 +133,16 @@ const calce = ({ drama = 1, peso = 1, brio = 1 }) => {
     // reverencia de rey sin reino
     reveren(r, t, a) { const k = K(t, [[0, 0], [.35, 1], [1.0, 1], [1.4, 0]]); Q.onda(r, a, .3); r.r('c1', -.06 * k, .2 * k, 0); r.r('c2', .38 * k); r.r('c3', .42 * k); r.r('head', .20 * k); },
     walk(r, p, a) { const h = abs(sin(p)), c = cos(p), q = sin(p); r.t('c1', 0, h * .34, 0); r.s('c1', 1.12 - h * .20, .82 + h * .32, 1.12 - h * .20); r.r('c1', 0, 0, q * .05); r.r('c2', c * .18, 0, -q * .05); r.r('c3', c * .20); r.r('head', -c * .28); r.r('jaw', h * .3); r.t('corona', 0, h * .08, 0); },
+    // brinco: se encoge, se estira y cae recogido. p va de 0 a 1 y despega en .3
+    brinca(r, p, a) { const c = K(p, [[0, 0], [.2, 1], [.34, 0]]), e = K(p, [[.22, 0], [.42, 1], [.74, .3], [1, 0]]), q = smooth(.62, 1, p), g = 1 + .20 * c - .12 * e + .08 * q; r.s('c1', g, 1 - .34 * c + .28 * e - .12 * q, g); r.r('c1', -.10 * c + .16 * e); r.r('c2', .26 * c + .10 * e - .10 * q); r.r('c3', .22 * c - .16 * e); r.r('head', .10 * c - .22 * e + .14 * q); r.r('jaw', .06 + .34 * e); },
+    // se sacude, se arregla el lazo contra el hombro y se pone todo lo larga que es
+    compone(r, t, a) { const z = 1 - smooth(.26, .42, t), q = smooth(.36, .52, t) * (1 - smooth(.78, .94, t)), h = smooth(.86, 1.06, t); Q.onda(r, a, .3); r.r('c2', 0, sin(t * 44) * .12 * z, 0); r.r('head', 0, sin(t * 44 - 1) * .18 * z, 0); r.r('c3', .12 * q, -.45 * q, -.2 * q); r.r('head', .34 * q, -.3 * q + sin(t * 24) * .06 * q, .16 * q); r.r('corona', 0, 0, sin(t * 26) * .22 * q); r.s('c1', 1 - .04 * h, 1 + .10 * h, 1 - .04 * h); r.r('c2', -.07 * h); r.r('head', .07 * h); },
+    // a punto de llorar
+    puchero(r, t, a) { const k = entra(t, .35), q = sin(a.tt * 34); r.s('c1', 1 + .07 * k, 1 - .12 * k, 1 + .07 * k); r.r('c2', .10 * k); r.r('head', .10 * k + q * .012 * k, 0, .07 * k * (a.sg || 1)); r.r('jaw', .07 * k + .045 * sin(a.tt * 29) * k); cejas(r, .05 * k, -.5 * k); a.tb = .005 * k; },
+    // cuello con cuello, cada cual por su lado, y a mecerse los dos hacia la misma parte
+    abraza(r, t, a) { const k = entra(t, .16), q = sin(a.tt * 0 + t * 3.3) * (a.sg || 1); r.r('c1', .10 * k, 0, -.10 * k + q * .07); r.r('c2', .30 * k, 0, -.16 * k + q * .05); r.r('c3', .26 * k, .30 * k * (a.cy || 0), -.12 * k); r.r('head', -.10 * k, .72 * k * (a.cy || 0), -.14 * k * (a.cy || 0)); a.quieta = 1; },
+    // y a enroscarse: a.k de 0 a 1
+    rosca(r, t, a) { const k = a.k || 0, u = 1 - k; r.r('c1', .10, 1.1 * k, -.10 * u); r.s('c1', 1 + .42 * k, 1 - .50 * k, 1 + .42 * k); r.r('c2', .30 + .5 * k, 1.2 * k, -.16 * u); r.r('c3', .26 + .74 * k, .9 * k + .30 * u * (a.cy || 0), -.12 * u); r.r('head', -.10 + 1.1 * k, .72 * u * (a.cy || 0), 0); a.quieta = 1; },
     sleep(r, t, a) { const b = sin(a.tt * 1.4 + (a.ph || 0)); r.r('c1', .05); r.r('c2', .35 + b * .02); r.r('c3', .55); r.r('head', .50 + b * .04, 0, .15); r.r('jaw', .06 + max(0, b) * .12); r.r('corona', .3); a.quieta = 1; },
   }; return Q;
 };
@@ -152,10 +162,10 @@ const V = {
   fly(r, p, a) { const s = sin(p); r.r('body', .5); r.r('neck', -.3); r.r('head', -.2); r.s('cartel', .001); for (const q of S) { r.r('wing' + q, 0, 0, (1.4 + s * .7) * X[q]); r.r('punta' + q, 0, 0, (.3 + cos(p) * .5) * X[q]); r.r('leg' + q, 1.3); } }, sleep(r, t, a) { const b = sin(a.tt * 1.5 + (a.ph || 0)); r.s('body', 1 + b * .02, 1 + b * .02, 1); r.r('neck', -.2); r.r('head', .5, 1.9, .2); r.r('legR', -1.2); r.s('cartel', .001); a.quieta = 1; },
 };
 for (const [o, k] of [[C, ['walk']], [M, ['walk', 'run', 'pone', 'stun']], [G, ['walk', 'guard', 'carga', 'pinza', 'dizzy', 'dead']], [O, ['ring', 'hit']], [V, ['fly']]]) for (const n of k) o[n].libre = 1; for (const n of ['idle', 't_neutral', 't_angry', 't_happy']) G[n].libre = 2;
-const IZ = calce({ drama: 1.6, peso: 1.15, brio: .7 }), DE = calce({ drama: .9, peso: .8, brio: 1.3 }); IZ.walk.libre = DE.walk.libre = 1;
+const IZ = calce({ drama: 1.6, peso: 1.15, brio: .7 }), DE = calce({ drama: .9, peso: .8, brio: 1.3 }); for (const q of [IZ, DE]) for (const n of ['walk', 'brinca', 'rosca']) q[n].libre = 1;
 Object.assign(ANIM, {
   somier: C, morsa: M, cangrejo: G, medusa: J, octavio: O, rape: A, izquierdo: IZ, derecha: DE, gaviota: V,
-  erizo: { idle(r, t, a) { const p = t * 1.6 + (a.ph || 0); r.r('body', sin(p) * .12, sin(p * .6) * .3, sin(p * .8) * .12); r.r('globo', sin(p - .8) * .08, 0, sin(p * .8 - .9) * .10); } }, bolita: { idle(r, t, a) { } },
+  erizo: { idle(r, t, a) { const p = t * 1.6 + (a.ph || 0); r.r('body', sin(p) * .12, sin(p * .6) * .3, sin(p * .8) * .12); r.r('globo', sin(p - .8) * .08, 0, sin(p * .8 - .9) * .10); } }, bolita: { idle(r, t, a) { const b = sin(a.tt * 1.45), h = max(0, b); r.s('bola', 1 + b * .022, 1 + b * .045, 1 + b * .022); r.r('bola', 0, 0, sin(a.tt * .72) * .035); r.r('corona', .10 * h, 0, .08 * b); r.r('lazo', 0, 0, .10 * b); a.quieta = 1; } },
   radiocasete: { idle(r, t, a) { const on = a.on ?? 1, p = (a.beat ?? t * 2) % 1, k = on * Math.exp(-p * 6); r.s('caja', 1 + k * .035, 1 - k * .05, 1 + k * .03); r.t('caja', 0, on * abs(sin(p * PI)) * .05, 0); for (const s of S) { r.t('alt' + s, 0, 0, k * .14); r.r('car' + s, 0, 0, -t * 3 * on); } r.r('antena', 0, 0, k * .12 + sin(t * 7) * .02 * on); for (let i = 0; i < 6; i++) r.s('eq' + i, 1, on ? .25 + .85 * abs(sin(t * (7 + i * 1.7) + i * 2)) : .12, 1); r.t('stop', 0, -(a.hun || 0) * .36, 0); } },
   catre: { idle(r, t, a) { r.s('vela', 1, 1, 1 + sin(t * 1.3) * .22); r.r('bandera', 0, sin(t * 2.6) * .30, sin(t * 3.1) * .05); r.r('timon', 0, 0, sin(t * .5) * .7); } },
   cabrestante: { idle(r, t, a) { r.r('rueda', a.w || 0); } }, cadenita: { idle(r, t, a) { r.r('tira', sin(t * 1.1) * .05, 0, sin(t * .8) * .06); r.t('tira', 0, -(a.tira || 0) * .5, 0); } },

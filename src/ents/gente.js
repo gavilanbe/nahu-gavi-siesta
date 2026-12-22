@@ -27,7 +27,7 @@ export class Npc extends Ent {
   firme() { if (this.head !== Npc.prototype.head) return this.head(); const [b, o] = this.o.top || TOP[this.m] || ['root', [0, 1.6, 0]], M = this.a.rig.M, i = M.bones.indexOf(b); return m4.pt(m4.trs(this.p, [this.rx || 0, this.yaw_, this.rz || 0], this.s), v3.add(i < 0 ? [0, 0, 0] : M.piv[i], o)); }
   // a quién mira: a quien habla, al dúo si anda cerca y, de vez en cuando, a sus cosas
   atiende(dt, d) {
-    const I = this.a.int, G = this.G, D = G.pl.d; I.mira = null; if (!this.look || this.k === 'sleep' || this.base === 'sleep') return; const w = this.oyendo; if (w && w !== 1 && w.head) { I.mira = w.head(); return; } { const q = G.scene?.last; if (q && q !== this && !this.busy && d < 9 && q.head) { I.mira = q.head(); return; } }
+    const I = this.a.int, G = this.G, D = G.pl.d; I.mira = null; if (this.ve) { I.mira = this.ve(); return; } if (!this.look || this.k === 'sleep' || this.base === 'sleep') return; const w = this.oyendo; if (w && w !== 1 && w.head) { I.mira = w.head(); return; } { const q = G.scene?.last; if (q && q !== this && !this.busy && d < 9 && q.head) { I.mira = q.head(); return; } }
     if ((this.ojo -= dt) < 0) { const cerca = d < 4.5 || this.busy; this.va = cerca ? Math.random() < .82 : Math.random() < .5; this.ag = Math.random() < .28; this.ojo = this.va ? 1.6 + Math.random() * 3 : .8 + Math.random() * 1.8; } if (d > 10 && !this.busy) return; if (!this.va && !this.busy) return; I.mira = (this.ag && !D.free ? D.g : D.n).at('head', [0, .2, .1]);
   }
   update(dt) {
