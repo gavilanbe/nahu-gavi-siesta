@@ -32,21 +32,23 @@ export class Duo {
     this.capa = new Capa(gl, this.n); this.brisa = [0, 0, 0];
     this.bajo = new Spring(0, 300, 16); this.incl = new Spring(0, 100, 11); this.lado = new Spring(0, 90, 11); this.va = [0, 0, 0]; this.pk = 0; this.py = [0, 0]; this.piso = null; this.suelo = null; // piso(x, z, y): {y, n} donde apoyar cada pie
     this.mira = null; this.miraG = null; this.my = 0; this.mp = 0; this.gy = 0; this.gp = 0; this.go = [0, 0, 0]; this.gv = [0, 0, 0]; this.gT = null;
-    this.lastP = null; this.v = [0, 0, 0]; this.lastYaw = 0; this.wind = 0; this.gmat = m4.id();
+    this.nN = new Spring(0, 240, 15); this.nG = new Spring(0, 340, 15); this.lN = new Spring(0, 160, 12); this.lG = new Spring(0, 240, 12); this.lastP = null; this.v = [0, 0, 0]; this.lastYaw = 0; this.wind = 0; this.gmat = m4.id();
     this.n.extra = (r, dt, f) => this.sec(r, dt, f); this.g.extra = (r, dt, f) => this.secG(r, dt, f); this.n.fin = (r, dt) => this.apoya(r, dt);
   }
   to(m, d = .12, h = 0) { if (this.mount === m && !this.free) return this; this.mA = m4.mul(m4.inv(this.n.mat), this.gmat); this.mount = m; this.mt = 0; this.md = d; this.mh = h; return this; }
   play(a, b, o) { if (a) this.n.play(typeof a === 'string' ? N[a] : a, o); if (b) this.g.play(typeof b === 'string' ? G[b] : b, o); return this; }
   olvida() { this.lastP = null; this.capa.olvida(); for (const r of [this.n.rig, this.g.rig]) for (const k in r.soft) r.soft[k].olvida(); this.gT = null; this.go = [0, 0, 0]; this.gv = [0, 0, 0]; this.va = [0, 0, 0]; this.incl.x = this.lado.x = this.bajo.x = this.incl.v = this.lado.v = this.bajo.v = 0; this.pk = 0; }
+  // mientras otro habla: Nahu asiente despacio, Gavi a tirones y ladeando la cabeza
+  oye(k, q) { const R = Math.random, s = () => R() < .5 ? -1 : 1; if (k !== 'nahu' && R() < .55) q.fin === '?' ? this.lN.kick(2.6 * s()) : this.nN.kick(3.2); if (k !== 'gavi' && R() < .7) R() < .45 || q.fin === '?' ? this.lG.kick(4.2 * s()) : this.nG.kick(q.fin === '!' ? -4.5 : 4.2); }
   // hacia dónde girar la cabeza para mirar un punto (en el espacio de quien mira)
   haciaPunto(a, q) { const h = a.at('head', [0, .2, 0]), l = m4.dir(a.rig.E.I, v3.sub(q, h)), y = Math.atan2(l[0], l[2]); return abs(y) > 2.1 ? [0, 0] : [clamp(y, -1.05, 1.05), clamp(-Math.atan2(l[1], Math.hypot(l[0], l[2])), -.55, .60)]; }
   sec(r, dt, f) { // cara, mirada, antifaz y la mantita cosida (cuando está tumbado)
     const q = Math.min(dt, .05); if (this.fija) { const v = this.v, c = cos(this.yaw), s = sin(this.yaw), fw = v[0] * s + v[2] * c, sd = v[0] * c - v[2] * s, vy = v[1], w = this.wind, fl = sin(this.n.t * 13) * Math.min(.16, abs(fw) * .012 + abs(vy) * .008 + w * .1), h = r.idx.hips * 3, k = r.idx.chest * 3, pitch = r.rot[h] + r.rot[k] + r.rot[r.idx.root * 3], T = Math.max(-.06, clamp(fw * .085 + w, -.25, 1.15) + clamp(-vy * .07, -.5, 1.25) - pitch * .9); this.cape[0].t = T; this.cape[1].t = T * .5 + fl; this.cape[2].t = T * .35 - fl * 1.4; this.capeZ.t = clamp(-sd * .06, -.5, .5); const a = this.cape.map(k => k.step(q)), z = this.capeZ.step(q); r.r('cape1', a[0], 0, z * .5); r.r('cape2', a[1], 0, z * .5); r.r('cape3', a[2], 0, z * .5); }
-    const m = this.mira ? this.haciaPunto(this.n, this.mira) : [0, 0]; this.my = damp(this.my, m[0], 7, q); this.mp = damp(this.mp, m[1], 7, q); r.r('head', this.mp * .7, this.my * .72); r.r('neck', this.mp * .15, this.my * .22);
+    const m = this.mira ? this.haciaPunto(this.n, this.mira) : [0, 0]; this.my = damp(this.my, m[0], 7, q); this.mp = damp(this.mp, m[1], 7, q); { const n = this.nN.step(q), l = this.lN.step(q); r.r('head', this.mp * .7 + n * .7, this.my * .72, l * .7); r.r('neck', this.mp * .15 + n * .3, this.my * .22, l * .3); }
     r.r('jaw', f.mouth * .55); const b = f.ang, k = .035 * (this.brow || 0) - .02 * Math.max(0, b); r.t('browL', 0, k, 0); r.t('browR', 0, k, 0); r.r('browL', 0, 0, b * .35); r.r('browR', 0, 0, -b * .35);
     this.mask = damp(this.mask, this.maskT, 14, q); if (this.mask > .002) { r.r('mask', this.mask * (this.maskK || .68), 0, 0); r.s('mask', 1 + .02 * this.mask, 1, 1 + .05 * this.mask); } this.lastYaw = this.yaw;
   }
-  secG(r, dt, f) { const q = Math.min(dt, .05), m = this.miraG ? this.haciaPunto(this.g, this.miraG) : [0, 0]; this.gy = damp(this.gy, m[0], 13, q); this.gp = damp(this.gp, m[1], 13, q); r.r('head', this.gp * .8, this.gy * .9); r.r('jaw', f.mouth * .6); r.r('crest', f.mouth * .25); }
+  secG(r, dt, f) { const q = Math.min(dt, .05), m = this.miraG ? this.haciaPunto(this.g, this.miraG) : [0, 0]; this.gy = damp(this.gy, m[0], 13, q); this.gp = damp(this.gp, m[1], 13, q); r.r('head', this.gp * .8 + this.nG.step(q), this.gy * .9, this.lG.step(q)); r.r('jaw', f.mouth * .6); r.r('crest', f.mouth * .25); }
   // después de mezclar: el cuerpo se inclina y se hunde, y las patas se quedan donde pisan (también en cuesta)
   apoya(r, dt) {
     const q = Math.min(dt, .05), H = r.idx.hips * 3, on = this.piso ? 1 : 0; this.pk = damp(this.pk, on, on ? 16 : 30, q); const b = this.bajo.step(q), li = this.incl.step(q), la = this.lado.step(q); if (this.pk < .02) { this.py[0] = this.py[1] = 0; return; }
