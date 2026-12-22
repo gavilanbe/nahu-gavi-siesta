@@ -9,7 +9,10 @@ export const ANIM = {
   },
   sorbona: { idle(r, t, a) { const w = a.on ?? .3, s = sin(t * 38) * .012 * w; r.t('body', s, s, 0); r.s('bag', 1 + sin(t * 5) * .03 + (a.full || 0) * .35, 1 + sin(t * 5 + 1) * .04 + (a.full || 0) * .4, 1 + (a.full || 0) * .3); r.r('h1', sin(t * 2.1) * .05 + (a.p1 || 0), sin(t * 1.7) * .12 + (a.y || 0)); r.r('h2', sin(t * 2.4) * .06 + (a.p2 || 0), sin(t * 1.9) * .1 + (a.y || 0) * .6); r.r('h3', sin(t * 2.7) * .06 + (a.p3 || 0), (a.y || 0) * .5); r.r('h4', (a.p4 || 0), 0); r.r('jaw', .22 + sin(t * 22) * .16 * w + (a.jaw || 0)); r.r('wL', t * (a.v || 0) * 3); r.r('wR', t * (a.v || 0) * 3); } },
   ojofaro: { idle(r, t, a) { r.r('ojo', a.p || 0, a.y ?? t * .55, 0); } },
-  puerta: { idle(r, t, a) { const o = a.o || 0, b = sin(t * 1.2) * .012; r.t('sup', 0, o * 1.0 + b, 0); r.t('inf', 0, -o * 2.55 - b, 0); r.r('sup', -.12 * o); } },
+  puerta: {
+    idle(r, t, a) { losa(r, t, a); }, t_neutral(r, t, a) { losa(r, t, a, .05 + .03 * sin(t * 1.7), .05 - .03 * sin(t * 1.3)); }, t_happy(r, t, a) { losa(r, t, a, .17, .17, sin(t * 2.1) * .016, 0, .03); }, t_surprise(r, t, a) { const k = K(t, [[0, 0], [.12, 1.3], [.4, 1], [1.4, .55]]); losa(r, t, a, .26 * k, .30 * k, 0, 0, .09 * k); }, t_angry(r, t, a) { losa(r, t, a, -.07, -.07, sin(t * 9) * .006, .34, -.02); }, t_sad(r, t, a) { losa(r, t, a, .08, .08, .03, -.38, -.05); },
+    t_think(r, t, a) { losa(r, t, a, .24, -.06, -.035); }, t_point(r, t, a) { losa(r, t, a, .12, .12, .02, 0, .05 * K(t, [[0, 0], [.16, 1.4], [.4, .6]])); }, t_shrug(r, t, a) { losa(r, t, a, .20, .20, .05, -.12, -.02); }, t_sleepy(r, t, a) { losa(r, t, a, .15, .11, sin(t * 1.1) * .035, -.10, -.03 + sin(t * 1.1 + 1) * .02); }, t_facepalm(r, t, a) { losa(r, t, a, -.05, -.05, 0, .10, -.07); },
+  },
   despertaton: {
     idle(r, t, a) { const b = abs(sin(t * 3)); r.t('body', 0, b * .03, 0); r.r('h1', 0, 0, -t * .5); r.r('h2', 0, 0, -t * 6); r.r('body', 0, 0, sin(t * 3) * .05); r.r('armL', 0, 0, .2); r.r('armR', 0, 0, -.2); },
     walk(r, p, a) { const s = sin(p); r.t('body', 0, abs(cos(p)) * .06, 0); r.r('body', .06, 0, s * .12); r.r('h2', 0, 0, -p * 2); r.r('legL', -s * .8); r.r('legR', s * .8); r.r('footL', s * .4); r.r('footR', -s * .4); r.r('armL', s * .6); r.r('armR', -s * .6); },
@@ -32,4 +35,6 @@ export const ANIM = {
     run(r, p, a) { const s = sin(p), f = sin(p * 2.3); r.t('body', 0, abs(cos(p)) * .07, 0); r.r('body', .4); r.r('neck', .3); r.r('legL', -s * 1.2); r.r('legR', s * 1.2); r.r('wingL', 0, 0, .9 + f * .5); r.r('wingR', 0, 0, -.9 - f * .5); r.r('jaw', .4); r.r('cresta', -.3); }, crow(r, t, a) { const k = K(t, [[0, 0], [.2, 1], [1.1, 1], [1.3, 0]]); r.r('body', -.5 * k); r.r('neck', -.35 * k); r.r('head', -.2 * k, 0, sin(t * 40) * .04 * k); r.r('jaw', .7 * k); r.r('wingL', 0, 0, 1.2 * k); r.r('wingR', 0, 0, -1.2 * k); r.r('tail', -.4 * k); }, dead(r, t, a) { r.r('body', t * 9, 0, t * 5); r.r('wingL', 0, 0, 1.4); r.r('wingR', 0, 0, -1.4); },
   },
 };
+// la losa de la puerta: cuánto está abierta (a.o), cejas, ladeo y altura de la mitad de arriba. La garganta se encoge al abrirse del todo y la lengua se desenrolla
+function losa(r, t, a, bl = 0, br = bl, z = 0, gi = 0, y = 0) { const o = a.o || 0, b = sin(t * 1.2) * .012, c = a.ce || 0; r.t('sup', 0, o * .72 + b + y * (1 - o), 0); r.t('inf', 0, -o * 2.75 - b, 0); r.r('sup', -.12 * o, 0, z); { const u = Math.max(0, 1 - o), v = -.30 * Math.min(1, o); r.t('browL', 0, (bl + c) * u + v, 0); r.t('browR', 0, (br + c) * u + v, 0); } r.r('browL', 0, 0, gi); r.r('browR', 0, 0, -gi); r.s('gar', 1, Math.max(.001, 1 - smooth(.10, .42, o)), 1); r.s('len', 1, 1, Math.max(.001, a.len || 0)); a.tb = a.tem || 0; }
 export const animOf = (m, k) => ANIM[m]?.[k] || ANIM[m]?.idle || (() => { });

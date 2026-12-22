@@ -29,5 +29,6 @@ export const FICHA = {
   medusa: { genio: { f: .8, z: .6 }, cab: [], tr: [], giro: [0, 0], aire: { b: 'campana', v: .3, s: 0 }, vivo: [], nervio: 0, duro: 1, boca: { W: 13, linea: '#7a2050', gr: 3, dientes: null } },
   bolita: { genio: { f: .7, z: .6 }, cab: [], tr: [], giro: [0, 0], aire: { b: 'root', v: .2, s: .02 }, vivo: [['root', .02]], duro: 1, boca: { W: 17, linea: '#5a1c14', gr: 2.8, dientes: null } },
   cangrejo: { genio: { f: 1.6, z: .6 }, cab: [], tr: [], giro: [.6, .3], aire: { b: 'body', v: .5, s: .01 }, acento: 1, vivo: [], blandos: { talloL: cuelga([.02, .3, .04], 260, 8, 0, .5), talloR: cuelga([-.02, .3, .04], 260, 8, 0, .5), cadena: cuelga([0, -.2, .1], 180, 6, -3, .8) } },
+  puerta: { genio: { f: .9, z: .8, hueso: { sup: [5.5, .62], inf: [5, .58], browL: [3.6, .42], browR: [3.2, .42], len: [2.6, .34], gar: [9, .9] } }, cab: [['sup', .16]], tr: [], giro: [.5, .3], pereza: .3, aire: { b: 'sup', v: .14, s: 0 }, acento: .9, insp: .8, nervio: 0, vivo: [], lento: 1.9, parpado: 1.3, goma: .35, duro: 1, abre: (r, k, w) => { r.t('sup', 0, .20 * k, 0); r.t('inf', 0, -.52 * k, 0); r.s('inf', 1 - .05 * w, 1, 1); r.s('sup', 1 - .03 * w, 1, 1); } },
   cuervo: { genio: { f: 1.9, z: .62 }, cab: [['head', 1]], tr: [], giro: [1.4, .6], pereza: .03, aire: { b: 'body', v: .5, s: .02 }, acento: 1, pico: .5, parpado: .8 },
 };
