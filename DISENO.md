@@ -47,6 +47,8 @@ metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo
   que pilla y vuelve. Si se pasa de vueltas, Nahu se marea. Gavi lo explica después de las primeras peleas.
 - **El golpe**: parón breve, empujón de cámara, y el enemigo se aplasta y sale despedido. Las paredes guardan la marca
   de las garras y cada material suelta lo suyo: astillas, algodón, hojas, chispas.
+- **La cámara** (`src/camera.js`): si algo estrecho se cruza detrás, lo rodea en vez de pegarse a la nuca; sigue la altura
+  al planear, se levanta si una loma tapa las piernas y baja si el techo no la deja ver.
 - **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
   se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
 
