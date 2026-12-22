@@ -1,7 +1,7 @@
 // Interfaz dibujada dentro del motor: misma resolución, mismo filtro y mismos materiales que el mundo.
 // Unidades: alto 288, ancho según el formato. Origen arriba a la izquierda.
 import { partitura, ritmo } from './habla.js';
-import { Batch, FONT0 } from './gl.js'; import { TILE } from './tiles.js'; import { FONT } from './fontdata.js'; import { m4, v3, clamp, lerp, damp, sin, cos, PI, TAU, ease, hex, smooth, abs, Spring, mixc, mod } from './math.js'; import { Actor } from './actor.js';
+import { Batch, FONT0, PLANO } from './gl.js'; import { TILE } from './tiles.js'; import { FONT } from './fontdata.js'; import { m4, v3, clamp, lerp, damp, sin, cos, PI, TAU, ease, hex, smooth, abs, Spring, mixc, mod } from './math.js'; import { Actor } from './actor.js';
 export const H = 288; const INK = [.20, .09, .16], CREAM = [1.0, .965, .87];
 export class UI {
   constructor(G) { this.G = G; this.B = new Batch(30000); this.t = 0; this.lid = 0; this.lidT = 0; this.lidV = 3.2; this.hud = { hp: 0, seeds: 0, siestas: 0, zetas: 0, sheep: 0 }; this.sh = { hp: 9, seeds: 9, siestas: 9, zetas: 9, sheep: 9 }; this.bump = { hp: new Spring(1, 300, 12), seeds: new Spring(1, 300, 12), siestas: new Spring(1, 300, 12), zetas: new Spring(1, 300, 12), sheep: new Spring(1, 300, 12) }; this.gir = {}; this.tem = {}; this.val = {}; this.migas = []; this.bub = null; this.toast = null; this.prompt = null; this.pr = 0; this.fade = 0; this.fadeC = [0, 0, 0]; this.bars = 0; this.barT = 0; this.models = []; this.idle = 0; this.hidden = false; this.banner = null; }
@@ -56,16 +56,24 @@ export class UI {
     for (let i = 0; i < N; i++) { const a = X(i), b = X(i + 1), p = Y[1](a), q = Y[1](b); this.tri4([a, -4], [b, -4], [b, q], [a, p], dk, dk, sk, sk, 1); this.tri4([a, p - 3], [b, q - 3], [b, q + 5], [a, p + 5], ln, ln, ln, ln, 1); if (i % 3 === 1) { const x = (a + b) / 2, y = Y[1](x), u = x / W * 2 - 1; this.tri4([x - 5, y + 2], [x + 5, y + 2], [x + u * 20 + 1, y + 21], [x + u * 20 - 1, y + 21], ln, ln, ln, ln, 1); } }
     if (this.lidQ > .5) for (let i = 0; i < 3; i++) { const q = mod(this.lidQ * .42 - i / 3, 1), a = smooth(0, .18, q) * (1 - smooth(.72, 1, q)) * clamp((this.lidQ - .5) * 2); if (a > .02) this.text('z', W * .5 + 26 + q * 44 + sin(q * 7 + i) * 5, H * .5 - 18 - q * 74, { k: 15 + q * 15, al: .5, c: '#e8d8ff', c2: '#a88af0', a, sh: 1 }); }
   }
-  draw() {
-    const G = this.G, gl = G.gl, g = gl.g, W = this.W; this.drawHud(); if (this.bars > .01) { const b = 24 * this.bars; this.rect(0, 0, W, b, [.05, .02, .06]); this.rect(0, H - b, W, b, [.05, .02, .06]); }
+  // solo: sin marcador ni globos, para las pantallas que no son el mundo
+  draw(solo = false) {
+    const G = this.G, gl = G.gl, g = gl.g, W = this.W; if (!solo) this.capas(W); this.lids(this.lid); if (this.fade > .001) this.rect(0, 0, W, H, this.fadeC, this.fade);
+    this.remata(g, gl);
+  }
+  capas(W) {
+    const G = this.G; this.drawHud(); if (this.bars > .01) { const b = 24 * this.bars; this.rect(0, 0, W, b, [.05, .02, .06]); this.rect(0, H - b, W, b, [.05, .02, .06]); }
     if (this.pr > .01 && this.lastPrompt) { const p = this.lastPrompt, q = this.toScreen(p.at); if (q) { const y = q[1] - 6 + sin(this.t * 4) * 2, s = this.pr, w = Math.max(16, this.width(G.in.name('use'), 'd', 13) + 11); this.dot(q[0], y + 11 * s, 2 * s); this.pillow(q[0], y, w * s, 17 * s, { tass: 0, n: 20, puff: .4 }); if (s > .6) this.text(G.in.name('use'), q[0], y + 4.6, { f: 'd', k: 13, c: INK, al: .5 }); } }
     if (G.pl?.dream > 0 && G.mode === 'play') { const N = 9, k = G.pl.dream / G.dreamD * N; for (let i = 0; i < N; i++) { const a = clamp(k - i), x = W / 2 + (i - (N - 1) / 2) * 19, y = 24 + sin(this.t * 2.4 + i * .5) * 3; if (a > .02) this.text('z', x, y + 6, { k: (13 + i * 1.1) * (.5 + a * .5), al: .5, c: a < 1 && this.t % .3 < .15 ? '#ffffff' : '#e8d8ff', c2: '#a88af0', a: Math.min(1, a * 2), sh: 1 }); } }
-    this.bub?.draw(this); if (this.banner) this.drawBanner(this.banner); G.scene2d?.(this); if (G.scene?.av > 0) this.text(G.in.name('pause') + ' otra vez: saltar', this.W - 14, H - 8, { f: 'd', k: 13, al: 1, c: [1.7, 1.6, 1.4], a: Math.min(1, G.scene.av * 3) }); G.menu?.draw(this); this.lids(this.lid); if (this.fade > .001) this.rect(0, 0, W, H, this.fadeC, this.fade);
-    // capa plana + modelos por delante
-    gl.post();
-    const vp = m4.ortho(0, W, 0, H, -200, 200), e = gl.env, sv = { fog: e.fog, sun: e.sun, sunc: e.sunc, amb: e.amb, ambg: e.ambg, rim: e.rim, night: e.night }; Object.assign(e, { fog: [1e5, 2e5, 0], sun: v3.norm([-.5, .7, .8]), sunc: [.50, .47, .4], amb: [.92, .92, .94], ambg: [.72, .66, .70], rim: [.1, .1, .1], night: 0 }); g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); gl.useWorld(vp, [W / 2, H / 2, 500]); g.disable(g.DEPTH_TEST);
-    gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.lid < .55 && this.models.length) { for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } Object.assign(e, sv);
+    this.bub?.draw(this); if (this.banner) this.drawBanner(this.banner); G.scene2d?.(this); if (G.scene?.av > 0) this.text(G.in.name('pause') + ' otra vez: saltar', this.W - 14, H - 8, { f: 'd', k: 13, al: 1, c: [1.7, 1.6, 1.4], a: Math.min(1, G.scene.av * 3) });
   }
+  // capa plana + modelos por delante
+  remata(g, gl) {
+    const G = this.G; gl.post();
+    this.orto(() => { g.disable(g.DEPTH_TEST); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.lid < .55 && this.models.length) for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } if (G.velo) { g.clear(g.DEPTH_BUFFER_BIT); G.velo.draw(this); } });
+  }
+  // lo que pase dentro se dibuja sobre la imagen ya revelada, de frente, en unidades de interfaz (con la y hacia arriba)
+  orto(fn, luz = PLANO) { const gl = this.G.gl, g = gl.g, sv = gl.env, W = this.W; gl.env = { ...sv, ...luz }; g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); gl.useWorld(m4.ortho(0, W, 0, H, -400, 400), [W / 2, H / 2, 500]); g.enable(g.DEPTH_TEST); fn(); gl.env = sv; }
   toScreen(p) { const q = m4.proj(this.G.gl.vp, p); if (q[3] <= 0) return null; return [(q[0] * .5 + .5) * this.W, (.5 - q[1] * .5) * H, q[3]]; }
   say(b) { this.bub = b; return b; }
   glyph(c, f = 't') { const g = FONT[f].g[c]; if (!g) return null; const [la, px, py, w] = g; return { l: FONT0 + la, w, uv: [px / 64, (py + .3) / 64, (px + w) / 64, (py + 31.7) / 64] }; }

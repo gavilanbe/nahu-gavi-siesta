@@ -253,3 +253,53 @@ void main(){
   o=vec4(c,1.); }`;
 export const FINAL = HEAD + `in vec2 v; uniform sampler2D u_t; uniform vec2 u_res; uniform float u_sharp; out vec4 o;
 void main(){ vec2 p=v*u_res-.5, i=floor(p), f=p-i; f=clamp((f-.5)*u_sharp+.5,0.,1.); o=vec4(texture(u_t,(i+.5+f)/u_res).rgb,1.); }`;
+
+// ---- telas de los menús: tejido + parches + bordado con relieve, luz que atraviesa, linterna, agujeros y sombras chinescas
+// Las coordenadas de la tela van en unidades de interfaz (288 de alto), y la página pintada ocupa u_pr dentro de ella
+export const TELAV = HEAD + `
+layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_n; layout(location=2) in vec2 a_uv; layout(location=3) in vec4 a_c; layout(location=4) in uvec4 a_m;
+uniform mat4 u_m, u_vp; out vec2 v_uv; out vec4 v_c; flat out float v_l; out vec3 v_w; out vec3 v_n;
+void main(){ vec4 w=u_m*vec4(a_p,1.); v_w=w.xyz; v_n=mat3(u_m)*a_n.xyz; v_uv=a_uv; v_c=a_c; v_l=float(a_m.x); gl_Position=u_vp*w; }`;
+export const TELAF = HEAD + `
+in vec2 v_uv; in vec4 v_c; flat in float v_l; in vec3 v_w; in vec3 v_n;
+uniform sampler2DArray u_tex, u_nrm; uniform sampler2D u_pt, u_ph, u_fu, u_so;
+uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_tr, u_fp, u_fd, u_fc, u_fa, u_tec; uniform vec4 u_pr, u_tl, u_sr, u_flash, u_ag[28]; uniform vec2 u_pp, u_res; uniform float u_al, u_rug, u_son, u_vel; uniform int u_na, u_modo;
+out vec4 o;
+` + LUZ + `
+const vec3 LU=vec3(.30,.59,.11);
+vec3 marco(vec3 N, vec3 P, vec2 uv, vec2 s){
+  vec3 a=dFdx(P), b=dFdy(P); vec2 du=dFdx(uv), dv=dFdy(uv); vec3 p=cross(b,N), q=cross(N,a), T=p*du.x+q*dv.x, B=p*du.y+q*dv.y;
+  float m=max(dot(T,T),dot(B,B)); if(m<1e-14) return vec3(0.); m=inversesqrt(m); return T*m*s.x+B*m*s.y;
+}
+float hh(vec2 q){ return textureLod(u_ph,q,1.3).a; }
+float ht(vec2 q){ return textureLod(u_pt,q,1.6).a; }
+// foco de linterna: centro vivo, aro y derrame
+float foco(float r){ return .92*exp(-r*r*1.5)*smoothstep(1.12,.80,r)+.30*exp(-pow((r-.80)*8.,2.))+.10*exp(-r*r*.35); }
+void main(){
+  vec3 N=normalize(v_n), V=normalize(u_cam-v_w); if(!gl_FrontFacing) N=-N; vec2 q=(v_uv-u_pr.xy)*u_pr.zw; q.y=1.-q.y;
+  if(u_modo==1){ vec3 t=texture(u_pt,q).rgb; float k=dot(N,normalize(vec3(-.34,.52,.78)))/.78; vec3 c=t*mix(1.,clamp(k,.0,1.6),u_vel); if(!gl_FrontFacing) c=v_c.rgb*2.*texture(u_tex,vec3(v_uv*u_tl.xy,v_l)).rgb*2.*clamp(.35+.65*k,.2,1.3); c+=vec3(.10,.09,.07)*u_vel*pow(max(k,0.),6.); o=vec4(c,u_al); return; }
+  vec2 f=v_uv*u_tl.xy+u_tl.zw; vec4 b=texture(u_tex,vec3(f,v_l)), r=texture(u_nrm,vec3(f,v_l)); vec3 alb=b.rgb*2.*v_c.rgb, G=marco(N,v_w,f,(r.xy-.5)*2.*u_rug); float hil=0., par=0.;
+  if(u_pr.z>0.){
+    vec4 T=texture(u_pt,q), H=texture(u_ph,q); vec2 e=u_pp; float ts=ht(q+vec2(-e.x,e.y)*5.);
+    alb*=1.-.55*max(ts-T.a,0.); alb=alb*(1.-T.a)+T.rgb*1.08; par=T.a; G*=1.-.62*T.a; vec2 gt=vec2(ht(q+vec2(e.x,0.)*3.)-ht(q-vec2(e.x,0.)*3.),ht(q-vec2(0.,e.y)*3.)-ht(q+vec2(0.,e.y)*3.));
+    float hs=hh(q+vec2(-e.x,e.y)*3.2); alb*=1.-.50*max(hs-H.a,0.); float fa=dot(v_uv,vec2(.93,.37))*5.6, af=clamp(1.6-fwidth(fa)*.9,0.,1.), hi=sin(fa); // hebras tumbadas
+    alb=alb*(1.-H.a)+H.rgb*1.22*(1.-.15*af+.17*af*hi); hil=H.a; vec2 gh=vec2(hh(q+vec2(e.x,0.)*2.4)-hh(q-vec2(e.x,0.)*2.4),hh(q-vec2(0.,e.y)*2.4)-hh(q+vec2(0.,e.y)*2.4));
+    G=G*(1.-.8*H.a)+marco(N,v_w,v_uv,gt*.55+gh*1.15+vec2(.93,.37)*cos(fa)*.32*af*H.a);
+  }
+  vec3 Nb=normalize(N-G); float nd=dot(Nb,u_sun), sh=u_sh>0.?sombra(v_w,N,1.):1.; vec3 li=mix(u_ambg,u_amb,Nb.y*.5+.5)*mix(1.,r.a,.55)+u_sunc*max(nd*.80+.20,0.)*sh; vec3 c=alb*li;
+  float lum=dot(alb,LU), den=1.-.55*hil-.25*par; c+=alb*(.35+.65*alb)*u_tr*den*(.75+.25*r.a); // lo que deja pasar el tejido
+  c+=u_rim*pow(1.-max(dot(N,V),0.),2.6)*(.4+.6*lum);
+  if(u_fa.z>0.){ vec3 L=v_w-u_fp; float d=length(L); L/=d; float rr=acos(clamp(dot(L,u_fd),-1.,1.))/u_fa.x, k=foco(rr)*u_fa.z, w=max(dot(Nb,-L),0.)*.86+.14; c+=(alb*.92+.08*lum+.022)*u_fc*k*w; vec3 h=normalize(V-L); c+=u_fc*k*pow(max(dot(Nb,h),0.),22.)*(.05+.16*hil); }
+  if(u_son>0.){ vec2 z=(v_uv-u_sr.xy)*u_sr.zw, y=z*2.-1.; float R=length(y), s=textureLod(u_so,vec2(z.x,1.-z.y),1.3+1.9*R*R).r; s=mix(1.,s,step(max(abs(y.x),abs(y.y)),1.)); float k=(.78*smoothstep(1.03,.90,R)*(1.-.34*R*R)+.16*exp(-pow((R-.92)*11.,2.))+.10*exp(-R*R*.30)*step(1.,R))*u_son; c*=mix(1.,.30,smoothstep(1.02,.96,R)*u_son); c+=alb*u_tec*k*mix(.035,1.,smoothstep(.10,.90,s)); }
+  for(int i=0;i<u_na;i++){ vec2 d=v_uv-u_ag[i].xy; float R=u_ag[i].z, l=length(d); if(l>R*2.6) continue; float a=atan(d.y,d.x), k=u_ag[i].w, w=R*(1.+.13*sin(a*2.+k)+.11*sin(a*3.+k*2.3)+.06*sin(a*7.+k*5.)), h=l-w, fl=fract(sin(floor(a*R*1.3+k*7.)*12.9898+k*31.)*437.58);
+    c+=alb*u_tr*exp(-max(h,0.)/(R*.32))*1.8; float ag=smoothstep(.55,-.55,h+fl*fl*R*.34); vec3 fu=textureLod(u_fu,gl_FragCoord.xy/u_res,3.2).rgb; float gr=dot(fu,LU); fu=mix(vec3(gr),fu,.72)*2.3+u_tr*1.6+.10; fu*=mix(.75,1.,smoothstep(0.,R*.5,-h)); c=mix(c,fu,ag); }
+  c=mix(c,u_flash.rgb,u_flash.a); if(!(dot(c,c)<1e6)) c=vec3(.5); o=vec4(clamp(c,0.,6.),u_al);
+}`;
+// ---- pompa de moco: lente, canto irisado y el reflejo de una ventana
+export const POMPAV = HEAD + `layout(location=0) in vec2 a_p; uniform mat4 u_vp; uniform vec3 u_c, u_x, u_y; out vec2 v; void main(){ v=a_p; gl_Position=u_vp*vec4(u_c+u_x*a_p.x+u_y*a_p.y,1.); }`;
+export const POMPAF = HEAD + `in vec2 v; uniform sampler2D u_scn; uniform vec2 u_res; uniform vec3 u_tin; uniform float u_time, u_al, u_len; out vec4 o;
+void main(){ float r=length(v); float aa=fwidth(r); float al=smoothstep(1.,1.-aa*1.6,r)*u_al; if(al<=.002) discard; float z=sqrt(max(1.-r*r,0.)), fr=pow(1.-z,2.1); vec2 su=gl_FragCoord.xy/u_res, k=v*(z*.55+.12)*u_len; vec3 f=texture(u_scn,su-k).rgb;
+  float t=v.y*1.5+v.x*.55+sin(v.x*3.1+u_time*.8)*.22+sin(v.y*4.3-u_time*.6)*.18; vec3 ir=.5+.5*cos(6.2832*(t*vec3(.85,1.,1.2)+vec3(.0,.33,.62)));
+  vec3 c=f*mix(vec3(1.02),vec3(.78,.84,.95),fr)+u_tin*(.05+.22*fr)+mix(vec3(dot(ir,vec3(.33))),ir,.75)*(.05+.60*fr)*u_tin;
+  vec2 w=(v-vec2(-.38,.42))*mat2(.82,.57,-.57,.82); w.x+=w.y*w.y*.9; float ve=smoothstep(.17,.13,abs(w.x))*smoothstep(.25,.20,abs(w.y))*(1.-.75*smoothstep(.028,.012,abs(w.x)))*(1.-.75*smoothstep(.034,.016,abs(w.y))); c+=vec3(1.15,1.1,1.)*ve*.85;
+  float me=smoothstep(.10,.0,abs(r-.84))*smoothstep(.75,1.,dot(normalize(v+1e-4),normalize(vec2(.62,-.78)))); c+=vec3(1.,.92,.86)*me*.6; o=vec4(c,al); }`;
