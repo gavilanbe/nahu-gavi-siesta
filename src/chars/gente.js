@@ -36,7 +36,23 @@ export const ANIM = {
   abuelo: {
     idle(r, t, a) { const o = a.open ?? .42, b = sin(t * .8); for (const s of S) { r.r('lid' + s, lerp(.92, -.30, o)); r.r('low' + s, lerp(-.34, .02, o)); r.r('brow' + s, 0, 0, (a.ang || 0) * -.16 * X[s]); r.t('brow' + s, 0, (a.brow || 0) * 1.2 + b * .08, 0); r.t('big' + s, 0, b * .10, 0); } r.t('jaw', 0, -(a.jaw || 0) * 8.8, 0); const m = a.talk || 0; r.r('bigL', 0, 0, -m * .14); r.r('bigR', 0, 0, m * .14); r.t('bigL', 0, m * .6, 0); r.t('bigR', 0, m * .6, 0); },
   },
-  sol: { idle(r, t, a) { r.r('rays', 0, 0, t * .12); const b = 1 + sin(t * 1.4) * .02; r.s('rays', b); r.r('body', 0, 0, sin(t * .7) * .04); r.r('clavo', 0, 0, 0); if (a.pull) { r.r('body', sin(t * 30) * .02, 0, sin(t * 26) * .05); } } },
+  sol: {
+    idle(r, t, a) { r.r('rays', 0, 0, t * .12); const b = 1 + sin(t * 1.4) * .02; r.s('rays', b); r.r('body', 0, 0, sin(t * .7) * .04); r.r('clavo', 0, 0, 0); if (a.pull) { r.r('body', sin(t * 30) * .02 * a.pull, 0, sin(t * 26) * .05 * a.pull); r.r('clavo', sin(t * 41) * .03 * a.pull, 0, sin(t * 37) * .04 * a.pull); r.s('body', 1 - .03 * a.pull, 1 + .06 * a.pull, 1); } if (a.cl) r.t('clavo', 0, .5 * a.cl, .87 * a.cl); if (a.sin) r.s('clavo', .001, .001, .001); if (a.hondo) r.s('body', 1 + a.hondo * .10, 1 + a.hondo * .10, 1 + a.hondo * .16); },
+    t_neutral(r, t, a) { ANIM.sol.idle(r, t, a); r.r('body', sin(t * 3) * .03, 0, sin(t * 2.1) * .06); },
+    t_happy(r, t, a) { ANIM.sol.idle(r, t, a); const h = abs(sin(t * 4)); r.t('body', 0, h * .5, 0); r.s('rays', 1.03 + h * .05); r.r('body', -.05, 0, sin(t * 4) * .07); },
+    t_surprise(r, t, a) { const k = K(t, [[0, 0], [.1, 1.3], [.26, 1]]); ANIM.sol.idle(r, t, a); r.s('rays', 1 + .14 * k); r.r('body', -.10 * k); },
+    t_sad(r, t, a) { ANIM.sol.idle(r, t, a); r.r('body', .10, 0, .07 + sin(t * 1.2) * .02); r.s('rays', .93); },
+    t_sleepy(r, t, a) { ANIM.sol.idle(r, t, a); r.r('body', .08 + sin(t * 1.1) * .05, 0, sin(t * .8) * .09); r.s('rays', .95 + sin(t * 1.1) * .02); },
+  },
+  luna: {
+    idle(r, t, a) { const b = sin(t * 1.1); r.t('body', 0, b * .12, 0); r.r('body', sin(t * .8) * .03, sin(t * .5) * .06, sin(t * .7) * .05); r.r('gorro', 0, 0, sin(t * 1.1 - .6) * .06); r.r('borla', sin(t * 1.1 - 1.2) * .2, 0, sin(t * .9 - 1) * .25); },
+    t_neutral(r, t, a) { ANIM.luna.idle(r, t, a); r.r('body', sin(t * 2.6) * .04, 0, .05); },
+    t_happy(r, t, a) { ANIM.luna.idle(r, t, a); r.t('body', 0, abs(sin(t * 3)) * .22, 0); r.r('body', -.06, 0, sin(t * 3) * .07); },
+    t_sad(r, t, a) { ANIM.luna.idle(r, t, a); r.r('body', .12, 0, .10); },
+    t_sleepy(r, t, a) { ANIM.luna.idle(r, t, a); r.r('body', .14 + sin(t * .9) * .06, 0, .12 + sin(t * .7) * .05); r.r('gorro', .1, 0, .1); },
+    t_think(r, t, a) { ANIM.luna.idle(r, t, a); r.r('body', -.05, .16, .12); },
+    t_surprise(r, t, a) { const k = K(t, [[0, 0], [.1, 1.3], [.26, 1]]); ANIM.luna.idle(r, t, a); r.r('body', -.14 * k); r.r('gorro', -.25 * k); },
+  },
   ojofaro: { idle(r, t, a) { r.r('ojo', a.p || 0, a.y ?? t * .55, 0); } },
   puerta: { idle(r, t, a) { const o = a.o || 0, b = sin(t * 1.2) * .012; r.t('sup', 0, o * 1.0 + b, 0); r.t('inf', 0, -o * 2.55 - b, 0); r.r('sup', -.12 * o); } },
   despertaton: {

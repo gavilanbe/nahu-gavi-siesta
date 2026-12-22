@@ -16,7 +16,7 @@ export class Fx {
   ripple(p, r = 1.6, t = .9, c = [1.7, 1.9, 1.95]) { this.rings.push({ p: [p[0], p[1] + .04, p[2]], r, t: 0, life: t, c, l: TILE.foam }); }
   shock(p, r = 3, t = .32, c = [1.7, 1.5, 1.1]) { this.rings.push({ p: [p[0], p[1] + .08, p[2]], r, t: 0, life: t, c, l: 0, shock: 1 }); }
   zz(p, n = 1, s = .4, c = [1.5, 1.35, 1.9]) { for (let i = 0; i < n; i++) this.add({ p: [p[0] + rr(-.1, .1), p[1], p[2]], v: [rr(.1, .5), rr(.7, 1.1), 0], life: 1.7, s0: s * .5, s1: s * 1.5, a0: 1, a1: 0, l: 'zeta', c, rot: rr(-.3, .3), vr: rr(-.5, .5), sw: 2, k: 5 }); }
-  notes(p, c = [1.6, 1.3, 1.8]) { this.add({ p: p.slice(), v: [rr(-.6, .6), rr(.8, 1.4), rr(-.6, .6)], life: 1.3, s0: .22, s1: .34, a0: 1, a1: 0, l: 'wave', c, sw: 3 }); }
+  notes(p, c = [1.6, 1.3, 1.8]) { this.add({ p: p.slice(), v: [rr(-.6, .6), rr(.8, 1.4), rr(-.6, .6)], life: 1.5, s0: .26, s1: .34, a0: 1, a1: 0, l: 'nota', c, sw: 3, rot: rr(-.3, .3), vr: rr(-.8, .8) }); }
   smoke(p, n = 1, s = .5, c = [1.8, 1.75, 1.7], up = 1.4) { for (let i = 0; i < n; i++) this.add({ p: p.slice(), v: [rr(-.3, .3), up * rr(.7, 1.2), rr(-.3, .3)], dr: .6, life: rr(.8, 1.4), s0: s * .6, s1: s * 2, a0: .6, l: 'smoke', c, rot: R() * TAU, vr: rr(-.7, .7) }); }
   // estela de verdad: une posiciones sucesivas del borde de la garra
   trail(id, a, b, c = [1.9, 1.85, 1.7], life = .16) { let t = this.tr.find(q => q.id === id); if (!t) this.tr.push(t = { id, pts: [], c, life }); t.c = c; t.life = life; t.pts.push({ a: a.slice(), b: b.slice(), t: 0 }); if (t.pts.length > 28) t.pts.shift(); }
