@@ -28,6 +28,8 @@ las puertas son caras de piedra que bostezan, y el premio final es que por fin s
 - Don Pausa: perezoso, maestro de movimientos, cuelga boca abajo y habla despacísimo.
 - La Nana: tortuga abuela con caparazón de ganchillo; con su nana Nahu anda sonámbulo por el mundo soñado.
 - El Abuelo: la montaña. Lleva mil años durmiendo y ahora no puede.
+- La marmota, el lirón y el tronco: los vecinos de las casas. Asoman por el ventanillo cuando se les llama a la puerta.
+- Izquierdo y Derecha: un par de calcetines separados por una lavadora.
 - Doña Ojeriza y la Sorbona.
 
 ## Movimientos
@@ -52,6 +54,22 @@ metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo
   sin tirones, y si de verdad no cabe, el dúo se transparenta en vez de llenar la pantalla.
 - **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
   se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
+
+## Cómo actúan los vecinos
+- **El cuerpo** (`src/actua.js`): las posturas solo dicen adónde llegar; cada hueso la persigue con su muelle, así que la
+  cabeza sale antes que las orejas. Los ojos van antes que la cabeza. Cada vecino tiene su ficha (`src/chars/fichas.js`):
+  genio, respiración, cuánto gira el cuello, qué boca tiene y qué le cuelga.
+- **La frase manda** (`src/habla.js`): de la puntuación salen las pausas, los golpes de voz, las cejas y los cabeceos. En el
+  texto, `*palabra*` es un golpe y `{sad}` cambia de gesto a media frase.
+- **La boca** (`src/boca.js`): se pinta en marcha con la vocal que suena. Los picos, mandíbulas y dentaduras se abren con ella.
+- **Mientras nadie les habla** (`src/vida.js`): cada cual tiene sus manías, saluda si te acercas, se despide, se sobresalta
+  con los golpes y se contagia los bostezos.
+- **Los planos** (`src/scene.js`): caben la cabeza y las manos, el globo va al lado sin tapar caras y nadie cambia de sitio
+  al cortar. Quien no habla escucha: mira, asiente o ladea la cabeza.
+- **Las puertas**: las Bostezonas son personajes, y tres casas tienen a alguien dentro (`src/ents/vecinos.js`). Espían,
+  protestan por el ruido y de noche duermen medio fuera.
+- **El reencuentro de los calcetines** (`src/ents/cala2.js`): se miden de arriba abajo, se abrazan y se enroscan hasta ser
+  una bola con dos caras.
 
 ## Mundos
 1. **Modorra** (valle central y aprendizaje)
