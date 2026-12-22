@@ -26,6 +26,7 @@ Object.assign(EYE, {
   pato: { skin: '#f8c42a', iris: '#2c5a9c', line: '#8a5a10', irisR: .60, pupilR: .40, conv: .4 },
   molinero: { skin: '#d8a070', iris: '#5a8ac0', line: '#4a2a18', irisR: .56, pupilR: .34, conv: .5 },
   trompetijo: { skin: '#6a4a9c', iris: '#ff4a6c', line: '#2a1034', irisR: .6, pupilR: .3, conv: 1.4 },
+  tU: { skin: '#ffa838', iris: '#7cb62e', line: '#4a2410', irisR: .66, pupilR: .42 }, tE: { skin: '#5f8af0', iris: '#ffb21e', line: '#26283c', irisR: .74, pupilR: .40, conv: .6 },
 });
 export const POSE = {
   perch(r) { for (const [s, x] of [['L', 1], ['R', -1]]) { r.r('wing' + s, .25, .25 * x, -1.30 * x); r.r('wing2' + s, 0, .95 * x, 0); r.r('wing3' + s, 0, 1.0 * x, 0); r.s('wing2' + s, .82); r.s('wing3' + s, .8); r.r('leg' + s, -.5); } r.r('tail', -.55); r.r('body', .1); r.r('head', -.05); },

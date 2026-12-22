@@ -300,6 +300,6 @@ export const POMPAV = HEAD + `layout(location=0) in vec2 a_p; uniform mat4 u_vp;
 export const POMPAF = HEAD + `in vec2 v; uniform sampler2D u_scn; uniform vec2 u_res; uniform vec3 u_tin; uniform float u_time, u_al, u_len; out vec4 o;
 void main(){ float r=length(v); float aa=fwidth(r); float al=smoothstep(1.,1.-aa*1.6,r)*u_al; if(al<=.002) discard; float z=sqrt(max(1.-r*r,0.)), fr=pow(1.-z,2.1); vec2 su=gl_FragCoord.xy/u_res, k=v*(z*.55+.12)*u_len; vec3 f=texture(u_scn,su-k).rgb;
   float t=v.y*1.5+v.x*.55+sin(v.x*3.1+u_time*.8)*.22+sin(v.y*4.3-u_time*.6)*.18; vec3 ir=.5+.5*cos(6.2832*(t*vec3(.85,1.,1.2)+vec3(.0,.33,.62)));
-  vec3 c=f*mix(vec3(1.02),vec3(.78,.84,.95),fr)+u_tin*(.05+.22*fr)+mix(vec3(dot(ir,vec3(.33))),ir,.75)*(.05+.60*fr)*u_tin;
+  float bo=smoothstep(.80,.985,r); vec3 c=f*mix(vec3(1.0),vec3(.80,.86,.96),fr)+u_tin*(.008+.16*fr)+mix(vec3(dot(ir,vec3(.33))),ir,.85)*(.02+.55*fr+.30*bo)*u_tin;
   vec2 w=(v-vec2(-.38,.42))*mat2(.82,.57,-.57,.82); w.x+=w.y*w.y*.9; float ve=smoothstep(.17,.13,abs(w.x))*smoothstep(.25,.20,abs(w.y))*(1.-.75*smoothstep(.028,.012,abs(w.x)))*(1.-.75*smoothstep(.034,.016,abs(w.y))); c+=vec3(1.15,1.1,1.)*ve*.85;
   float me=smoothstep(.10,.0,abs(r-.84))*smoothstep(.75,1.,dot(normalize(v+1e-4),normalize(vec2(.62,-.78)))); c+=vec3(1.,.92,.86)*me*.6; o=vec4(c,al); }`;
