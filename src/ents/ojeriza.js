@@ -1,6 +1,6 @@
 // Doña Ojeriza, farera. Trescientos años de guardia, una aspiradora con estudios y ni una cabezada.
 import { Ent, Pickup } from './cosas.js'; import { Npc } from './gente.js'; import { Faro } from './comun.js'; import { Despertaton } from './enemigos.js'; import { Nube } from './mundo.js'; import { Cajita, SAY, gr } from './faro.js'; import { Actor, K } from '../actor.js'; import { ANIM, animOf } from '../chars/gente.js'; import { v3, m4, clamp, lerp, damp, dampA, wrap, sin, cos, PI, TAU, abs, ease, smooth } from '../math.js'; import { TILE } from '../tiles.js';
-const R = Math.random, hyp = Math.hypot, LIT = (G, n, o = {}) => ({ lit: true, bones: G.rigOf(n).out, ...o }), S = [['L', 1], ['R', -1]];
+const R = Math.random, hyp = Math.hypot, max = Math.max, LIT = (G, n, o = {}) => ({ lit: true, bones: G.rigOf(n).out, ...o }), S = [['L', 1], ['R', -1]];
 export const OX = 1200, RP = 4.35, RB = 14.1, SA = 1.55, SO = 1.38; // centro, pedestal, baranda y tamaños
 // la azotea está girada para que el sol quede donde da la luz: C pasa de local (se llega por el sur) a mundo; P, en grados y radio
 export const GIR = gr(168), C = (x, y, z) => [OX + x * cos(GIR) + z * sin(GIR), y, z * cos(GIR) - x * sin(GIR)], P = (d, r, y = 0) => C(sin(gr(d)) * r, y, cos(gr(d)) * r), W = (a, r, y = 0) => [OX + sin(a) * r, y, cos(a) * r];
@@ -21,6 +21,8 @@ const DESL = { amb: [.90, .84, .74], ambg: [.76, .66, .54], sunc: [.90, .66, .36
   O.bebe = (r, t, a) => { r.r('body', -.30); r.r('head', -.55 + sin(t * 9) * .05); for (const [s, x] of S) { r.r('wing' + s, -2.2, 0, -.25 * x); r.r('wing2' + s, -.7, 0, -.4 * x); } r.r('jaw', .5); };
   O.mareo = (r, t, a) => { r.r('body', .30 + sin(t * 3) * .08, 0, cos(t * 3) * .16); r.r('head', .35 + sin(t * 3 + 1) * .15, sin(t * 2.2) * .3, cos(t * 3 + 1) * .25); for (const [s, x] of S) { r.r('wing' + s, .1, 0, x * .15); r.r('wing2' + s, .1); r.r('horn' + s, .5, 0, .5 * x); } r.r('jaw', .3); };
   O.grita = (r, t, a) => { const k = K(t, [[0, 0], [.42, 1], [.52, -1], [.85, -.8], [1.05, 0]]); ANIM.ojeriza.aguanta(r, t, a); r.r('body', -.16 - k * .28); r.s('body', 1 + k * .08, 1 + k * .10, 1 + k * .10); r.r('head', -.1 - k * .35); r.r('jaw', k < 0 ? 1.0 : .1); };
+  // en la cama: panza arriba, las alas cruzadas; a.ala alcanza el despertador
+  O.acostada = (r, t, a) => { const b = sin(t * 1.3), q = a.ala || 0; r.s('body', 1 + b * .03, 1 + b * .02, 1 + b * .06); r.r('head', .30 + b * .03, .12, .10); r.r('wingR', lerp(-.55, -.25, clamp(q)), 0, -lerp(.25, 1.75, clamp(q))); r.r('wing2R', lerp(-.9, -.1 - .5 * max(0, q - 1), clamp(q * 2)), 0, .3 * (1 - clamp(q))); r.s('wing2R', 1, 1 + .35 * clamp(q), 1); r.r('wingL', -.55, 0, .25); r.r('wing2L', -.9, 0, -.3); for (const [s, x] of S) { r.r('horn' + s, .3, 0, .5 * x); r.r('foot' + s, .5 + b * .05); } r.r('jaw', .2 + b * .16); };
   O.dormida = (r, t, a) => { const b = sin(t * 1.3); r.t('body', 0, -.42, 0); r.r('falda', -.62); r.r('body', -.06 + b * .02); r.s('body', 1 + b * .03, 1 + b * .035, 1 + b * .045); r.r('head', .50 + b * .05, .15, .35); for (const [s, x] of S) { r.r('wing' + s, -.55, 0, x * .22); r.r('wing2' + s, -.7, 0, -.25 * x); r.r('horn' + s, .6, 0, .6 * x); r.r('foot' + s, -1.25); } r.r('jaw', .22 + b * .16); }; }
 // ---- la lámpara: un haz que barre la tarima. Detrás de los tubos hay sombra
 export class Luz extends Faro {

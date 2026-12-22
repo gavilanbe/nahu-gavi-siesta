@@ -23,5 +23,9 @@ export const gavi = {
   t_sad(r, t) { fold(r); legs(r, .35); r.t('body', 0, -.04, 0); r.r('body', .22); r.r('head', .42 + sin(t * 1.5) * .03, sin(t * .8) * .1); r.r('crest', -.7); r.r('tail', -.75); },
   t_facepalm(r, t) { const k = K(t, [[0, 0], [.18, 1.1], [.3, 1]]); fold(r); legs(r, .2); r.r('wingR', -.5 * k, .2 * k, 1.1 * k); r.r('wing2R', 0, 1.9 * k, 0); r.r('head', .30 * k, .1 * k, sin(t * 3) * .05); r.r('tail', -.5); },
   slap(r, t) { const w = K(t, [[0, 0], [.12, 1], [.2, -1, ease.out], [.35, 0]]); fold(r, .8, .2); legs(r, .2); r.r('body', .1, w * .7); r.r('wingR', 0, -w * 1.0, 1.1 * abs(w)); r.r('wing2R', 0, -.6 * abs(w), 0); r.r('jaw', .5 * abs(w)); r.r('crest', .4); },
+  // primera siesta: se resbala de sueño y se endereza
+  cabecea(r, t) { const k = K(t % 3.4, [[0, 0], [1.9, 1], [2.05, -.25], [2.4, 0]]); fold(r); legs(r, .55); r.r('body', .10 + k * .10, 0, k * .10); r.r('head', .62 * max(0, k) - .2 * max(0, -k), 0, k * .22); r.r('crest', -.4 * k); r.r('tail', -.5); },
+  // tirando de un pellejo hacia atrás con todas sus alas
+  remolca(r, t, a) { const p = a.f ?? t * 30, s = sin(p), c = cos(p); for (const q of S) { const x = X[q]; r.r('wing' + q, .35, -.12 * x, (.25 + s * .95) * x); r.r('wing2' + q, 0, 0, sin(p - .7) * .55 * x); r.r('wing3' + q, 0, 0, sin(p - 1.3) * .6 * x); r.r('leg' + q, -.75); r.r('foot' + q, -.3); } r.t('body', 0, -c * .05, 0); r.r('body', -.42); r.r('head', .28 + s * .05); r.r('tail', .25 + c * .2); r.r('crest', .3 * s); r.r('tie1', .5); r.r('jaw', .35); },
   sleep(r, t) { const b = sin(t * 1.8); fold(r); legs(r, .85); r.t('body', 0, -.07, 0); r.s('body', 1 + b * .02, 1 + b * .03, 1 + b * .04); r.r('body', .1); r.r('head', .55 + b * .03, .6, .3); r.r('crest', -.6); r.r('tail', -.7); },
 };
