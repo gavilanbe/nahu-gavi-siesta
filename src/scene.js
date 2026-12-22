@@ -76,4 +76,4 @@ class Lead {
   listen(w) { const p = this.G.pl; if (this.k === 'nahu') { p.d.play(p.reposo || 'idle', null, { fade: .25 }); this.a.mood({ lid: .42 }); } else { p.d.play(null, 'perch', { fade: .25 }); this.a.mood({}); } }
   voice(c, q) { this.G.snd.voice(this.k, c, q); if (q.so) this.a.talk = q.ton ? .95 : .66; } gesto(g) { this.act(g); } hush() { } quiet() { this.a.mood({}); }
 }
-export const FACE = { neutral: {}, happy: { mood: 'happy' }, angry: { ang: .85, lid: .16 }, surprise: { mood: 'tiny', lid: 0 }, sad: { ang: -.85, lid: .34 }, think: { lx: .55, ly: .7, lid: .1 }, point: { lid: .1 }, shrug: { lid: .5 }, sleepy: { lid: .78 }, facepalm: { mood: 'shut' } };
+export const FACE = { neutral: {}, happy: { mood: 'happy' }, angry: { ang: .9, lid: .30 }, surprise: { mood: 'tiny', lid: 0 }, sad: { ang: -.85, lid: .34 }, think: { lx: .55, ly: .7, lid: .1 }, point: { lid: .1 }, shrug: { lid: .5 }, sleepy: { lid: .78 }, facepalm: { mood: 'shut' } };
