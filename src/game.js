@@ -5,6 +5,7 @@ const KEY = 'nahugavi.siesta.1';
 const FIRST = {
   zeta: G => [['gavi', '¡Una *zeta*! Se le caen a la gente cuando ronca.', 'point'], ['gavi', 'Llévatelas. Aquí hay puertas que solo se abren si les da *sueño*.', 'think']],
   pipa: G => [['gavi', `¡Pipas! Munición. Tú te agachas con *${G.in.name('low')}*, yo apunto y disparo con *${G.in.name('hit')}*.`, 'happy'], ['nahu', '¿Y no te las comes?', 'think'], ['gavi', 'La mitad.', 'shrug']],
+  molinete: G => [['gavi', `Y si no *sueltas* *${G.in.name('hit')}*, me coges por las patas y *giras*.`, 'point'], ['nahu', '¿Y luego?', 'think'], ['gavi', 'Luego sueltas. Yo voy, doy unas cuantas *bofetadas* y vuelvo.', 'happy'], ['nahu', '¿Y no te mareas?', 'think'], ['gavi', 'Tú antes.', 'shrug']],
   vida: G => [['nahu', 'Me duele todo.', 'sad'], ['gavi', 'Pues busca *galletas*. Con el estómago lleno se te pasa hasta el lunes.', 'point']],
 };
 export class Game {
