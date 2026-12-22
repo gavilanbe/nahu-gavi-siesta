@@ -20,7 +20,7 @@ export class Menu {
 }
 // ---- páginas
 export const opciones = G => ({ t: 'Opciones', w: 270, items: [
-  { t: 'Imagen', n: 3, txt: ['píxel gordo', 'píxel fino', 'nítida'], get: () => G.opt.sharp, set: v => { G.opt.sharp = v; G.applyOpt(); } },
+  { t: 'Imagen', n: 2, txt: ['alta', 'retro'], get: () => G.opt.retro ? 1 : 0, set: v => { G.opt.retro = v; G.applyOpt(); } },
   { t: 'Música', n: 9, get: () => Math.round(G.opt.music * 8), set: v => { G.opt.music = v / 8; G.applyOpt(); } },
   { t: 'Efectos', n: 9, get: () => Math.round(G.opt.sfx * 8), set: v => { G.opt.sfx = v / 8; G.applyOpt(); } },
   { t: 'Cámara', n: 7, get: () => Math.round((G.opt.sens - .4) / .3), set: v => { G.opt.sens = .4 + v * .3; G.applyOpt(); } },

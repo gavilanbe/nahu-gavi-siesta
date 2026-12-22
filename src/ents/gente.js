@@ -23,4 +23,4 @@ export class Npc extends Ent {
   draw() { this.a.draw(this.o.draw); boca(this.G, this.a, this.m); this.after?.(); } drawFx(gl, fx) { this.fxd?.(gl, fx); }
 }
 // número cosido en el lomo de las ovejas
-export function stamp(G, e, n, off, s = .3) { const B = G.fx.cu, ui = G.ui, f = 't', a = e.a, pv = a.rig.M.piv[a.rig.idx.body]; for (const sd of [1, -1]) { const g = G.ui.glyph(String(n), f); if (!g) return; const w = s * g.w / 32, h = s, P = (x, y) => a.at('body', [off[0] * sd - pv[0], off[1] + y - pv[1], off[2] - x * sd - pv[2]]); const c = [2, 1.75, 1.1]; B.quad(P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2), c, 1, g.l, g.uv); } }
+export function stamp(G, e, n, off, s = .3) { if (G.gl.sm) return; const B = G.fx.cu, ui = G.ui, f = 't', a = e.a, pv = a.rig.M.piv[a.rig.idx.body]; for (const sd of [1, -1]) { const g = G.ui.glyph(String(n), f); if (!g) return; const w = s * g.w / 32, h = s, P = (x, y) => a.at('body', [off[0] * sd - pv[0], off[1] + y - pv[1], off[2] - x * sd - pv[2]]); const c = [2, 1.75, 1.1]; B.quad(P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2), c, 1, g.l, g.uv); } }
