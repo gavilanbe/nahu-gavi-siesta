@@ -11,6 +11,7 @@ Object.assign(EYE, {
   abuelo: { skin: '#a8765a', iris: '#5a8ab8', line: '#3a2420', irisR: .56, pupilR: .28, conv: .6 },
   despertaton: { skin: '#e84a3c', iris: '#ffffff', line: '#2a1020', irisR: .3, pupilR: .30, conv: 1.4 },
   sol: { skin: '#f7a828', iris: '#a8501c', line: '#8a3a10', irisR: .6, pupilR: .4, conv: .8 },
+  luna: { skin: '#e4e4f4', iris: '#7a8ae8', line: '#2c2850', irisR: .52, pupilR: .28, conv: .2 },
   ojofaro: { one: 1, skin: '#d2483e', iris: '#4ab0e0', line: '#1a2038', irisR: .52, pupilR: .24, conv: 0, white: '#fffdf0', veins: 1 },
   puerta: { skin: '#9a98ac', iris: '#7a6ab0', line: '#3a3248', irisR: .6, pupilR: .36, conv: .5 },
   moka: { skin: '#b9c0d4', iris: '#8a4a24', line: '#2c2434', irisR: .62, pupilR: .34, conv: 1 },
