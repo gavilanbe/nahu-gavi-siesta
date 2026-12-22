@@ -5,7 +5,7 @@ export class Scene {
   async run(fn) { const G = this.G; if (!this.o.keep) G.ui.barT = this.o.bars ?? 1; await fn(this, G); this.end(); }
   end() { const G = this.G; this.dead = true; if (!this.o.keep) G.ui.barT = 0; if (G.ui.bub) G.ui.bub.out = 0; G.ui.bub2 = null; if (!this.o.cam) G.cam.free(this.o.blend ?? .8); G.pl.look = null; G.pl.face = false; G.pl.d.free = null; for (const a of Object.values(this.who)) a.quiet?.(); if (G.pl.st === 'lock') { G.pl.st = 'ground'; G.pl.t = 0; G.pl.d.to('back', .2); } }
   abort() { this.dead = true; for (const w of this.W) w.no('fin'); this.W.length = 0; }
-  update(dt) { this.t += dt; const G = this.G; for (const f of this.ticks) f(dt); if (this.o.skip !== false && this.o.skippable && G.in.hit('pause')) { this.skip = true; } for (let i = this.W.length - 1; i >= 0; i--) { const w = this.W[i]; if (w.f(dt)) { this.W.splice(i, 1); w.ok(); } } }
+  update(dt) { this.t += dt; const G = this.G; for (const f of this.ticks) f(dt); if (this.av > 0) this.av -= dt; if (this.o.skip !== false && this.o.skippable && G.in.hit('pause')) { if (this.av > 0) { this.skip = true; this.av = 0; } else this.av = 2.4; } for (let i = this.W.length - 1; i >= 0; i--) { const w = this.W[i]; if (w.f(dt)) { this.W.splice(i, 1); w.ok(); } } }
   until(f) { if (this.dead) return Promise.reject('fin'); return new Promise((ok, no) => this.W.push({ f, ok, no })); }
   wait(t) { if (this.skip) t = 0; return this.until(dt => (t -= dt) <= 0 || this.skip); }
   tick(f) { this.ticks.push(f); return f; } untick(f) { this.ticks = this.ticks.filter(q => q !== f); }

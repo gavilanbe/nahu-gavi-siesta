@@ -12,6 +12,10 @@ class Bucle { // mando de un sonido continuo: set(volumen, ritmo) · pos(p) · s
   stop(t = .3) { if (this.dead) return; this.dead = true; if (this.g) { const n = this.S.ctx.currentTime; this.g.gain.cancelScheduledValues(n); this.g.gain.setTargetAtTime(0, n, max(.01, t / 4)); this.src.stop(n + t + .1); } }
   tick(dt) { if (this.gr) { if ((this.next -= dt) <= 0) { const [k, a, b, l] = this.gr; this.next = (a + (b - a) * random()) / this.r; this.S.play(k, this.p ? { p: this.p, v: this.v * l * (.5 + .5 * random()) } : { v: this.v * l * (.4 + .6 * random()), pan: random() * 1.6 - .8 }); } } else { if (!this.src) this.mk(); if (this.p && (this.t -= dt) < 0) { this.t = .09; this.upd(); } } }
 }
+// quien no tiene voz propia la pide prestada: [voz, semitonos]
+const PRESTA = { octavio: ['capitan', -5], tenor: ['gallo', -4], rape: ['capitan', -2], gaviota: ['cangrejo', 4], erizo: ['cangrejo', -3], izquierdo: ['cangrejo', -1], derecha: ['cangrejo', 3], luna: ['nana', 5], espanta: ['espantapajaros', 0], marisol: ['girasol', -2], mirasol: ['girasol', 1], solete: ['girasol', 5], bolita: ['caracol', 0], seton: ['vecino2', -3], maria: ['vecino3', 2], gallina: ['vecino3', 5], trampilla: ['puerta', -2], cajita: ['nana', 8], expres: ['sorbona', 3], moka: ['vecino1', 6], somier: ['puerta', 3], despertaton: ['gallo', 6], trompetijo: ['cangrejo', 6], cuervo: ['vecino2', 3], tumbona: ['nana', 2], timbre: ['gallo', 4], gallito: ['gallo', 7] };
+// lo que se oye de fondo en cada sitio: [bucle, volumen]
+const AMB = { modorra: ['pajaros', .34], huerta: ['pajaros', .42], cala: ['mar', .75], noche: ['grillos', .5] };
 export class Sound {
   static missing = new Set(); get missing() { return Sound.missing; }
   constructor(G) { this.G = G; this.vm = .8; this.vs = 1; this.k = null; this.z = null; this.want = null; this.wf = 1; this.cur = null; this.old = []; this.jg = null; this.jend = 0; this.duckT = 1; this.loops = []; this.last = new Map(); this.slots = Array.from({ length: MAX }, () => ({ e: 0, v: 0, g: null, s: null })); this.vz = new Map(); this.talk = 0; this.pan = 0; this.mf = 0; this.C = {}; this.mem = {}; this.seq = 0; this.tU = 0; this.ready = false; }
@@ -47,9 +51,10 @@ export class Sound {
     let i = 0; if (f.l.length > 1) { i = floor(random() * f.l.length); if (L && i === L.i) i = (i + 1) % f.l.length; } if (L) { L.t = n; L.i = i; } else this.last.set(k, { t: n, i }); if (o.n !== undefined && o.r === undefined) r *= st(PENTA[min(PENTA.length - 1, max(0, o.n | 0))]); else if (f.rnd) r *= st((random() - .5) * f.rnd); if (f.loop) v *= .8; this.fire(f.l[i], v, r, pan, this.mesa.fx, 1);
   }
   step(surf, p, v = 1) { this.play(PASO[surf] || PASO[0], { p, v: .45 + .55 * min(1.25, v) }); }
+  ambiente(n, fin) { this.amb?.stop(.8); const a = AMB[fin && n === 'modorra' ? 'noche' : n]; this.amb = a ? this.play(a[0], { loop: true, v: a[1] }) : null; }
   calla(t = .4) { for (const b of this.loops) b.stop(t); } // corta todos los bucles (al cambiar de nivel)
   // --- voces
-  who(w) { let V = this.vz.get(w); if (V) return V; const B = this.bank.m.voz; let b = B[w], sh = 0, h = 7; for (const c of String(w)) h = h * 31 + c.charCodeAt(0) >>> 0; if (!b) { const K = ['vecino1', 'vecino2', 'vecino3', 'nana', 'nahu', 'capitan', 'caracol']; b = B[K[h % K.length]]; sh = (h >>> 4) % 9 - 4; } V = { b, sh: st(sh), t: -9, n: 0, base: 0, on: 0, i: -1, ph: 0, s: null, h, mel: 0 }; this.vz.set(w, V); return V; }
+  who(w) { let V = this.vz.get(w); if (V) return V; const B = this.bank.m.voz; let b = B[w], sh = 0, h = 7; const pr = PRESTA[w]; if (!b && pr) { b = B[pr[0]]; sh = pr[1]; } for (const c of String(w)) h = h * 31 + c.charCodeAt(0) >>> 0; if (!b) { const K = ['vecino1', 'vecino2', 'vecino3', 'nana', 'nahu', 'capitan', 'caracol']; b = B[K[h % K.length]]; sh = (h >>> 4) % 9 - 4; } V = { b, sh: st(sh), t: -9, n: 0, base: 0, on: 0, i: -1, ph: 0, s: null, h, mel: 0 }; this.vz.set(w, V); return V; }
   voice(w, c, q) {
     if (!this.ctx || !this.ready || !c) return; const V = this.who(w), B = V.b; c = c.toLowerCase(); let v = VOCAL[c]; const n = this.ctx.currentTime; if (c >= '0' && c <= '9') v = +c % 5; if (v === undefined) { V.on = BLANDA.includes(c) ? 1 : 2; return; } const gap = n - V.t; if (gap < B.min * (gap < 0 ? 0 : 1)) return;
     if (gap > .24) { V.n = 0; V.mel = (random() - .5) * B.rng * .5; } let s = 0, g = 1; const steps = V.n++; // melodía de la frase: pasos cortos, caída lenta y final según la puntuación

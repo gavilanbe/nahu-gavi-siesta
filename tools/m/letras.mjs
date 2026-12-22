@@ -14,3 +14,8 @@ const letra = (name, ch, { h = 1, r = .13, d = .15, c0, c1, l = 'white', rim, tr
   m.sdf({ body: [[f, 'root']], cell: .055 * h, tris: tri, lo: [-g.w / 2 * h - r * h - .05 * h, -r * h - .05 * h, -d * h - .05 * h], hi: [g.w / 2 * h + r * h + .05 * h, (ch === 'Í' ? 1.2 : 1) * h + r * h + .05 * h, d * h + .05 * h], paint: [{ c: (x, y) => mixc(hex(c0), hex(c1), clamp(y / h)), l, tri: 1 }, ...(rim ? [{ f: (x, y, z) => .10 * d * h - abs(z) > 0 ? -1 : (abs(z) - .10 * d * h), c: rim, l: 'rope', tri: 1 }] : []), ...(spots || [])] }); return m; });
 const K = { h: 1.35, r: .135, d: .16, c0: '#ff5a2a', c1: '#ffd23c', tri: 260 };
 export const letraK = letra('letraK', 'K', K), letraI = letra('letraI', 'I', { ...K, tri: 130 }), letraR = letra('letraR', 'R', K), letraII = letra('letraII', 'Í', { ...K, c0: '#ff3a4a', tri: 190 });
+
+// ---- el rótulo: NAHU en piel de jaguar, GAVI en pluma y un & de almohada. Cada letra lleva detrás su contorno
+const TN = { h: 1.5, r: .16, d: .20, c0: '#ff7a1e', c1: '#ffe07a', tri: 460, l: 'spots' }, TG = { h: 1.5, r: .16, d: .20, c0: '#4a74d8', c1: '#c4ecff', tri: 460, l: 'feathers' }, TA = { h: 1.12, r: .155, d: .22, c0: '#ff5f8c', c1: '#ffe6ec', tri: 400, l: 'pillow' }, O = { c0: '#2c1030', c1: '#2c1030', l: 'white', tri: 260 };
+const par = (n, ch, o) => [letra(n, ch, o), letra(n + 'o', ch, { ...o, ...O, r: o.r + .062, d: .09 })];
+export const [tN, tNo] = par('tN', 'N', TN), [tA, tAo] = par('tA', 'A', TN), [tH, tHo] = par('tH', 'H', TN), [tU, tUo] = par('tU', 'U', TN), [tY, tYo] = par('tY', 'amp', TA), [tG, tGo] = par('tG', 'G', TG), [tE, tEo] = par('tE', 'A', TG), [tV, tVo] = par('tV', 'V', TG), [tI, tIo] = par('tI', 'I', TG);

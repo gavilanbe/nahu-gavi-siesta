@@ -6,7 +6,7 @@ LEVELS.faro = {
   k: 'f', n: 0, killY: -14, nombre: 'Faro Desvelado',
   sky(L, dt) { L.def.cielo?.(L, dt); }, hud(L, ui) { L.jefa?.hud(ui); },
   back(L) { const m = MARCA[L.dentro] || 'inicio'; return [...L.at(m), L.yaw(m)]; }, onKO(L) { L.jefa?.reset?.(); },
-  zona(L, z, k = 2.2) { const G = L.G; if (L.dentro === z) return; L.dentro = z; if (TONO[z]) G.tone(TONO[z], k); else G.toneBack(k); G.cam.zone = z === 'garganta' || z === 'azotea' ? null : { torre: 1 }; G.save.flags['f.z'] = z; G.snd.zone?.(z); G.snd.muffle?.(z === 'garganta' ? .3 : 0); },
+  zona(L, z, k = 2.2) { const G = L.G; if (L.dentro === z) return; L.dentro = z; if (TONO[z]) G.tone(TONO[z], k); else G.toneBack(k); G.cam.zone = z === 'garganta' || z === 'azotea' ? null : { torre: 1 }; G.save.flags['f.z'] = z; G.snd.zone(z); G.snd.muffle(z === 'garganta' ? .3 : 0); if (z === 'azotea') { if (!L.aire) L.aire = G.snd.play('viento', { loop: true, v: .8 }); } else if (L.aire) { L.aire.stop?.(.6); L.aire = null; } },
   setup(L, G) {
     G.save.open.faro = 1; L.sunS = 1.35; L.sunMood = { lid: .5, ang: -.7, lx: .1, ly: -.6 }; const g = (x, z, y) => L.ground(x, z, y), on = !!G.flag('f.vapor');
     // garganta

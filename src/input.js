@@ -10,7 +10,7 @@ export class Input {
     addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey && e.code !== 'ControlLeft') return; if (KEYS[e.code] || MOVE[e.code] || ARR[e.code]) e.preventDefault(); if (e.repeat) return; this.pad = false; this.any = true; this.k.add(e.code); const a = KEYS[e.code]; if (a) this.press(a, 'k'); });
     addEventListener('keyup', e => { this.k.delete(e.code); const a = KEYS[e.code]; if (a && !Object.keys(KEYS).some(q => KEYS[q] === a && this.k.has(q))) this.rel(a, 'k'); });
     addEventListener('blur', () => { this.k.clear(); for (const n of BTN) this.rel(n, 'k'); });
-    el.addEventListener('pointerdown', e => { this.any = true; this.pad = false; if (this.wantLock && !this.locked) { this.lock(); return; } if (e.button === 0) this.press('hit', 'k'); if (e.button === 2) this.press('low', 'k'); }); addEventListener('pointerup', e => { if (e.button === 0 && !this.k.has('KeyJ') && !this.k.has('KeyX')) this.rel('hit', 'k'); if (e.button === 2) this.rel('low', 'k'); });
+    addEventListener('pointermove', e => { this.px = e.clientX / innerWidth; this.py = e.clientY / innerHeight; this.pm = true; }); el.addEventListener('pointerdown', e => { this.any = true; this.pad = false; this.px = e.clientX / innerWidth; this.py = e.clientY / innerHeight; if (!this.wantLock) { if (e.button === 0) this.click = true; return; } if (this.wantLock && !this.locked) { this.lock(); return; } if (e.button === 0) this.press('hit', 'k'); if (e.button === 2) this.press('low', 'k'); }); addEventListener('pointerup', e => { if (e.button === 0 && !this.k.has('KeyJ') && !this.k.has('KeyX')) this.rel('hit', 'k'); if (e.button === 2) this.rel('low', 'k'); });
     addEventListener('contextmenu', e => e.preventDefault()); addEventListener('mousemove', e => { if (this.locked) { this.mx += clamp(e.movementX, -90, 90); this.my += clamp(e.movementY, -90, 90); } });
     document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === el; if (was && !this.locked && this.wantLock) this.onUnlock?.(); });
   }
@@ -27,6 +27,6 @@ export class Input {
     if (this.fake) { const f = this.fake(dt); if (f) { x = f.x || 0; y = f.y || 0; nx = x; ny = y; if (f.cx) this.camx += f.cx * dt; for (const n of BTN) { if (f[n]) { if (!this.b[n].g) this.press(n, 'g'); } else if (this.b[n].g) this.rel(n, 'g'); } } }
     this.x = x; this.y = y; const m = this.nav; m.x = m.y = 0; const sx = Math.abs(nx) > .5 ? Math.sign(nx) : 0, sy = Math.abs(ny) > .5 ? Math.sign(ny) : 0; if (sx || sy) { if (sx !== m.px || sy !== m.py) { m.x = sx; m.y = sy; m.t = .32; } else if ((m.t -= dt) < 0) { m.x = sx; m.y = sy; m.t = .11; } } m.px = sx; m.py = sy;
   }
-  tick(dt) { for (const n of BTN) { const b = this.b[n]; b.t += dt; b.r += dt; if (b.on) b.held += dt; } }
+  tick(dt) { this.click = this.pm = false; for (const n of BTN) { const b = this.b[n]; b.t += dt; b.r += dt; if (b.on) b.held += dt; } }
   name(a) { return (this.pad ? { jump: 'A', hit: 'X', low: 'LB', use: 'B', center: 'RB', pause: 'Start' } : { jump: 'Espacio', hit: 'J', low: 'Mayús', use: 'E', center: 'C', pause: 'Esc' })[a]; }
 }

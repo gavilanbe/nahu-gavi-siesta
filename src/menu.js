@@ -1,0 +1,37 @@
+// Pausa, opciones y mandos: almohadas con lista. Teclado, mando o ratón.
+import { clamp, lerp, damp, sin, cos, ease, Spring } from './math.js'; import { H } from './ui.js';
+const INK = [.24, .12, .20], ON = [1.45, .20, .28], NOM = { modorra: 'Modorra', huerta: 'Huerta Duermevela', cala: 'Cala Legaña' };
+export class Menu {
+  constructor(G, page, o = {}) { this.G = G; this.o = o; this.pila = []; this.t = 0; this.dim = o.dim ?? 1; this.k = 0; this.sal = 0; this.y = o.y || 0; this.abre(page); }
+  abre(p, vuelve = 1) { if (this.p && vuelve) this.pila.push([this.p, this.i]); this.p = typeof p === 'function' ? p(this) : p; this.i = this.p.i || 0; this.pt = 0; this.sq = new Spring(1, 300, 14); this.sq.kick(3); this.G.in.eat(); }
+  atras() { const q = this.pila.pop(); if (q) { [this.p, this.i] = q; this.pt = 0; this.sq.kick(-3); this.G.snd.play('mueve', { v: .5, r: .8 }); this.G.in.eat(); } else if (this.p.esc) this.p.esc(); }
+  update(dt) {
+    this.t += dt; this.pt += dt; this.sq.step(dt); const G = this.G, I = G.in, P = this.p, L = P.items, n = L.length; if (this.pt < .12) return; if (I.nav.y && n > 1) { this.i = (this.i - I.nav.y + n) % n; G.snd.play('mueve', { v: .5 }); this.sq.kick(.6); }
+    const it = L[this.i]; if (it.set && I.nav.x) { it.set(clamp(it.get() + I.nav.x, 0, it.n - 1)); G.snd.play('mueve', { v: .7, r: .9 + it.get() / it.n * .5 }); }
+    if (this.R && (I.pm || I.click)) { const x = I.px * G.ui.W, y = I.py * H, j = this.R.findIndex(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); if (j >= 0) { if (j !== this.i) { this.i = j; G.snd.play('mueve', { v: .4 }); } if (I.click) { const q = L[j]; if (q.set) { const r = this.R[j], u = (x - r[4]) / 13; q.set(q.n <= 3 ? (q.get() + 1) % q.n : clamp(Math.round(u), 0, q.n - 1)); G.snd.play('elige', { v: .5 }); } else this.go(q); return; } } }
+    if (I.hit('jump') || I.hit('use') || I.hit('hit')) { if (it.set && it.n <= 3) { it.set((it.get() + 1) % it.n); G.snd.play('elige', { v: .5 }); } else if (it.go) this.go(it); } else if (I.hit('pause') || I.hit('low')) this.atras();
+  }
+  go(it) { this.G.snd.play('elige', { v: .7 }); this.G.in.eat(); it.go(this); }
+  draw(ui) {
+    const W = ui.W, P = this.p, L = P.items, a = ease.back(clamp(this.pt / .22)), k = this.sq.x; if (this.dim) ui.rect(0, 0, W, H, [.10, .04, .16], .42 * clamp(this.t * 6)); const lh = P.lh || 24, pies = P.pie ? 0 : 0, hh = L.length * lh + (P.t ? 42 : 22) + pies, ancho = Math.max(...L.map(q => ui.width(q.t, 'd', 17) + (q.set ? 24 + (q.txt ? Math.max(...q.txt.map(t => ui.width(t, 'd', 15))) : q.n * 13) : 0))) + 62, w = Math.max(P.w || 170, ancho), cx = P.x ? P.x(W) : W / 2, cy = (P.y || H / 2) + this.y; this.R = [];
+    if (P.fondo) P.fondo(ui, a); ui.pillow(cx, cy, w * a * (2 - k), hh * a * k, { c: P.c || [1.0, .955, .86], seam: P.seam || [1.4, .5, .55], n: 48 }); if (a < .7) return; const y0 = cy - hh / 2 + (P.t ? 38 : 25); if (P.t) ui.text(P.t, cx, cy - hh / 2 + 24, { k: 21, al: .5, c: '#ff8a3a', c2: '#e8483a', sh: 0 });
+    L.forEach((q, i) => { const y = y0 + i * lh + (P.t ? 8 : 0), on = i === this.i, x = cx - w / 2 + 34; if (on) ui.icon('zeta', x - 13 + sin(this.t * 7) * 1.4, y - 5, 8, [1.5, 1.1, 1.9]); ui.text(q.t, x, y, { f: 'd', k: 17, c: on ? ON : INK }); let xv = cx + w / 2 - 22; if (q.set) { if (q.txt) ui.text(q.txt[q.get()], xv, y, { f: 'd', k: 15, al: 1, c: on ? ON : [.45, .30, .40] }); else { xv -= (q.n - 1) * 13; for (let j = 0; j < q.n; j++) ui.dot(xv + j * 13, y - 5, j === q.get() ? 5 : 3, j <= q.get() ? (on ? [1.6, .5, .35] : [1.2, .62, .5]) : [.70, .60, .62], 1, 1.1); } } this.R.push([cx - w / 2 + 12, y - lh * .72, cx + w / 2 - 12, y + lh * .28, xv]); });
+  }
+}
+// ---- páginas
+export const opciones = G => ({ t: 'Opciones', w: 270, items: [
+  { t: 'Imagen', n: 3, txt: ['píxel gordo', 'píxel fino', 'nítida'], get: () => G.opt.sharp, set: v => { G.opt.sharp = v; G.applyOpt(); } },
+  { t: 'Música', n: 9, get: () => Math.round(G.opt.music * 8), set: v => { G.opt.music = v / 8; G.applyOpt(); } },
+  { t: 'Efectos', n: 9, get: () => Math.round(G.opt.sfx * 8), set: v => { G.opt.sfx = v / 8; G.applyOpt(); } },
+  { t: 'Cámara', n: 7, get: () => Math.round((G.opt.sens - .4) / .3), set: v => { G.opt.sens = .4 + v * .3; G.applyOpt(); } },
+  { t: 'Eje vertical', n: 2, txt: ['normal', 'invertido'], get: () => +G.opt.inv, set: v => { G.opt.inv = !!v; G.applyOpt(); } },
+  { t: 'Pantalla completa', n: 2, txt: ['no', 'sí'], get: () => +!!document.fullscreenElement, set: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch?.(() => { }); } },
+  { t: 'Volver', go: m => m.atras() }] });
+const TECLA = [['Andar', 'W A S D', 'Palanca'], ['Mirar', 'Ratón · Flechas', 'Palanca derecha'], ['Saltar', 'Espacio', 'A'], ['Aletear y planear', 'Espacio, en el aire', 'A, en el aire'], ['Zarpazo', 'J · Clic', 'X'], ['Picado', 'J, en el aire', 'X, en el aire'], ['Agacharse, galopar', 'Mayús', 'LB · LT'], ['Salto del tigre', 'Mayús + Espacio', 'LB + A'], ['Pipas', 'Mayús + J', 'LB + X'], ['Hablar, usar', 'E', 'B · Y']];
+export const mandos = G => ({ y: 263, w: 120, lh: 22, items: [{ t: 'Volver', go: m => m.atras() }], fondo(ui, a) { const w = 348, h = 232, x = ui.W / 2, y = 124, c = G.in.pad ? 2 : 1; ui.pillow(x, y, w * a, h * a, { n: 52 }); if (a < .7) return; ui.text('Mandos', x, 37, { k: 21, al: .5, c: '#ff8a3a', c2: '#e8483a' }); TECLA.forEach((q, i) => { const yy = 59 + i * 17.6; ui.text(q[0], x - 146, yy, { f: 'd', k: 15, c: INK }); ui.text(q[c], x + 146, yy, { f: 'd', k: 15, al: 1, c: [.85, .22, .30] }); }); } });
+const cuenta = (G, l) => { const P = { modorra: 'm.', huerta: 'h.', cala: 'c.' }[l]; return Object.keys(G.save.siestas).filter(k => k.startsWith(P)).length; };
+// la cama de las siestas: una fila por sitio
+export const colchon = (G, ui, a, x, y) => { const w = 218, F = [['modorra', 8], ['huerta', 10], ['cala', 10]]; ui.pillow(x, y, w * a, 190 * a, { c: [.86, .90, 1.0], seam: [.45, .55, 1.4], n: 48 }); if (a < .7) return; F.forEach(([l, n], i) => { const yy = y - 74 + i * 48, c = cuenta(G, l), z = (G.save.zetas[l] || []).length, o = (G.save.sheep[l] || []).length, visto = l === 'modorra' || G.save.open[l]; ui.text(visto ? NOM[l] : '…', x - w / 2 + 20, yy, { f: 'd', k: 16, c: INK }); for (let j = 0; j < n; j++) ui.model('siesta', x - w / 2 + 25 + j * 15.5, yy + 13, 11.5, j < c ? sin(ui.t * 2 + j * .5) * .3 : 0, .1, 0, j < c ? {} : { tint: [.36, .36, .52, 1] }); ui.icon('zeta', x + w / 2 - 78, yy + 30, 6, [1.5, 1.1, 1.9]); ui.text(String(z), x + w / 2 - 69, yy + 34, { f: 'd', k: 14, c: INK }); ui.model('oveja', x + w / 2 - 40, yy + 35, 7.5, .75, .1); ui.text(o + '/5', x + w / 2 - 30, yy + 34, { f: 'd', k: 14, c: INK }); }); const t = G.save.time | 0, hh = Math.floor(t / 3600), mm = Math.floor(t / 60) % 60; ui.text(`${G.count()} siestas · ${hh ? hh + ' h ' : ''}${mm} min`, x, y + 82, { f: 'd', k: 14, al: .5, c: [.40, .34, .62] }); };
+export const pausa = G => ({ t: 'Pausa', x: W => W / 2 - 112, w: 190, items: [{ t: 'Seguir', go: () => G.sigue() }, { t: 'Opciones', go: m => m.abre(opciones(G)) }, { t: 'Mandos', go: m => m.abre(mandos(G)) }, ...(G.lvl.name !== 'modorra' ? [{ t: 'Volver a Modorra', go: () => G.vuelveA() }] : []), { t: 'Guardar y salir', go: () => G.aTitulo() }], esc: () => G.sigue(), fondo(ui, a) { colchon(G, ui, a, ui.W / 2 + 112, H / 2); } });
+export const seguro = (G, si) => ({ t: '¿Empezar de cero?', w: 210, items: [{ t: 'No', go: m => m.atras() }, { t: 'Sí', go: si }] });
+void lerp; void damp; void cos;
