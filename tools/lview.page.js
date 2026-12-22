@@ -1,4 +1,4 @@
 import { GL } from '../src/gl.js'; import { unpack } from '../src/pack.js'; import { m4, v3 } from '../src/math.js'; import { ENV } from '../src/env.js'; import { Sky } from '../src/sky.js';
-const img = new Image(); img.src = '/cooked/tiles.png'; await img.decode(); const gl = new GL(document.getElementById('c'), img); let L, mesh;
+const img = new Image(); img.src = '/cooked/tiles.webp'; await img.decode(); const gl = new GL(document.getElementById('c'), img); let L, mesh;
 window.load = async n => { L = await unpack('/cooked/' + n + '.bin'); mesh = gl.mesh(L.vb, L.ib, L.meta.groups); Object.assign(gl.env, ENV[n] || {}); window.sky = new Sky(gl, ENV[n]?.sky); return L.meta.groups.length; };
 window.shot = (o) => { gl.lines = o.lines ?? 0; gl.time = o.t || 3; gl.dith = o.lines ? 1 : 0; gl.resize(); if (o.env) Object.assign(gl.env, o.env); const cam = { eye: o.eye, at: o.at, fov: (o.fov || 52) * Math.PI / 180, far: 900 }; if (o.top) { cam.up = [0, 0, -1]; gl.env.fog = [9999, 99999, 0]; } gl.begin(cam); if (!o.top) sky.draw(3, o.eye); gl.draw(mesh, null, {}); gl.end(); return gl.draws; }; window.ready = 1;
