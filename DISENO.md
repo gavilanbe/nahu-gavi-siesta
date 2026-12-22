@@ -1,7 +1,8 @@
 # Nahu&Gavi — El robo de la siesta
 
 Plataformas 3D de coleccionar, con imagen de N64 de 1998 (colores de vértice, texturas de 64×64 con
-filtro de 3 puntos, sombreado Gouraud). Todo el arte, la música y el código son propios.
+filtro de 3 puntos, sombreado Gouraud). El arte, las melodías y el código son propios; los instrumentos salen de
+una librería libre (VSCO 2 CE) y las dos tipografías son OFL.
 
 ## La idea
 Modorra es un valle donde la siesta es sagrada. A las cuatro de la tarde se duerme hasta la montaña.
@@ -16,7 +17,7 @@ las puertas son caras de piedra que bostezan, y el premio final es que por fin s
 
 ## Objetos
 - **Siesta** (almohada que respira): el objeto grande. Al cogerla se despliega una hamaca y Nahu cae frito.
-- **Zeta** (Z de madera/tela): 60–100 por mundo. Se echan en la boca de las Puertas Bostezonas.
+- **Zeta** (Z de tela): repartidas por los mundos. Se echan en la boca de las Puertas Bostezonas.
 - **Ovejas de contar**: 5 por mundo, numeradas. Al juntarlas saltan la valla en orden y dejan una siesta.
 - **Galletas**: la vida. **Pipas**: munición de Gavi (de los girasoles).
 
@@ -36,5 +37,16 @@ metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo
 ## Mundos
 1. **Modorra** (valle central y aprendizaje)
 2. **Huerta Duermevela** — campos como una colcha de retales, molino, girasoles, gallo con megáfono
-3. **Cala Legaña** — playa, barco-cama, cangreguetones, el tapón de la bahía
-4. **Faro Desvelado** — subida final y Doña Ojeriza junto al sol clavado
+3. **Cala Legaña** — una playa dentro de una bañera: tumbonas reservadas, cangrejos de fiesta, el tapón y un pulpo
+   con ocho despertadores
+4. **Faro Desvelado** — se entra por la boca del Abuelo y se sale por la coronilla: cafetería, relojería, biblioteca,
+   dormitorio sin estrenar y azotea, con Doña Ojeriza junto al sol clavado
+
+## Cuentas
+28 siestas (Modorra 8, huerta 10, cala 10). La cama de la huerta pide 2; la de la cala, 7; la boca del Abuelo, 16.
+Puertas Bostezonas: gallinero, 40 zetas; jabonera, 50.
+
+## El final
+A Ojeriza le dijeron que aguantara hasta que llegara el relevo, al anochecer. Clavó el sol porque sin noche no hay
+guardia. Se le quita el clavo, se hace de noche, y duerme. Después del final se puede seguir jugando: es de noche en
+el valle, el faro está apagado y ella habla en sueños.

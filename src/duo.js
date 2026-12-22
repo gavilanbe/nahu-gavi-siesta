@@ -35,7 +35,7 @@ export class Duo {
     r.r('cape1', a[0], 0, z * .5); r.r('cape2', a[1], 0, z * .5); r.r('cape3', a[2], 0, z * .5);
     this.earS.t = clamp(-fw * .018 + vy * .035, -.5, .5); const e = this.earS.step(q); r.r('earL', e, 0, -e * .3); r.r('earR', e, 0, e * .3); this.tailY.t = clamp(-wrap(this.yaw - this.lastYaw) / Math.max(q, .004) * .07, -.7, .7); const ty = this.tailY.step(q); for (let i = 1; i <= 5; i++) r.r('tail' + i, 0, ty * .3);
     r.r('jaw', f.mouth * .55); const b = f.ang; r.t('browL', 0, -.02 * Math.max(0, b) + .035 * (this.brow || 0), 0); r.t('browR', 0, -.02 * Math.max(0, b) + .035 * (this.brow || 0), 0); r.r('browL', 0, 0, b * .35); r.r('browR', 0, 0, -b * .35);
-    this.mask = damp(this.mask, this.maskT, 14, q); if (this.mask > .002) { r.r('mask', this.mask * (this.maskK || .84), 0, 0); r.s('mask', 1 + .02 * this.mask, 1, 1 + .05 * this.mask); } this.lastYaw = this.yaw;
+    this.mask = damp(this.mask, this.maskT, 14, q); if (this.mask > .002) { r.r('mask', this.mask * (this.maskK || .68), 0, 0); r.s('mask', 1 + .02 * this.mask, 1, 1 + .05 * this.mask); } this.lastYaw = this.yaw;
   }
   secG(r, dt, f) { const q = Math.min(dt, .05); this.crest.t = clamp(this.v[1] * .05, -.5, .5); r.r('crest', this.crest.step(q)); this.tieS.t = clamp(-(Math.hypot(this.v[0], this.v[2])) * .05 + this.v[1] * .05, -1, .6); const t = this.tieS.step(q); if (this.mount === 'back') { r.r('tie1', t * .6); r.r('tie2', t * .5); } r.r('jaw', f.mouth * .6); r.r('crest', 0, 0, 0); }
   update(dt, pn = null, pg = null) {
