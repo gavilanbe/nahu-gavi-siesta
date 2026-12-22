@@ -12,15 +12,15 @@ const marco = (u, n) => { const w = v3.cross(u, n); return new Float32Array([...
 export const euler = R => [Math.asin(clamp(-R[7], -1, 1)), Math.atan2(R[6], R[8]), Math.atan2(R[1], R[4])]; // R = Ry·Rx·Rz
 export const giro3 = (x, y, z) => de4(m4.trs(V0, [x, y, z], 1, LM));
 const pon = (r, i, e) => { const k = i * 3; r.rot[k] = e[0]; r.rot[k + 1] = e[1]; r.rot[k + 2] = e[2]; };
-// lleva la punta c de la cadena a-b-c al punto T (en el modelo, girado con la raíz). polo: hacia dónde dobla. F: orientación de la punta
+// lleva la punta c (un hueso, o un punto de la pose de reposo que cuelga de b) de la cadena a-b-c al punto T (en el modelo, girado con la raíz). polo: hacia dónde dobla. F: orientación de la punta
 export function llega(r, a, b, c, T, { polo = [0, 0, 1], polo0 = polo, est = 0, F = null, k = 1 } = {}) {
-  const { par, piv } = r.M, ia = r.idx[a], ib = r.idx[b], ic = r.idx[c], ip = par[ia], P = global(r, ip), R0 = global(r, 0), PR = de4(P), kb = ib * 3, kc = ic * 3;
+  const { par, piv } = r.M, ia = r.idx[a], ib = r.idx[b], suelta = Array.isArray(c), ic = suelta ? ib : r.idx[c], pc = suelta ? c : piv[ic], ip = par[ia], P = global(r, ip), R0 = global(r, 0), PR = de4(P), kb = ib * 3, kc = ic * 3;
   const A = m4.pt(P, [piv[ia][0] - piv[ip][0] + r.pos[ia * 3], piv[ia][1] - piv[ip][1] + r.pos[ia * 3 + 1], piv[ia][2] - piv[ip][2] + r.pos[ia * 3 + 2]]), G = m4.pt(R0, T), pl = m4.dir(R0, polo);
-  const u0 = v3.sub(piv[ib], piv[ia]), w0 = v3.sub(piv[ic], piv[ib]); let la = v3.len(u0), lb = v3.len(w0), D = v3.sub(G, A), d = v3.len(D) || 1e-4; const h = v3.mul(D, 1 / d), uu = v3.mul(u0, 1 / la), ww = v3.mul(w0, 1 / lb); let s = 0;
-  if (d > (la + lb) * .998) { s = min((d - (la + lb) * .998) / 2, est); la += s; lb += s; } d = clamp(d, abs(la - lb) + .015, (la + lb) * .998);
+  const u0 = v3.sub(piv[ib], piv[ia]), w0 = v3.sub(pc, piv[ib]); let la = v3.len(u0), lb = v3.len(w0), D = v3.sub(G, A), d = v3.len(D) || 1e-4; const h = v3.mul(D, 1 / d), uu = v3.mul(u0, 1 / la), ww = v3.mul(w0, 1 / lb); let s = 0;
+  if (d > (la + lb) * .998) { s = min((d - (la + lb) * .998) / 2, est); if (suelta) la += s * 2; else { la += s; lb += s; } } d = clamp(d, abs(la - lb) + .015, (la + lb) * .998);
   let N = v3.sub(pl, v3.mul(h, v3.dot(pl, h))); N = v3.norm(v3.len(N) < 1e-4 ? [0, 0, 1] : N); const ca = clamp((la * la + d * d - lb * lb) / (2 * la * d), -1, 1), sa = Math.sqrt(1 - ca * ca), K = v3.add(v3.mul(h, la * ca), v3.mul(N, la * sa)), u1 = v3.norm(K), w1 = v3.norm(v3.sub(v3.mul(h, d), K)), n1 = v3.norm(v3.cross(h, N));
   const Ra = X3(marco(u1, n1), tr(marco(uu, v3.norm(v3.cross(uu, polo0))))), Rb = X3(marco(w1, n1), tr(marco(ww, v3.norm(v3.cross(ww, polo0)))));
-  pon(r, ia, euler(T3(PR, Ra))); pon(r, ib, euler(T3(Ra, Rb))); for (let i = 0; i < 3; i++) { r.pos[kb + i] = uu[i] * s; r.pos[kc + i] = ww[i] * s; } if (F) pon(r, ic, euler(T3(Rb, X3(de4(R0), F)))); return s;
+  pon(r, ia, euler(T3(PR, Ra))); pon(r, ib, euler(T3(Ra, Rb))); for (let i = 0; i < 3; i++) { r.pos[kb + i] = uu[i] * (suelta ? s * 2 : s); if (!suelta) r.pos[kc + i] = ww[i] * s; } if (F) pon(r, ic, euler(T3(Rb, X3(de4(R0), F)))); return s;
 }
 
 // ---- poses clave. Una pose es una función que usa el esqueleto como siempre; el clip las encadena por huesos,
