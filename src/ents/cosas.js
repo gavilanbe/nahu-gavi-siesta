@@ -1,7 +1,7 @@
 // Coleccionables y mobiliario que se toca. Coger algo no brilla: la almohada se abre en hamaca y a dormir.
 import { Actor, K } from '../actor.js'; import { v3, m4, sin, cos, clamp, lerp, damp, dampA, wrap, PI, TAU, ease, smooth, abs, Spring } from '../math.js'; import { TILE } from '../tiles.js'; import { Mover } from '../collide.js';
 export const near = (e, r, h = 1.6) => { const p = e.G.pl.p; return Math.hypot(p[0] - e.p[0], p[2] - e.p[2]) < r && abs(p[1] + .7 - e.p[1]) < h; };
-export class Ent { constructor(p, o = {}) { this.p = p.slice(0, 3); this.t = Math.random() * 9; this.o = o; Object.assign(this, o); } shadow(fx) { if (this.sr) fx.shadow(this.p, this.sr, this.sa ?? .45); } }
+export class Ent { constructor(p, o = {}) { this.p = p.slice(0, 3); this.t = Math.random() * 9; this.o = o; if (globalThis.__AUTO) for (const k in o) if (typeof this[k] === 'function' && typeof o[k] !== 'function' && k !== 'yaw') console.warn('OPCION PISA METODO', this.constructor.name, k); Object.assign(this, o); } shadow(fx) { if (this.sr) fx.shadow(this.p, this.sr, this.sa ?? .45); } }
 // ---- Zeta
 export class Zeta extends Ent {
   init() { this.i = this.L.nz++; this.y0 = this.p[1]; this.got = (this.G.save.zetas[this.L.name] ||= []).includes(this.i); if (this.got) this.gone = true; this.sr = .3; this.sa = .38; }

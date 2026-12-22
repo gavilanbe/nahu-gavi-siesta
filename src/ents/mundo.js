@@ -11,7 +11,7 @@ export class Clavo extends Ent {
 }
 // Cama-portal: se hace con siestas; al hacerla se estira la colcha y se puede uno meter
 export class Cama extends Ent {
-  init() { this.a = new Actor(this.G.gl, this.m); this.yaw = this.o.yaw || 0; this.open = !!this.G.save.open[this.to]; this.k = this.open ? 1 : 0; const mv = this.mv = Mover.box(2.3, .72, 3.2, 5, .72); mv.set(m4.trs(this.p, [0, this.yaw, 0])); mv.set(mv.m); this.L.col.movers.push(mv); this.ur = 4.2; this.ut = 0; }
+  init() { this.a = new Actor(this.G.gl, this.m); this.yaw = this.o.yaw || 0; this.open = !!this.G.save.open[this.to]; this.k = this.open ? 1 : 0; const mv = this.mv = Mover.box(2.3, .72, 3.2, 5, .72); mv.set(m4.trs(this.p, [0, this.yaw, 0])); mv.set(mv.m); this.L.col.movers.push(mv); this.ur = 5.4; this.ut = 0; }
   useAt() { return m4.pt(this.a.mat, [0, 3.4, 1]); }
   get use() { return () => this.go(); }
   update(dt) { this.t += dt; const k = this.k; this.a.anim = r => { r.s('colcha', 1, lerp(.35, 1, k), lerp(.22, 1, ease.back(clamp(k)))); r.t('colcha', 0, lerp(-.2, .075, k), lerp(.5, 0, k)); }; this.a.update(dt); this.a.place(this.p, this.yaw, 1); if (this.open && (this.zz = (this.zz || 0) - dt) < 0) { this.zz = 1.3; if (v3.dist(this.p, this.G.cam.eye) < 40) this.G.fx.zz(m4.pt(this.a.mat, [0, 1.8, -1.6]), 1, .3); } }

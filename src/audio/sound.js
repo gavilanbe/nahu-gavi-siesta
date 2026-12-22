@@ -36,6 +36,8 @@ export class Sound {
   }
   level(n) { const k = this.G?.flag?.('fin') && n === 'modorra' ? 'noche' : ALIAS[n] || (TODAS[n] ? n : null); if (n !== this.lv) { this.lv = n; this.z = null; } if (k) this.music(k, .9); else this.miss('nivel ' + n); }
   zone(z) { this.z = z; if (this.cur) this.cur.zone(z, 1.8); }
+  // en qué pulso va la canción (para bailar a tiempo); null si no suena nada
+  pulso(n) { const c = this.cur; if (!c || !this.ctx || this.ctx.state !== 'running' || n && c.s.name !== n) return null; const t = this.ctx.currentTime - c.t0; return t > 0 ? t * c.s.S.bpm / 60 : null; }
   muffle(k = 0, t = .12) { this.mf = k = clamp(k); if (this.ctx) this.mesa.tapa(k, t); }
   jingle(k) {
     if (k === 'siesta') k = 'siesta1'; if (!TODAS[k]) { this.miss('cortinilla ' + k); return; } if (!this.ctx || !this.ready) return; const x = this.ctx, S = this.song(k); if (this.jg) { this.jg.stop(k === 'siesta2' ? .03 : .12); this.old.push(this.jg); } this.jg = new Orquesta(x, this.bank, S, this.mesa.jin, this.mesa.jrev, { t0: x.currentTime + (k === 'siesta2' ? .012 : .03), seed: 7 }); this.jg.run(x.currentTime + .5); this.jend = x.currentTime + S.len; this.duck();
