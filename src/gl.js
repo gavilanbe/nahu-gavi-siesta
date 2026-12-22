@@ -119,7 +119,7 @@ export class GL {
   post() {
     if (this.fase === 1) this.opaco(); if (this.fase !== 2) return; const g = this.g, e = this.env; this.plano(); this.baja(false); this.plano(); g.disable(g.BLEND); let hz = 0; const D = this.lente && this.hd && this.lente.s > .02 ? this.lente : null;
     if (this.hd) {
-      if (D) this.pasa(this.P.lente, this.Le, [['t', this.R.t], ['d', this.td]], u => { g.uniform4fv(u.zp, this.zp); g.uniform3f(u.f, D.f, D.r, D.s); g.uniform2f(u.px, 1 / this.h / this.asp, 1 / this.h); });
+      if (D) this.pasa(this.P.lente, this.Le, [['t', this.R.t], ['d', this.td]], u => { g.uniform4fv(u.zp, this.zp); g.uniform3f(u.f, D.f, D.r, D.s); g.uniform2f(u.px, 1 / 1080 / this.asp, 1 / 1080); });
       let s = this.R.t, sw = this.w, sh = this.h; this.B.forEach((b, i) => { this.pasa(this.P.down, b, [['t', s]], u => { g.uniform2f(u.px, 1 / sw, 1 / sh); g.uniform1f(u.th, i ? 0 : e.umbral ?? .98); }); s = b.t; sw = b.w; sh = b.h; }); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); for (let i = this.B.length - 1; i > 0; i--) { const a = this.B[i], b = this.B[i - 1]; this.pasa(this.P.up, b, [['t', a.t]], u => { g.uniform2f(u.px, 1 / a.w, 1 / a.h); g.uniform1f(u.k, .82); }); } g.disable(g.BLEND);
       const sd = e.sund || e.sun, q = m4.proj(this.vp, v3.mad(this.cam.eye, sd, 400)); if (q[3] > 0 && (e.haces ?? .55) > 0) { const x = q[0] * .5 + .5, y = q[1] * .5 + .5, m = Math.max(Math.abs(x - .5), Math.abs(y - .5)); hz = Math.max(0, 1 - Math.max(0, m - .5) / .5) * (e.haces ?? .55); if (hz > .01) this.pasa(this.P.haces, this.Hz, [['t', this.R.t], ['d', this.td]], u => g.uniform3f(u.s, x, y, this.asp)); }
     }

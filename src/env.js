@@ -7,7 +7,7 @@ export const ENV = {
   faro: { roca: [1, .6, .5, 0], nubes: .30, sunk: .80, haces: .6, brillo: .40, umbral: 1.02, fogc: [.98, .90, .82], fog: [70, 420, .84], sun: v3.norm([.66, .56, .50]), sunc: [.70, .52, .26], amb: [.62, .64, .78], ambg: [.52, .44, .38], rim: [.24, .18, .10], top: [.12, .38, .82], mid: [.44, .72, .95], hor: [1.0, .90, .70], low: [.96, .88, .84], cloud: [1.0, .97, .90], clouds: 1, stars: 0, night: 0, sat: 1.12, con: 1.05, tone: [1.04, 1, .94] },
 };
 // nubes: sombra que pasa por el suelo · sunk: fuerza del sol · haces: rayos entre las hojas · brillo y umbral: resplandor · ao: sombra de contacto · roca: barrigas, repisas, vetas y musgo de los cortados
-export const BASE = { nubes: 0, sunk: 1, haces: .55, brillo: .42, umbral: .98, ao: .85, hills: [1, 1, 1], roca: [1.5, 1, .8, .75] };
+export const BASE = { nubes: 0, sunk: 1, haces: .55, brillo: .42, umbral: .98, ao: .85, hills: [1, 1, 1], roca: [2.0, .75, .42, .82] };
 for (const k in ENV) ENV[k] = { ...BASE, ...ENV[k] };
 // de la tarde a la noche, por si algún día se hace
 export const ORO = { hor: [1.0, .74, .38], mid: [.99, .74, .56], top: [.42, .46, .80], low: [1.0, .72, .50], fogc: [1.0, .80, .58], sunc: [.95, .56, .22], amb: [.70, .60, .66], ambg: [.60, .44, .38], cloud: [1.0, .80, .60], hills: [1.0, .82, .68], night: 0, stars: 0, tone: [1.06, .98, .90] };

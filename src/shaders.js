@@ -230,7 +230,7 @@ export const HACES = HEAD + `in vec2 v; uniform sampler2D u_t, u_d; uniform vec3
 void main(){ vec2 k=(u_s.xy-v)/30.*.92; vec2 p=v+k*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float a=0., w=1.; for(int i=0;i<30;i++){ float z=step(.99999,textureLod(u_d,p,0.).r); vec2 e=(p-u_s.xy)*vec2(u_s.z,1.); a+=z*w*exp(-dot(e,e)*7.); w*=.965; p+=k; } o=vec4(vec3(a/18.),1.); }`;
 // desenfoque de lente para las escenas
 export const LENTE = HEAD + `in vec2 v; uniform sampler2D u_t, u_d; uniform vec4 u_zp; uniform vec3 u_f; uniform vec2 u_px; out vec4 o;
-float lin(float d){ return u_zp.x/(u_zp.y-d); } float coc(vec2 u){ float z=lin(textureLod(u_d,u,0.).r); return clamp((abs(z-u_f.x)-u_f.y)/(z*.55+.6),0.,1.)*u_f.z; }
+float lin(float d){ return u_zp.x/(u_zp.y-d); } float coc(vec2 u){ float d=textureLod(u_d,u,0.).r, z=lin(d); return clamp((abs(z-u_f.x)-u_f.y)/(z*.55+.6),0.,d>.99999?.30:1.)*u_f.z; }
 void main(){ float c0=coc(v); vec3 s=textureLod(u_t,v,0.).rgb; float w=1.; for(int i=1;i<34;i++){ float r=sqrt(float(i)/34.), a=float(i)*2.39996; vec2 u=v+vec2(cos(a),sin(a))*r*u_px*17.*max(c0,.12); float c=coc(u); float k=smoothstep(0.,1.,c*1.6/(r*max(c0,.12)+.05)); s+=min(textureLod(u_t,u,0.).rgb,vec3(3.))*k; w+=k; } o=vec4(s/w,c0); }`;
 export const COMP = HEAD + `in vec2 v; uniform sampler2D u_t, u_b, u_h, u_l; uniform vec2 u_res; uniform float u_dith, u_vig, u_hdr, u_blo, u_time; uniform vec4 u_gr, u_rad, u_hc, u_hurt; uniform vec3 u_tone; out vec4 o;
 vec3 toma(vec2 u){ vec3 c=texture(u_t,u).rgb; if(u_gr.z>0.){ vec4 l=texture(u_l,u); c=mix(c,l.rgb,smoothstep(.02,.35,l.a)); } return c; }
