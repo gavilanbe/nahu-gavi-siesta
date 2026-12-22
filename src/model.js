@@ -4,10 +4,10 @@ export const MODELS = {};
 export async function loadModels(gl, url = '/cooked/models.bin') {
   const P = await unpack(url); for (const m of P.meta.models) { const vb = P[m.name + '.vb'], ib = P[m.name + '.ib']; MODELS[m.name] = { ...m, vb, ib, gl, idx: Object.fromEntries(m.bones.map((b, i) => [b, i])) }; } return MODELS;
 }
-// malla propia (con su capa de ojos si tiene)
+// malla propia (con sus capas de ojos y de boca, si tiene)
 export function meshOf(gl, name) {
-  const M = MODELS[name]; if (!M) throw new Error('modelo ' + name); let has = false; for (let i = 28; i < M.vb.length; i += 32) if (M.vb[i] === 250) { has = true; break; }
-  if (!has) return M.mesh ||= gl.mesh(M.vb, M.ib, M.groups); const vb = M.vb.slice(), L = gl.eyeLayer(); for (let i = 28; i < vb.length; i += 32) if (vb[i] === 250) vb[i] = L; const m = gl.mesh(vb, M.ib, M.groups); m.eye = L; return m;
+  const M = MODELS[name]; if (!M) throw new Error('modelo ' + name); let ojo = false, boca = false; for (let i = 28; i < M.vb.length; i += 32) { if (M.vb[i] === 250) ojo = true; else if (M.vb[i] === 251) boca = true; }
+  if (!ojo && !boca) return M.mesh ||= gl.mesh(M.vb, M.ib, M.groups); const vb = M.vb.slice(), L = ojo ? gl.eyeLayer() : 0, B = boca ? gl.eyeLayer() : 0; for (let i = 28; i < vb.length; i += 32) if (vb[i] === 250) vb[i] = L; else if (vb[i] === 251) vb[i] = B; const m = gl.mesh(vb, M.ib, M.groups); m.eye = L; m.boca = B; return m;
 }
 export class Rig {
   constructor(name) { const M = this.M = MODELS[name]; if (!M) throw new Error('modelo ' + name); const n = this.n = M.bones.length; this.rot = new Float32Array(n * 3); this.pos = new Float32Array(n * 3); this.scl = new Float32Array(n * 3).fill(1); this.W = Array.from({ length: n }, () => new Float32Array(16)); this.out = new Float32Array(48 * 12); this.L = new Float32Array(16); this.idx = M.idx; }

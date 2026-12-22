@@ -1,5 +1,5 @@
 // El desenlace: Nahu se cae dormido encima de la farera, se arranca el clavo y, por fin, anochece.
-import { LEVELS } from '../world.js'; import { Actor, K } from '../actor.js'; import { animOf } from '../chars/gente.js'; import { NOCHE, ORO, ROSA, MALVA } from '../env.js'; import { OX, RB, W, ang, rad, cosa, hacia } from '../ents/ojeriza.js'; import { SAY, gr, pol } from '../ents/faro.js'; import { Npc } from '../ents/gente.js'; import { v3, m4, clamp, lerp, damp, wrap, sin, cos, PI, TAU, abs, ease } from '../math.js'; import { TILE } from '../tiles.js'; import { Manta } from '../manta.js';
+import { HABLA } from '../ents/gente.js'; import { LEVELS } from '../world.js'; import { Actor, K } from '../actor.js'; import { animOf } from '../chars/gente.js'; import { NOCHE, ORO, ROSA, MALVA } from '../env.js'; import { OX, RB, W, ang, rad, cosa, hacia } from '../ents/ojeriza.js'; import { SAY, gr, pol } from '../ents/faro.js'; import { Npc } from '../ents/gente.js'; import { v3, m4, clamp, lerp, damp, wrap, sin, cos, PI, TAU, abs, ease } from '../math.js'; import { TILE } from '../tiles.js'; import { Manta } from '../manta.js';
 const R = Math.random, LIT = (G, n, o = {}) => ({ lit: true, bones: G.rigOf(n).out, ...o });
 const tejado = r => r >= 3.77 ? 7.8 : r > 2.47 ? lerp(8.93, 7.8, (r - 2.47) / 1.3) : r > .65 ? lerp(9.7, 8.93, (r - .65) / 1.82) : 9.7;
 // ronquido que se repite: cada cual con su registro
@@ -9,10 +9,10 @@ export class Astro {
   constructor(G, m, az, el, s) { this.G = G; this.m = m; this.a = new Actor(G.gl, m); this.k = 'idle'; this.a.play(animOf(m, 'idle')); this.az = az; this.el = el; this.s = s; this.rate = m === 'sol' ? .74 : .9; this.seam = m === 'sol' ? [1.7, .95, .2] : [.6, .7, 1.7]; this.m0 = {}; this.halo = 1; this.luz = m === 'sol' ? [1, 1, 1] : [.52, .56, .76]; }
   dir() { return [sin(this.az) * cos(this.el), sin(this.el), cos(this.az) * cos(this.el)]; } yaw() { return this.az + PI; }
   head() { const e = this.G.gl.cam?.eye || this.G.cam.eye; return v3.mad(e, v3.norm(v3.add(this.dir(), [0, this.alto ?? .16, 0])), 300); }
-  voice(c, q) { this.G.snd.voice(this.m, c, q); this.a.talk = .85; } set(k) { this.k = k; this.a.play(animOf(this.m, k) || animOf(this.m, 'idle'), { fade: .25 }); return this; }
-  act(g, o = {}) { const F = { happy: { mood: 'happy' }, sad: { ang: -.8, lid: .3 }, sleepy: { lid: .72 }, surprise: { mood: 'tiny' }, think: { lx: .5, ly: .5 } }[g] || {}; this.a.mood({ ...this.m0, ...F, ...(o.e || {}) }); if (g) this.set('t_' + g); } listen() { this.set('idle'); this.a.mood(this.m0); } hush() { } quiet() { }
+  get voz() { return this.m; } get mood0() { return this.m0; } set(k) { this.k = k; this.a.int.reposo = animOf(this.m, 'idle'); this.a.play(animOf(this.m, k) || animOf(this.m, 'idle'), { fade: .25 }); return this; }
   pinta(eye) { const G = this.G, gl = G.gl, g = gl.g, e = gl.env, D = this.dir(), sv = [e.night, e.amb, e.ambg, e.sunc, e.sun, e.rim]; e.night = 0; e.amb = this.luz; e.ambg = v3.mul(this.luz, .72); e.sunc = v3.mul(this.luz, .35); e.sun = v3.norm([-D[0] + .3, .6, -D[2]]); e.rim = [0, 0, 0]; gl.useWorld(gl.vp, eye); g.enable(g.DEPTH_TEST); g.clear(g.DEPTH_BUFFER_BIT); this.a.place(v3.mad(eye, D, 330), this.az + PI, this.s, Math.asin(D[1])); this.a.draw(); g.clear(g.DEPTH_BUFFER_BIT); g.disable(g.DEPTH_TEST);[e.night, e.amb, e.ambg, e.sunc, e.sun, e.rim] = sv; gl.useWorld(gl.vp, eye); }
 }
+Object.assign(Astro.prototype, HABLA);
 export const cielo = (L, A) => { L.astros = A; L.sky.pre = eye => { for (const a of L.astros) if (!a.off) a.pinta(eye); }; };
 export const noche = (L, G) => { L.env = { ...L.env, ...structuredClone(NOCHE) }; G.env = L.env; G.envT = null; Object.assign(G.gl.env, structuredClone(NOCHE)); };
 export const pon = (G, T, k) => G.tone({ ...structuredClone(T) }, k);

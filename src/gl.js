@@ -4,7 +4,7 @@
 import { m4, v3 } from './math.js';
 import { NAMES } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js';
 const { HEAD, MAXB } = SH; export { MAXB };
-export const EYES = NAMES.length, EYE_LAYERS = 40, STRIDE = 32, FONT0 = EYES + EYE_LAYERS, TEX = 256, NIV = 9;
+export const EYES = NAMES.length, EYE_LAYERS = 100, STRIDE = 32, FONT0 = EYES + EYE_LAYERS, TEX = 256, NIV = 9;
 const NLAY = NAMES.length;
 
 export class Mesh { constructor(vao, count, type, groups) { this.vao = vao; this.count = count; this.type = type; this.groups = groups; } }
