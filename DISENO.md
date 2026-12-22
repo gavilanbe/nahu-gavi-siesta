@@ -1,7 +1,8 @@
 # Nahu&Gavi — El robo de la siesta
 
-Plataformas 3D de coleccionar, con imagen de N64 de 1998 (colores de vértice, texturas de 64×64 con
-filtro de 3 puntos, sombreado Gouraud). El arte, las melodías y el código son propios; los instrumentos salen de
+Plataformas 3D de coleccionar, con las formas y la paleta de un juego de N64 y los medios de ahora: malla fina,
+texturas con relieve, prado de briznas, sombras reales y tela simulada. El modo «retro» conserva la imagen de 1998
+(288 líneas, filtro de 3 puntos). El arte, las melodías y el código son propios; los instrumentos salen de
 una librería libre (VSCO 2 CE) y las dos tipografías son OFL.
 
 ## La idea
@@ -33,6 +34,21 @@ las puertas son caras de piedra que bostezan, y el premio final es que por fin s
 Correr · salto · aleteo (segundo salto) · planeo · zarpazo (combo de 3) · salto felino (corriendo) ·
 picado (en el aire) · a cuatro patas (galope, trepa cuestas) · salto de tigre (agachado + salto) ·
 metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
+
+## Cómo se mueve y cómo pega
+- **El dúo**: dos esqueletos. Gavi cambia de sitio según lo que haga Nahu (`src/duo.js`) y va cogido con un muelle:
+  se retrasa, se pasa y vuelve. Las poses están en `src/chars/`; las patas buscan el suelo y la cola, las orejas y la
+  corbata llevan inercia (`src/hueso.js`). La mantita es tela de verdad (`src/capa.js`).
+- **Zarpazo**: tres golpes distintos: de lado, de abajo arriba y un mazazo con las dos patas que abre el suelo. Cada uno
+  busca al enemigo de delante y guarda la pulsación siguiente. Los números están en `ATQ`, en `src/player.js`.
+- **En el aire**: zarpazo si hay alguien a tiro, y rebota; si no, picado.
+- **Salto felino**: al rebotar en un enemigo, otra pulsación salta al siguiente si queda alguno cerca.
+- **Molinete**: sin soltar el botón, coge a Gavi por las patas y gira. Al soltar, Gavi sale volando, golpea, recoge lo
+  que pilla y vuelve. Si se pasa de vueltas, Nahu se marea. Gavi lo explica después de las primeras peleas.
+- **El golpe**: parón breve, empujón de cámara, y el enemigo se aplasta y sale despedido. Las paredes guardan la marca
+  de las garras y cada material suelta lo suyo: astillas, algodón, hojas, chispas.
+- **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
+  se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
 
 ## Mundos
 1. **Modorra** (valle central y aprendizaje)

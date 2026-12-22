@@ -1,6 +1,6 @@
 # Nahu&Gavi — El robo de la siesta
 
-Plataformas 3D de coleccionar con imagen de Nintendo 64: un jaguar que solo quiere dormir y un gavilán que no
+Plataformas 3D de coleccionar al estilo de los de Nintendo 64: un jaguar que solo quiere dormir y un gavilán que no
 ha dormido nunca. Funciona en el navegador, sin instalar nada y sin conexión.
 
 ## Jugar
@@ -11,7 +11,9 @@ Doble clic en `Jugar-Nahu-y-Gavi.command`, o abre `dist/nahu-gavi.html`. La part
 | Andar | WASD | Palanca |
 | Mirar | Ratón o flechas | Palanca derecha |
 | Saltar; en el aire, aletear y planear | Espacio | A |
-| Zarpazo; en el aire, picado | J o clic | X |
+| Zarpazo (tres seguidos); en el aire, picado | J o clic | X |
+| Molinete: gira con Gavi y lo lanza al soltar | J o clic, sin soltar | X, sin soltar |
+| Salto felino | J o clic, corriendo | X, corriendo |
 | Agacharse; corriendo, galopar | Mayús | LB o LT |
 | Salto del tigre | Mayús + Espacio | LB + A |
 | Pipas | Mayús + J | LB + X |
@@ -19,7 +21,7 @@ Doble clic en `Jugar-Nahu-y-Gavi.command`, o abre `dist/nahu-gavi.html`. La part
 | Centrar la cámara | C | RB |
 | Pausa | Esc | Start |
 
-En **Opciones** se cambia la nitidez: «píxel gordo» es la imagen de 1998, «nítida» usa toda la pantalla.
+En **Opciones → Imagen**, «alta» usa toda la pantalla, con sombras y desenfoque; «retro» es la imagen de 1998.
 
 ## Trabajar en él
 ```
