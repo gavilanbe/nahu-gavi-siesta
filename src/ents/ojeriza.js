@@ -54,7 +54,7 @@ export class Sorbona extends Ent {
   get foe() { return this.vul; } get pound() { return this.vul ? () => this.j.golpe('drill', [sin(this.yaw), 0, cos(this.yaw)]) : null; }
   hit(d, kind, dir) { if (this.rota) return false; const G = this.G; if (!this.vul) { if ((this.gt || 0) > this.t) return false; this.gt = this.t + .25; this.a.sq.kick(3); G.snd.play('goma', { p: this.p, r: .8 }); G.fx.hit([this.p[0], 1.6, this.p[2]], dir, .4); return true; } if (kind === 'pipa') { G.snd.play('goma', { p: this.p, r: 1.2 }); this.a.sq.kick(2); return true; } this.j.golpe(kind, dir); return true; }
   boca() { return this.a.at('noz', [0, -.2, .4]); } saco() { return this.a.at('bag', [0, .2, 0]); }
-  update(dt) { this.t += dt; this.a.update(dt); this.a.place([this.p[0], this.p[1] + this.dy, this.p[2]], this.yaw, SA, this.rx, this.rz); if (this.A.on > .6 && this.G.time % .09 < dt) { const e = this.a.at('body', [0, .25, -.95]); this.G.fx.add({ p: e, v: [-sin(this.yaw) * 2, .6, -cos(this.yaw) * 2], dr: 1, life: .6, s0: .14, s1: .45, a0: .4, l: 'smoke', c: [1.2, 1.1, 1.2] }); } } draw() { this.a.draw(); } shadow(fx) { fx.shadow([this.p[0], .3, this.p[2]], this.sr, .5, 6); }
+  update(dt) { this.t += dt; this.a.update(dt); this.a.place([this.p[0], this.p[1] + this.dy, this.p[2]], this.yaw, this.o.sc || SA, this.rx, this.rz); if (this.A.on > .6 && this.G.time % .09 < dt) { const e = this.a.at('body', [0, .25, -.95]); this.G.fx.add({ p: e, v: [-sin(this.yaw) * 2, .6, -cos(this.yaw) * 2], dr: 1, life: .6, s0: .14, s1: .45, a0: .4, l: 'smoke', c: [1.2, 1.1, 1.2] }); } } draw() { this.a.draw(); } shadow(fx) { fx.shadow([this.p[0], .3, this.p[2]], this.sr, .5, 6); }
 }
 // ---- taza de café con muy mala idea
 class Taza extends Ent {
