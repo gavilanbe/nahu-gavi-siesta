@@ -3,3 +3,10 @@ node_modules/
 .shots/
 raw/
 dist/
+
+# tráiler: lo pesado se vuelve a sacar con sus guiones
+trailer/tomas/
+trailer/montaje/
+trailer/oido/oido
+trailer/audio/**/*.wav
+trailer/audio/**/*.mp3
