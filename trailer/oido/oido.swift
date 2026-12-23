@@ -1,0 +1,6 @@
+// oido fichero… [paso] : qué cree macOS que suena en cada ventana (clasificador de SoundAnalysis)
+import Foundation; import SoundAnalysis; import AVFoundation
+class Obs: NSObject, SNResultsObserving { var L: [(Double, [(String, Double)])] = []; func request(_ r: SNRequest, didProduce x: SNResult) { guard let c = x as? SNClassificationResult else { return }; L.append((c.timeRange.start.seconds, c.classifications.prefix(5).filter { $0.confidence > 0.12 }.map { ($0.identifier, $0.confidence) })) } }
+for f in CommandLine.arguments.dropFirst() {
+    let u = URL(fileURLWithPath: f); do { let an = try SNAudioFileAnalyzer(url: u), rq = try SNClassifySoundRequest(classifierIdentifier: .version1), o = Obs(); let dur = (try? AVAudioFile(forReading: u)).map { Double($0.length) / $0.processingFormat.sampleRate } ?? 0; rq.windowDuration = CMTime(seconds: dur < 1.6 ? 0.5 : dur < 8 ? 1.0 : 3.0, preferredTimescale: 48000); rq.overlapFactor = dur < 8 ? 0.5 : 0.0; try an.add(rq, withObserver: o); an.analyze()
+        print("== \(u.lastPathComponent) \(String(format: "%.2f", dur))s"); for (t, c) in o.L { print(String(format: "  %5.2f ", t), c.map { "\($0.0) \(String(format: "%.2f", $0.1))" }.joined(separator: " · ")) } } catch { print("MAL", f, error) } }

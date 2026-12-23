@@ -130,6 +130,7 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **Caer** (`src/escenas/frito.js`): tres ovejas de contar, se le cierran los ojos y al abrirlos se ve lo que ve Nahu:
   a Gavi en su barriga, de mal humor. Cualquier botón lo salta.
 - En pantallas estrechas el dúo encoge para no tapar lo que se lee.
+- **La cortinilla del estudio** es un vídeo (`public/gavilanbe.mp4`) y se salta con cualquier botón. Sale del repositorio del logo.
 
 ## La imagen
 - **Materiales** (`src/materiales.js`): cada textura dice cuánto brilla, cuánto relieve y cuánta pelusa tiene. El cromo y la

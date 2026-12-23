@@ -1,0 +1,125 @@
+[
+ {
+  "n": "b_n03",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.5,
+  "seed": 21,
+  "t": "[warm old storyteller, slowly, raising an eyebrow] Todos… [pause] menos una."
+ },
+ {
+  "n": "b_n03b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.5,
+  "seed": 22,
+  "t": "Todos… menos… una."
+ },
+ {
+  "n": "b_n06",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.5,
+  "seed": 21,
+  "t": "[warm old storyteller, sorrowful] …les robó la siesta. A todos."
+ },
+ {
+  "n": "b_n06b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.5,
+  "seed": 22,
+  "t": "…les robó la siesta… a todos."
+ },
+ {
+  "n": "b_n07",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.35,
+  "seed": 31,
+  "t": "[sleepy, slowing down] Y salieron a buscarla… un jaguar… [long yawn] aaaah… muy… muy valiente… y un gavilán… que… [mumbling, falling asleep] que…"
+ },
+ {
+  "n": "b_n07b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.3,
+  "seed": 33,
+  "t": "[drowsy] Y salieron a buscarla… [yawning] un jaguar muuuy… muy valiente… [sighs] y… un gavilán… [almost asleep] que… que…"
+ },
+ {
+  "n": "b_n09b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.3,
+  "seed": 35,
+  "t": "[startled awake] ¡¿Eh?! [flustered, loud] ¡Que no me he dormido! ¡Estaba… descansando los ojos!"
+ },
+ {
+  "n": "b_n10b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.3,
+  "seed": 35,
+  "t": "[excited, speaking very fast] ¡¿Por dónde iba?! ¡Ah, sí! ¡Que salieron a buscarla!"
+ },
+ {
+  "n": "b_n14b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.3,
+  "seed": 35,
+  "t": "[excited] ¡Y el jaguar volaba! [mumbling, admitting it] Bueno… volaba el otro."
+ },
+ {
+  "n": "b_n16b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.3,
+  "seed": 36,
+  "t": "[thrilled, faster and faster] ¡Un gallo con megáfono! ¡Un pulpo con ocho despertadores!"
+ },
+ {
+  "n": "b_n18b",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "est": 0.35,
+  "seed": 36,
+  "t": "[moved, building up to a big reveal] Y arriba del todo… la búho… que en el fondo… lo único que quería… ¡era…!"
+ },
+ {
+  "n": "s_ronca1",
+  "tipo": "sfx",
+  "s": 4.5,
+  "p": 0.7,
+  "t": "an old man snoring deeply and comically close to a microphone, one long inhaling snore, then a soft whistling exhale, dry room, no music"
+ },
+ {
+  "n": "s_ronca2",
+  "tipo": "sfx",
+  "s": 6,
+  "p": 0.7,
+  "t": "grandfather snoring peacefully, two loud funny cartoonish snores with lip flutter on the exhale, close microphone, quiet room"
+ },
+ {
+  "n": "s_ronca3",
+  "tipo": "sfx",
+  "s": 3,
+  "p": 0.7,
+  "t": "a single loud snore interrupted by a snort as the sleeper is startled awake, close microphone, dry"
+ },
+ {
+  "n": "s_boste1",
+  "tipo": "sfx",
+  "s": 3,
+  "p": 0.7,
+  "t": "an old man yawning deeply and contentedly, close microphone, dry, no music"
+ },
+ {
+  "n": "s_grillo",
+  "tipo": "sfx",
+  "s": 5,
+  "p": 0.6,
+  "t": "a single cricket chirping in awkward comic silence outdoors on a summer afternoon, no other sounds"
+ }
+]

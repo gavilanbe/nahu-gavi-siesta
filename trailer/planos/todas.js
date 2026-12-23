@@ -1,0 +1,1 @@
+import a from './prueba.js'; import b from './juego.js'; import c from './carrera.js'; import d from './accion.js'; import e from './jefes.js'; import f from './mundos.js'; import g from './actores.js'; import h from './remate.js'; export const TOMAS = { ...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h };

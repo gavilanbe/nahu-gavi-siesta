@@ -1,0 +1,8 @@
+[
+{"n":"mario_1","tipo":"voz","v":"8lbMAldPdNgaVy6tKwSs","seed":11,"t":"[warm grandfather telling a bedtime story, slowly] Érase una vez un valle… [pause] donde todo el mundo dormía la siesta."},
+{"n":"bosco_1","tipo":"voz","v":"0vrPGvXHhDD3rbGURCk8","seed":11,"t":"[warm grandfather telling a bedtime story, slowly] Érase una vez un valle… [pause] donde todo el mundo dormía la siesta."},
+{"n":"abel_1","tipo":"voz","v":"bsEDAkNZWaEolZ7vEeVJ","seed":11,"t":"[warm grandfather telling a bedtime story, slowly] Érase una vez un valle… [pause] donde todo el mundo dormía la siesta."},
+{"n":"mario_7","tipo":"voz","v":"8lbMAldPdNgaVy6tKwSs","seed":11,"est":0.3,"t":"[startled, waking up suddenly] ¡¿Eh?! ¡No me he dormido! ¡Estaba descansando los ojos!"},
+{"n":"bosco_7","tipo":"voz","v":"0vrPGvXHhDD3rbGURCk8","seed":11,"est":0.3,"t":"[startled, waking up suddenly] ¡¿Eh?! ¡No me he dormido! ¡Estaba descansando los ojos!"},
+{"n":"abel_7","tipo":"voz","v":"bsEDAkNZWaEolZ7vEeVJ","seed":11,"est":0.3,"t":"[startled, waking up suddenly] ¡¿Eh?! ¡No me he dormido! ¡Estaba descansando los ojos!"}
+]

@@ -1,0 +1,253 @@
+[
+ {
+  "n": "n_charanga",
+  "tipo": "musica",
+  "modelo": "music_v2_5",
+  "plan": {
+   "chunks": [
+    {
+     "text": "[Explosion]\n{whole band slams in together on the very first beat}",
+     "duration_ms": 3200,
+     "positive_styles": [
+      "frantic Spanish street brass band (charanga) meets animated film orchestra",
+      "150 BPM, rock steady tempo",
+      "tuba playing a lively syncopated bouncing bass line",
+      "warm trombones, flugelhorns, clarinets, flamenco hand claps (palmas), Spanish guitar strums, marimba, snare drum and bass drum",
+      "cheeky, sunny, comic, irresistibly catchy main melody",
+      "punchy warm low end, polished modern animated movie trailer production",
+      "instrumental",
+      "immediate full energy from the first beat",
+      "huge opening hit"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill high trumpets",
+      "piercing piccolo",
+      "sad",
+      "slow",
+      "intro",
+      "fade in",
+      "quiet start"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Main Theme]\n{full band plays the main tune}",
+     "duration_ms": 9600,
+     "positive_styles": [
+      "full band at high energy",
+      "driving drums",
+      "main tune loud and clear",
+      "rolling forward momentum",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "quiet",
+      "sparse",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Show Off]\n{stop-time: every two bars the band hits an accent and a solo instrument answers}",
+     "duration_ms": 12800,
+     "positive_styles": [
+      "stop-time accents",
+      "call and response",
+      "playful solo fills over a strong groove",
+      "percussion keeps driving",
+      "slightly leaner so a voice can be heard on top",
+      "builds in the last two bars",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "slow",
+      "long pauses"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Tiptoe]\n{everything stops suddenly, only a solo tuba and two finger snaps}",
+     "duration_ms": 4800,
+     "positive_styles": [
+      "sudden stop",
+      "almost silent",
+      "comic suspense",
+      "tiptoeing",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "drums",
+      "brass",
+      "loud"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Grand Finale]\n{whole band and orchestra explode, key change up}",
+     "duration_ms": 12800,
+     "positive_styles": [
+      "maximum energy",
+      "double time drums",
+      "triumphant main tune in a higher key",
+      "heroic warm brass",
+      "galloping",
+      "biggest moment of the piece",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "quiet",
+      "sparse",
+      "fade out"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Last Run]\n{racing scale rising to one gigantic final hit, then dead silence}",
+     "duration_ms": 4800,
+     "positive_styles": [
+      "frantic acceleration of excitement",
+      "rising",
+      "one huge final accent",
+      "hard stop"
+     ],
+     "negative_styles": [
+      "fade out",
+      "soft ending"
+     ],
+     "context_adherence": "high"
+    }
+   ]
+  }
+ },
+ {
+  "n": "n_caper",
+  "tipo": "musica",
+  "modelo": "music_v2_5",
+  "plan": {
+   "chunks": [
+    {
+     "text": "[Explosion]\n{whole band slams in together on the very first beat}",
+     "duration_ms": 3200,
+     "positive_styles": [
+      "madcap orchestral adventure caper for an animated family movie trailer",
+      "150 BPM, rock steady tempo",
+      "banjo, bassoon, marimba and pizzicato strings trading a cheeky melody",
+      "tuba and double bass with a syncopated bouncing groove",
+      "warm french horns and trombones, big tom drums and hand claps",
+      "witty, daring, joyful, memorable hook",
+      "rich low end, polished modern trailer production",
+      "instrumental",
+      "immediate full energy from the first beat",
+      "huge opening hit"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing",
+      "sad",
+      "slow",
+      "intro",
+      "fade in",
+      "quiet start"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Main Theme]\n{full band plays the main tune}",
+     "duration_ms": 9600,
+     "positive_styles": [
+      "full band at high energy",
+      "driving drums",
+      "main tune loud and clear",
+      "rolling forward momentum",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "quiet",
+      "sparse",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Show Off]\n{stop-time: every two bars the band hits an accent and a solo instrument answers}",
+     "duration_ms": 12800,
+     "positive_styles": [
+      "stop-time accents",
+      "call and response",
+      "playful solo fills over a strong groove",
+      "percussion keeps driving",
+      "slightly leaner so a voice can be heard on top",
+      "builds in the last two bars",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "slow",
+      "long pauses"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Tiptoe]\n{everything stops suddenly, only pizzicato strings and a ticking clock}",
+     "duration_ms": 4800,
+     "positive_styles": [
+      "sudden stop",
+      "almost silent",
+      "comic suspense",
+      "tiptoeing",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "drums",
+      "brass",
+      "loud"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Grand Finale]\n{whole band and orchestra explode, key change up}",
+     "duration_ms": 12800,
+     "positive_styles": [
+      "maximum energy",
+      "double time drums",
+      "triumphant main tune in a higher key",
+      "heroic warm brass",
+      "galloping",
+      "biggest moment of the piece",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "quiet",
+      "sparse",
+      "fade out"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Last Run]\n{racing scale rising to one gigantic final hit, then dead silence}",
+     "duration_ms": 4800,
+     "positive_styles": [
+      "frantic acceleration of excitement",
+      "rising",
+      "one huge final accent",
+      "hard stop"
+     ],
+     "negative_styles": [
+      "fade out",
+      "soft ending"
+     ],
+     "context_adherence": "high"
+    }
+   ]
+  }
+ }
+]

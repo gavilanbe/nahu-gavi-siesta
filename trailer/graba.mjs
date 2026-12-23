@@ -1,0 +1,6 @@
+// Para buscar planos: node trailer/graba.mjs toma[,toma…] [--w 640] [--cada 12] [--desde s] [--hasta s]  → fotos sueltas en trailer/tomas/<toma>/ · sin --cada, el vídeo
+import path from 'node:path'; import fs from 'node:fs'; import { estudio, AQUI } from './estudio.mjs'; import { TOMAS } from './planos/todas.js';
+const A = process.argv.slice(2), op = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : +A[i + 1]; }, DIR = path.join(AQUI, 'tomas'); fs.mkdirSync(DIR, { recursive: true });
+const E = await estudio({ w: op('w', 1920), ss: op('ss', 1) }); let mal = 0;
+for (const id of A[0].split(',')) try { const de = op('desde', 0), c = { toma: id, de, dur: op('hasta', TOMAS[id].T) - de }; if (A.includes('--son')) { const q = await E.sonido(c, path.join(DIR, id), op('sub', 6)); console.log(id, 'sonido', q.s.toFixed(1), 's, pico', q.pico.toFixed(2), q.falta.length ? 'FALTA ' + q.falta : ''); } else { const r = op('cada', 0) ? await E.fotos(c, path.join(DIR, id), op('cada', 12)) : await E.video(c, path.join(DIR, id), op('sub', 6)); console.log(id, r.N, 'fot.', r.s.toFixed(1) + ' s', r.info ? JSON.stringify(r.info) : ''); } } catch (e) { mal = 1; console.log(id, 'MAL', (e.stack || e.message).slice(0, 700)); }
+await E.cierra(); process.exit(mal);

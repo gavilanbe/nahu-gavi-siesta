@@ -1,0 +1,65 @@
+[
+ {
+  "n": "x_chicharras",
+  "tipo": "sfx",
+  "t": "Hot summer afternoon in the Spanish countryside, steady cicadas buzzing, a very light breeze, one distant sheep bell, no voices, no music, seamless ambience",
+  "s": 12,
+  "p": 0.6
+ },
+ {
+  "n": "x_redoble",
+  "tipo": "sfx",
+  "t": "Solo snare drum roll, crescendo from very quiet to very loud, tight circus drum roll, dry studio recording, no cymbal at the end",
+  "s": 2.2,
+  "p": 0.7
+ },
+ {
+  "n": "x_losas",
+  "tipo": "sfx",
+  "t": "Heavy stone slab being pushed with great effort, low grinding and creaking strain, small debris falling, builds up tension, no impact",
+  "s": 1.6,
+  "p": 0.6
+ },
+ {
+  "n": "x_revienta",
+  "tipo": "sfx",
+  "t": "Two gigantic heavy slabs flung away through the air with a deep powerful boom and a fast tumbling whoosh, big cinematic impact",
+  "s": 2.0,
+  "p": 0.6
+ },
+ {
+  "n": "x_rafaga1",
+  "tipo": "sfx",
+  "t": "Very fast cartoon whoosh passing by, airy and soft, short swish transition",
+  "s": 0.6,
+  "p": 0.6
+ },
+ {
+  "n": "x_rafaga2",
+  "tipo": "sfx",
+  "t": "Deep fast camera whip whoosh, short cinematic swish, warm low",
+  "s": 0.6,
+  "p": 0.6
+ },
+ {
+  "n": "x_timbal",
+  "tipo": "sfx",
+  "t": "Orchestral timpani roll with low cello tremolo, slow crescendo of suspense from very soft to loud, cut off suddenly at the peak",
+  "s": 6.0,
+  "p": 0.6
+ },
+ {
+  "n": "x_boca",
+  "tipo": "sfx",
+  "t": "Inside a giant sleeping creature's mouth, slow deep breathing in a warm resonant cave, wet echo, no voices",
+  "s": 3.0,
+  "p": 0.6
+ },
+ {
+  "n": "x_golpazo",
+  "tipo": "sfx",
+  "t": "One single huge comic orchestral boom, bass drum and gong and deep tuba together, short tail",
+  "s": 2.0,
+  "p": 0.6
+ }
+]

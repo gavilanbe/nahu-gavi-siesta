@@ -1,0 +1,18 @@
+// Los sitios: las grúas de llegada con mi ritmo, y lo que solo se ve si se busca.
+import { U, TODO, sin, cos, PI, TAU, lerp, clamp, sua, suma, mano, v3, damp, ease, abs } from './util.js';
+const suave = (X, k, v, r, dt = 1 / 60) => X[k] = X[k] ? X[k].map((q, i) => damp(q, v[i], r, dt)) : v.slice();
+// de lejos a cerca, girando: rápido al principio y casi parado al final
+const grua = (a, r, h, c, at, T, fov = .9) => t => { const k = 1 - (1 - clamp((t + .25) / T)) ** 3, A = lerp(a[0], a[1], k), R = lerp(r[0], r[1], k); return { eye: [c[0] + sin(A) * R, lerp(h[0], h[1], k), c[2] + cos(A) * R], at: v3.lerp(at[0], at[1], k), fov, roll: lerp(.10, 0, k) }; };
+export default {
+  // entre los surcos, corriendo… y al subir se ve dónde está plantado todo esto
+  g_huerta: { lvl: 'huerta', T: 6, antes: .9, pre(G, U, X) { U.pon(G, [-6, U.suelo(G, -6, 22, 14), 22], PI); X.p0 = [-6, 0, 22]; }, paso(t, dt, G, X) { U.rumbo(G, PI + .12 * sin(t * 1.3)); U.duro(G); X.n = [G.pl.p[0], (X.n?.[1] ?? G.pl.p[1]) + (G.pl.p[1] - (X.n?.[1] ?? G.pl.p[1])) * .12, G.pl.p[2]]; }, in: t => ({ y: 1, low: t > .1 }),
+    cam: (t, G, X) => { const n = X.n || G.pl.p, k = suma(.35, 2.95, t) ** 1.35, R = [115, 60, 100], a = lerp(.42, .80, k), d = lerp(5.4, 138, k ** 1.7), h = lerp(2.0, 62, k ** 1.55), c = [lerp(n[0], 0, sua(0, .5, k)), lerp(n[1] + 1.1, -3, sua(0, .6, k)), lerp(n[2] - 2, -16, sua(0, .5, k))]; return { eye: [c[0] + sin(a) * d, c[1] + h, c[2] + cos(a) * d], at: c, fov: lerp(.95, .92, k), roll: lerp(.05, 0, k) }; } },
+  g_cala: { lvl: 'cala', T: 6, cam: grua([-1.15, -.05], [190, 98], [70, 29], [0, 0, 0], [[0, -16, 0], [0, 0, -16]], 4.6, .95) },
+  g_faro: { lvl: 'faro', m: 'vuelta0', T: 6, cam: t => { const k = sua(-.3, 4.4, t), a = lerp(.7, 2.5, k); return { eye: [sin(a) * 12.5, lerp(1.2, 8.4, k), cos(a) * 12.5], at: [0, lerp(4.6, 6.0, k), 0], fov: 1.02, roll: lerp(-.05, .03, k) }; } },
+  g_tapon: { lvl: 'cala', T: 5, pre(G, U) { U.pon(G, [0, 3, 30], 0); }, cam: t => { const k = sua(-.2, 3.2, t); return { eye: [lerp(12, 6, k), lerp(1.6, -4.2, k), lerp(2, -11, k)], at: [0, lerp(-3, -8.6, k), -24], fov: .95, roll: lerp(.12, 0, k) }; } },
+  // el Abuelo bosteza… y ellos, de cabeza adentro
+  ...Object.fromEntries([['g_boca', p => [[p[0] * .6 + 1.6, 4.6, -35.5], [0, 9.2, -58], 1.0]], ['g_boca2', (p, k) => [[p[0] + .9, p[1] + 1.2, p[2] + 4.3], [0, lerp(8.5, 6.6, k), -64], 1.05]], ['g_boca3', (p, k) => [[lerp(9, 6, k), 5.2, lerp(-33, -37, k)], [0, 8.8, -56], 1.0]]].map(([n, f]) => [n, { lvl: 'modorra', T: 4, antes: .5, pre(G, U, X) { const A = X.A = G.lvl.abu; A.abre = 0; A.busy = true; A.set('bosteza'); A.a.int.gs = ''; U.pon(G, [.4, U.suelo(G, 0, -42, 12) + .1, -42], PI); }, paso(t, dt, G, X) { const A = X.A; A.abre = suma(0, 1.15, t); U.rumbo(G, PI); if (A.mv) A.mv.off = true; if (t > -.2 && !X.S.b) { X.S.b = 1; G.snd.play('bostezon', { r: .6 }); G.cam.shake(.10, 2.4); } if (t > .1 && (X.w = (X.w || 0) - dt) < 0) { X.w = .035; const x = (Math.random() - .5) * 13; G.fx.add({ p: [x, 4 + Math.random() * 7, -40 - Math.random() * 5], v: [-x * .5, 1, -17], life: .8, s0: .25, s1: .1, l: Math.random() < .4 ? 'leaf' : 'polvo', c: [1.4, 1.4, 1.3], a0: .6 }); } }, in: t => ({ y: t > .1 ? 1 : 0 }),
+    cam: (t, G, X) => { const p = suave(X, 'p', G.pl.p, 8), [eye, at, fov] = f(p, sua(0, 2, t)); return { eye, at, fov, roll: .03 }; } }])),
+  // por dentro de la torre, hacia arriba
+  g_torre: { lvl: 'faro', m: 'planta1', T: 6, pre(G, U) { G.pl.d.hide = 1; }, cam: t => { const k = sua(-.3, 5, t), a = lerp(2.4, 4.6, k); return { eye: [sin(a) * 9.5, lerp(18.6, 29, k), cos(a) * 9.5], at: [sin(a + 2.4) * 8, lerp(21, 27.5, k), cos(a + 2.4) * 8], fov: 1.05, roll: .05 }; } },
+};

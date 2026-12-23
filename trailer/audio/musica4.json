@@ -1,0 +1,386 @@
+[
+ {
+  "n": "cu_a",
+  "tipo": "musica",
+  "modelo": "music_v2_5",
+  "seed": 5,
+  "plan": {
+   "chunks": [
+    {
+     "text": "[Sleepy Village]\n{solo harp and celesta open immediately, a drowsy clarinet hums the lullaby over warm hushed strings}",
+     "duration_ms": 9450,
+     "positive_styles": [
+      "animated feature film score",
+      "whimsical orchestral storytelling",
+      "small warm Spanish folk colour, nylon guitar",
+      "intimate close recording",
+      "very slow drowsy lullaby",
+      "75 BPM",
+      "storybook opening",
+      "harp arpeggios",
+      "celesta",
+      "soft clarinet melody",
+      "warm muted strings",
+      "tender and a little funny",
+      "instrumental"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "loud",
+      "fast",
+      "dark",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Someone Awake]\n{the lullaby stops, low pizzicato strings tiptoe with a grumpy bassoon and a ticking woodblock clock, a suspense swell grows in the last two seconds}",
+     "duration_ms": 7750,
+     "positive_styles": [
+      "sneaky comic suspense",
+      "low pizzicato strings",
+      "grumpy bassoon",
+      "bass clarinet",
+      "ticking woodblock like a clock",
+      "75 BPM",
+      "crescendo with timpani roll at the end"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "cheerful",
+      "loud at the start"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[The Theft]\n{one gigantic full orchestra hit on the very first beat, then strings and woodwinds whirl upwards like everything is being sucked away}",
+     "duration_ms": 4350,
+     "positive_styles": [
+      "huge orchestral hit on beat one",
+      "frantic whirling strings",
+      "trombone glissandos",
+      "rising chromatic runs",
+      "cartoon chase",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "soft",
+      "slow",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[A Brave Hero Falls Asleep]\n{a noble french horn theme marches in proudly with snare drum, then it gets slower, softer and sleepier, yawns, and ends as a wind-up music box running down to nothing}",
+     "duration_ms": 9800,
+     "positive_styles": [
+      "noble heroic french horns",
+      "proud march at the start",
+      "gradually slowing down",
+      "losing instruments one by one",
+      "sleepy bassoon yawn",
+      "ends as a tiny music box winding down",
+      "ritardando",
+      "comic timing"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "triumphant ending",
+      "loud ending",
+      "final hit"
+     ],
+     "context_adherence": "high"
+    }
+   ]
+  }
+ },
+ {
+  "n": "cu_b",
+  "tipo": "musica",
+  "modelo": "music_v2_5",
+  "seed": 17,
+  "plan": {
+   "chunks": [
+    {
+     "text": "[Sleepy Village]\n{solo harp and celesta open immediately, a drowsy clarinet hums the lullaby over warm hushed strings}",
+     "duration_ms": 9450,
+     "positive_styles": [
+      "classic animated movie prologue",
+      "orchestral fairytale narration underscore",
+      "delicate Mediterranean colour",
+      "rich warm recording",
+      "very slow drowsy lullaby",
+      "75 BPM",
+      "storybook opening",
+      "harp arpeggios",
+      "celesta",
+      "soft clarinet melody",
+      "warm muted strings",
+      "tender and a little funny",
+      "instrumental"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "loud",
+      "fast",
+      "dark",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Someone Awake]\n{the lullaby stops, low pizzicato strings tiptoe with a grumpy bassoon and a ticking woodblock clock, a suspense swell grows in the last two seconds}",
+     "duration_ms": 7750,
+     "positive_styles": [
+      "sneaky comic suspense",
+      "low pizzicato strings",
+      "grumpy bassoon",
+      "bass clarinet",
+      "ticking woodblock like a clock",
+      "75 BPM",
+      "crescendo with timpani roll at the end"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "cheerful",
+      "loud at the start"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[The Theft]\n{one gigantic full orchestra hit on the very first beat, then strings and woodwinds whirl upwards like everything is being sucked away}",
+     "duration_ms": 4350,
+     "positive_styles": [
+      "huge orchestral hit on beat one",
+      "frantic whirling strings",
+      "trombone glissandos",
+      "rising chromatic runs",
+      "cartoon chase",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "soft",
+      "slow",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[A Brave Hero Falls Asleep]\n{a noble french horn theme marches in proudly with snare drum, then it gets slower, softer and sleepier, yawns, and ends as a wind-up music box running down to nothing}",
+     "duration_ms": 9800,
+     "positive_styles": [
+      "noble heroic french horns",
+      "proud march at the start",
+      "gradually slowing down",
+      "losing instruments one by one",
+      "sleepy bassoon yawn",
+      "ends as a tiny music box winding down",
+      "ritardando",
+      "comic timing"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "triumphant ending",
+      "loud ending",
+      "final hit"
+     ],
+     "context_adherence": "high"
+    }
+   ]
+  }
+ },
+ {
+  "n": "cu_c",
+  "tipo": "musica",
+  "modelo": "music_v2_5",
+  "seed": 41,
+  "plan": {
+   "chunks": [
+    {
+     "text": "[Sleepy Village]\n{solo harp and celesta open immediately, a drowsy clarinet hums the lullaby over warm hushed strings}",
+     "duration_ms": 9450,
+     "positive_styles": [
+      "animated feature film score",
+      "whimsical orchestral storytelling",
+      "small warm Spanish folk colour, nylon guitar",
+      "intimate close recording",
+      "very slow drowsy lullaby",
+      "75 BPM",
+      "storybook opening",
+      "harp arpeggios",
+      "celesta",
+      "soft clarinet melody",
+      "warm muted strings",
+      "tender and a little funny",
+      "instrumental"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "loud",
+      "fast",
+      "dark",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Someone Awake]\n{the lullaby stops, low pizzicato strings tiptoe with a grumpy bassoon and a ticking woodblock clock, a suspense swell grows in the last two seconds}",
+     "duration_ms": 7750,
+     "positive_styles": [
+      "sneaky comic suspense",
+      "low pizzicato strings",
+      "grumpy bassoon",
+      "bass clarinet",
+      "ticking woodblock like a clock",
+      "75 BPM",
+      "crescendo with timpani roll at the end"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "cheerful",
+      "loud at the start"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[The Theft]\n{one gigantic full orchestra hit on the very first beat, then strings and woodwinds whirl upwards like everything is being sucked away}",
+     "duration_ms": 4350,
+     "positive_styles": [
+      "huge orchestral hit on beat one",
+      "frantic whirling strings",
+      "trombone glissandos",
+      "rising chromatic runs",
+      "cartoon chase",
+      "150 BPM"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "soft",
+      "slow",
+      "fade in"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[A Brave Hero Falls Asleep]\n{a noble french horn theme marches in proudly with snare drum, then it gets slower, softer and sleepier, yawns, and ends as a wind-up music box running down to nothing}",
+     "duration_ms": 9800,
+     "positive_styles": [
+      "noble heroic french horns",
+      "proud march at the start",
+      "gradually slowing down",
+      "losing instruments one by one",
+      "sleepy bassoon yawn",
+      "ends as a tiny music box winding down",
+      "ritardando",
+      "comic timing"
+     ],
+     "negative_styles": [
+      "vocals",
+      "singing",
+      "choir",
+      "electronic",
+      "synthesizer",
+      "shrill",
+      "piercing piccolo",
+      "modern drums",
+      "crowd noise",
+      "triumphant ending",
+      "loud ending",
+      "final hit"
+     ],
+     "context_adherence": "high"
+    }
+   ]
+  }
+ }
+]

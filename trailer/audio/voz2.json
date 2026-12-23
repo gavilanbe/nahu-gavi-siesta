@@ -1,0 +1,290 @@
+[
+ {
+  "n": "bosco_n01",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[softly, warm old storyteller] Érase una vez un valle… donde todo el mundo… dormía la siesta.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n02",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[softly, warm old storyteller] Dormían las casas. [chuckles softly] Dormía… hasta la montaña.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n03",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[hushed] Todos… menos una.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n04",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[softly, amused] Trescientos años llevaba la pobre… oyéndolos roncar.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n05",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[mysterious, slow] Así que una tarde… a las cuatro en punto…",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n06",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[quietly] …les robó la siesta. A todos.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n07",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[very sleepy, slow] Y salieron a buscarla… [yawns] un jaguar… muy… muy valiente… y un gavilán… que… [falling asleep, mumbling] que…",
+  "est": 0.35,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n08",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[snores loudly] [snores] [snores]",
+  "est": 0.35,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n09",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[wakes up with a start, shouting] ¡¿Eh?! ¡No me he dormido! [indignant] ¡Estaba descansando los ojos!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n10",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[excited, very fast] ¡¿Por dónde iba?! ¡Ah, sí! ¡Que salieron a buscarla!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n11",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[excited, shouting with joy] ¡Cruzaron una huerta… plantada encima de una cama!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n12",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[excited, amazed] ¡Un mar… con tapón!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n13",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[excited, laughing] ¡Y se metieron por la boca de una montaña!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n14",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[excited] ¡Y el jaguar volaba! [admitting] Bueno… volaba el otro.",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n15",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[thrilled, very fast] ¡Pelearon contra todo lo que no te deja dormir! ¡Los despertadores! ¡Los mosquitos! ¡El café!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n16",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[thrilled] ¡Un gallo con megáfono! ¡Y un pulpo… con ocho relojes!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n17",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[whispers, incredulous] ¿Se ha dormido?",
+  "est": 0.4,
+  "seed": 7
+ },
+ {
+  "n": "bosco_n18",
+  "tipo": "voz",
+  "v": "0vrPGvXHhDD3rbGURCk8",
+  "t": "[moved, building up] Y allí arriba… la búho… que en el fondo… lo único que quería… era…",
+  "est": 0.35,
+  "seed": 7
+ },
+ {
+  "n": "mario_n01",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[softly, warm old storyteller] Érase una vez un valle… donde todo el mundo… dormía la siesta.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "mario_n02",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[softly, warm old storyteller] Dormían las casas. [chuckles softly] Dormía… hasta la montaña.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "mario_n03",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[hushed] Todos… menos una.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "mario_n04",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[softly, amused] Trescientos años llevaba la pobre… oyéndolos roncar.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "mario_n05",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[mysterious, slow] Así que una tarde… a las cuatro en punto…",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "mario_n06",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[quietly] …les robó la siesta. A todos.",
+  "est": 0.45,
+  "seed": 7
+ },
+ {
+  "n": "mario_n07",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[very sleepy, slow] Y salieron a buscarla… [yawns] un jaguar… muy… muy valiente… y un gavilán… que… [falling asleep, mumbling] que…",
+  "est": 0.35,
+  "seed": 7
+ },
+ {
+  "n": "mario_n08",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[snores loudly] [snores] [snores]",
+  "est": 0.35,
+  "seed": 7
+ },
+ {
+  "n": "mario_n09",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[wakes up with a start, shouting] ¡¿Eh?! ¡No me he dormido! [indignant] ¡Estaba descansando los ojos!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n10",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[excited, very fast] ¡¿Por dónde iba?! ¡Ah, sí! ¡Que salieron a buscarla!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n11",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[excited, shouting with joy] ¡Cruzaron una huerta… plantada encima de una cama!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n12",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[excited, amazed] ¡Un mar… con tapón!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n13",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[excited, laughing] ¡Y se metieron por la boca de una montaña!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n14",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[excited] ¡Y el jaguar volaba! [admitting] Bueno… volaba el otro.",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n15",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[thrilled, very fast] ¡Pelearon contra todo lo que no te deja dormir! ¡Los despertadores! ¡Los mosquitos! ¡El café!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n16",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[thrilled] ¡Un gallo con megáfono! ¡Y un pulpo… con ocho relojes!",
+  "est": 0.3,
+  "seed": 7
+ },
+ {
+  "n": "mario_n17",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[whispers, incredulous] ¿Se ha dormido?",
+  "est": 0.4,
+  "seed": 7
+ },
+ {
+  "n": "mario_n18",
+  "tipo": "voz",
+  "v": "8lbMAldPdNgaVy6tKwSs",
+  "t": "[moved, building up] Y allí arriba… la búho… que en el fondo… lo único que quería… era…",
+  "est": 0.35,
+  "seed": 7
+ }
+]

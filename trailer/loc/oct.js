@@ -1,0 +1,6 @@
+// los ocho brazos de don Octavio: desde dónde se ven todos
+let O; export default { lvl: 'cala', seg: 3, pre(G, U) { O = G.lvl.octavio; U.pon(G, [-56, U.suelo(G, -56, -33, 9), -33], Math.PI); O.st = 'espera'; O.set('idle'); for (const b of O.B) { b.dor = false; b.bot.t = 0; b.hy = -2; b.go('mece'); b.off = false; } O.barra = 1; O.ronda = 1; O.n = 0; O.tur = 0; O.esp = 99; O.go('pelea'); O.gong = 0; O.L.puertaG.open = 1; G.pl.hurt = () => false; G.pl.d.hide = 1; console.log('pulpo', JSON.stringify(O.p.map(v => +v.toFixed(1))), 'yaw', (O.yaw_ ?? O.yaw), 'brazos', O.B.length, JSON.stringify(O.B.map(b => [b.p?.map(v => +v.toFixed(1)), b.st, b.off, +(b.hy || 0).toFixed(1)]))); }, paso(t, dt, G) { O.esp = 99; G.cam.zone = null; O.a.mood({ ang: .8 }); },
+  fotos: [
+    ['a0', [-52, 8.2, -30], [-52, 9.5, -48], 1.1], ['a1', [-52, 7.4, -34], [-52, 10.2, -48], 1.25], ['a2', [-52, 12, -28], [-52, 8.5, -48], 1.0],
+    ['a3', [-46, 8, -34], [-52.5, 10, -48], 1.15], ['a4', [-58, 8, -34], [-51.5, 10, -48], 1.15], ['a5', [-52, 7.2, -38], [-52, 10.4, -48], 1.4],
+    ['a6', [-52, 18, -30], [-52, 7, -47], 1.1], ['a7', [-52, 9, -24], [-52, 9.6, -48], .8], ['a8', [-49, 7.3, -39], [-52.4, 10.6, -48], 1.35] ] };
