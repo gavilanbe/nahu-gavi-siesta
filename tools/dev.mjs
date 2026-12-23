@@ -2,8 +2,8 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import * as esbuild from 'esbuild';
 const ROOT = path.resolve(import.meta.dirname, '..'), PORT = +(process.env.PORT || 8431);
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.css': 'text/css' };
-export async function bundle(entry, minify = false) {
-  const r = await esbuild.build({ entryPoints: [path.join(ROOT, entry)], bundle: true, write: false, format: 'esm', target: 'es2022', sourcemap: minify ? false : 'inline', minify, logLevel: 'silent' });
+export async function bundle(entry, minify = false, format = 'esm') {
+  const r = await esbuild.build({ entryPoints: [path.join(ROOT, entry)], bundle: true, write: false, format, target: 'es2022', sourcemap: minify ? false : 'inline', minify, logLevel: 'silent' });
   return r.outputFiles[0].text;
 }
 export function serve(port = PORT) {

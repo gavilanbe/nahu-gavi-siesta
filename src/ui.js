@@ -1,10 +1,10 @@
 // Interfaz dibujada dentro del motor: misma resolución, mismo filtro y mismos materiales que el mundo.
 // Unidades: alto 288, ancho según el formato. Origen arriba a la izquierda.
 import { partitura, ritmo } from './habla.js';
-import { Batch, FONT0, PLANO } from './gl.js'; import { TILE } from './tiles.js'; import { FONT } from './fontdata.js'; import { m4, v3, clamp, lerp, damp, sin, cos, PI, TAU, ease, hex, smooth, abs, Spring, mixc, mod } from './math.js'; import { Actor } from './actor.js';
+import { Batch, FONT0, PLANO } from './gl.js'; import { TILE } from './tiles.js'; import { FONT } from './fontdata.js'; import { Parpado } from './parpado.js'; import { m4, v3, clamp, lerp, damp, sin, cos, PI, TAU, ease, hex, smooth, abs, Spring, mixc, mod } from './math.js'; import { Actor } from './actor.js';
 export const H = 288; const INK = [.20, .09, .16], CREAM = [1.0, .965, .87];
 export class UI {
-  constructor(G) { this.G = G; this.B = new Batch(30000); this.t = 0; this.lid = 0; this.lidT = 0; this.lidV = 3.2; this.hud = { hp: 0, seeds: 0, siestas: 0, zetas: 0, sheep: 0 }; this.sh = { hp: 9, seeds: 9, siestas: 9, zetas: 9, sheep: 9 }; this.bump = { hp: new Spring(1, 300, 12), seeds: new Spring(1, 300, 12), siestas: new Spring(1, 300, 12), zetas: new Spring(1, 300, 12), sheep: new Spring(1, 300, 12) }; this.gir = {}; this.tem = {}; this.val = {}; this.migas = []; this.bub = null; this.toast = null; this.prompt = null; this.pr = 0; this.fade = 0; this.fadeC = [0, 0, 0]; this.bars = 0; this.barT = 0; this.models = []; this.idle = 0; this.hidden = false; this.banner = null; }
+  constructor(G) { this.G = G; this.B = new Batch(30000); this.t = 0; this.lid = 0; this.lidT = 0; this.lidV = 3.2; this.hud = { hp: 0, seeds: 0, siestas: 0, zetas: 0, sheep: 0 }; this.sh = { hp: 9, seeds: 9, siestas: 9, zetas: 9, sheep: 9 }; this.bump = { hp: new Spring(1, 300, 12), seeds: new Spring(1, 300, 12), siestas: new Spring(1, 300, 12), zetas: new Spring(1, 300, 12), sheep: new Spring(1, 300, 12) }; this.gir = {}; this.tem = {}; this.val = {}; this.migas = []; this.bub = null; this.toast = null; this.prompt = null; this.pr = 0; this.fade = 0; this.fadeC = [0, 0, 0]; this.bars = 0; this.barT = 0; this.models = []; this.idle = 0; this.hidden = false; this.banner = null; try { this.ojo = new Parpado(G.gl.g, globalThis.__ojo?.geo); } catch (e) { this.ojo = null; console.warn(e); } }
   get W() { return H * this.G.gl.asp; }
   // ---- primitivas
   P(x, y) { return [x, H - y, 0]; }
@@ -34,7 +34,7 @@ export class UI {
   showAll() { for (const k in this.sh) this.sh[k] = Math.min(this.sh[k], 1.2); }
   model(name, x, y, s, yaw = 0, rx = 0, z = 0, o = {}) { this.models.push({ name, x, y, s, yaw, rx, z, o }); }
   update(dt) {
-    const G = this.G; this.t += dt; const v = this.lidV * dt; this.lid = this.lid < this.lidT ? Math.min(this.lidT, this.lid + v) : Math.max(this.lidT, this.lid - v); this.lidQ = this.lid >= 1 ? (this.lidQ || 0) + dt : 0; this.bars = damp(this.bars, this.barT, 7, dt); for (const k in this.sh) { this.sh[k] += dt; this.bump[k].step(dt); const vis = !this.hidden && !this.calla && G.pl && (G.mode === 'play' || G.mode === 'get' || this.pin) && (this.sh[k] < 3.4 || G.pl.idle > 1.6 || this.pin); this.hud[k] = damp(this.hud[k], vis ? 1 : 0, vis ? 11 : 7, dt); }
+    const G = this.G; this.t += dt; const v = this.lidV * dt; this.lid = this.lid < this.lidT ? Math.min(this.lidT, this.lid + v) : Math.max(this.lidT, this.lid - v); this.lidQ = this.lid >= 1 ? (this.lidQ || 0) + dt : 0; G.gl.sueno = this.ojo?.paso(ease.io(clamp(this.lid)), dt).foc || 0; this.bars = damp(this.bars, this.barT, 7, dt); for (const k in this.sh) { this.sh[k] += dt; this.bump[k].step(dt); const vis = !this.hidden && !this.calla && G.pl && (G.mode === 'play' || G.mode === 'get' || this.pin) && (this.sh[k] < 3.4 || G.pl.idle > 1.6 || this.pin); this.hud[k] = damp(this.hud[k], vis ? 1 : 0, vis ? 11 : 7, dt); }
     for (const k in this.gir) this.gir[k] = Math.max(0, this.gir[k] - dt * 1.7); for (const k in this.tem) this.tem[k] = Math.max(0, this.tem[k] - dt * 2.6); if (G.pl && G.save) { this.corre('seeds', G.pl.seeds, dt); this.vL = G.lvl; } for (let i = this.migas.length - 1; i >= 0; i--) { const m = this.migas[i]; m.t += dt; m.vy += 420 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > H + 9) this.migas.splice(i, 1); }
     this.pr = damp(this.pr, this.prompt && G.mode === 'play' ? 1 : 0, 14, dt); if (this.prompt) this.lastPrompt = this.prompt; if (this.bub) this.bub.update(dt); if (this.toast) { this.toast.t += dt; if (this.toast.t > this.toast.d) this.toast = null; } if (this.banner) { this.banner.t += dt; if (this.banner.t > this.banner.d) this.banner = null; }
   }
@@ -50,15 +50,15 @@ export class UI {
     for (const m of this.migas) this.dot(m.x, m.y, m.r, m.c, 1, 1.1);
     L.def.hud?.(L, this);
   }
-  lids(k) { // párpados de Nahu: transición de pantalla
-    if (k <= .001) return; const W = this.W, sk = hex('#f2a03a'), dk = hex('#b3601f'), ln = [.18, .08, .06], N = 26, e = ease.io(clamp(k)), al = this.lidQ > .5 ? sin(this.t * 1.9) * 1.6 : 0, fin = u => H * .56 + 14 - u * u * 26 + al, X = i => W * i / N, Y = [x => { const u = x / W * 2 - 1; return lerp(H + 24, fin(u) - 3, e); }, x => { const u = x / W * 2 - 1; return lerp(-26 - u * u * 10, fin(u), e); }];
-    for (let i = 0; i < N; i++) { const a = X(i), b = X(i + 1), p = Y[0](a), q = Y[0](b); this.tri4([a, p], [b, q], [b, H + 4], [a, H + 4], sk, sk, dk, dk, 1); }
-    for (let i = 0; i < N; i++) { const a = X(i), b = X(i + 1), p = Y[1](a), q = Y[1](b); this.tri4([a, -4], [b, -4], [b, q], [a, p], dk, dk, sk, sk, 1); this.tri4([a, p - 3], [b, q - 3], [b, q + 5], [a, p + 5], ln, ln, ln, ln, 1); if (i % 3 === 1) { const x = (a + b) / 2, y = Y[1](x), u = x / W * 2 - 1; this.tri4([x - 5, y + 2], [x + 5, y + 2], [x + u * 20 + 1, y + 21], [x + u * 20 - 1, y + 21], ln, ln, ln, ln, 1); } }
-    if (this.lidQ > .5) for (let i = 0; i < 3; i++) { const q = mod(this.lidQ * .42 - i / 3, 1), a = smooth(0, .18, q) * (1 - smooth(.72, 1, q)) * clamp((this.lidQ - .5) * 2); if (a > .02) this.text('z', W * .5 + 26 + q * 44 + sin(q * 7 + i) * 5, H * .5 - 18 - q * 74, { k: 15 + q * 15, al: .5, c: '#e8d8ff', c2: '#a88af0', a, sh: 1 }); }
+  // el ojo de Nahu: la transición de todo el juego (parpado.js). Va por encima de todo menos del fundido. Si lleva un rato cerrado, se le escapan zetas
+  parpado(gl, g, E) {
+    const O = this.ojo; if (!O?.visto) return; const Z = [], q = this.lidQ - .5, L = [0, 1, 2].map(i => E.amb[i] * .9 + E.sunc[i] * .6), m = Math.max(...L, .01); if (q > 0) for (let i = 0; i < 3; i++) { const n = q * .40 - i / 3, s = mod(n, 1); if (n > 0) Z.push({ x: .30 + s * .52 + sin(s * 8 + i * 2) * .05, y: .02 + s * .92, k: .085 + s * .10, g: -.15 + sin(s * 6 + i) * .22, h: .02 + s * .34, aire: smooth(0, .3, s), a: smooth(0, .14, s) * (1 - smooth(.78, 1, s)) }); }
+    g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); O.cal = gl.esc < 1 ? .5 : 1; O.draw({ asp: gl.asp, zetas: Z, luz: L.map(v => lerp(1, v / m, .40) * lerp(.74, 1, clamp(m / 1.1))) }); g.useProgram(gl.P.world.p); gl.kind = -1; gl.cull = null; g.enable(g.DEPTH_TEST);
+    if (this.fade > .001) { g.disable(g.DEPTH_TEST); this.rect(0, 0, this.W, H, this.fadeC, this.fade); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); }
   }
   // solo: sin marcador ni globos, para las pantallas que no son el mundo
   draw(solo = false) {
-    const G = this.G, gl = G.gl, g = gl.g, W = this.W; if (!solo) this.capas(W); this.lids(this.lid); if (this.fade > .001) this.rect(0, 0, W, H, this.fadeC, this.fade);
+    const G = this.G, gl = G.gl, g = gl.g, W = this.W; if (!solo) this.capas(W); if (this.fade > .001) this.rect(0, 0, W, H, this.fadeC, this.fade);
     this.remata(g, gl, solo);
   }
   capas(W) {
@@ -69,8 +69,8 @@ export class UI {
   }
   // capa plana + modelos por delante
   remata(g, gl, solo = false) {
-    const G = this.G; gl.post();
-    this.orto(() => { g.disable(g.DEPTH_TEST); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.lid < .55 && this.models.length) for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } if (!solo) for (const q of G.pancs) { g.clear(g.DEPTH_BUFFER_BIT); q.draw(); } if (G.velo) { g.clear(g.DEPTH_BUFFER_BIT); G.velo.draw(this); } });
+    const G = this.G, E = gl.env; gl.post();
+    this.orto(() => { g.disable(g.DEPTH_TEST); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.models.length) for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } if (!solo) for (const q of G.pancs) { g.clear(g.DEPTH_BUFFER_BIT); q.draw(); } if (G.velo) { g.clear(g.DEPTH_BUFFER_BIT); G.velo.draw(this); } this.parpado(gl, g, E); });
   }
   // lo que pase dentro se dibuja sobre la imagen ya revelada, de frente, en unidades de interfaz (con la y hacia arriba)
   orto(fn, luz = PLANO) { const gl = this.G.gl, g = gl.g, sv = gl.env, W = this.W; gl.env = { ...sv, ...luz, per: null }; g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); gl.useWorld(m4.ortho(0, W, 0, H, -400, 400), [W / 2, H / 2, 500]); g.enable(g.DEPTH_TEST); fn(); gl.env = sv; }
