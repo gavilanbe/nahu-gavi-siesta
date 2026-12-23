@@ -78,7 +78,7 @@ void main(){
 export const FS = (NMAT) => HEAD + `
 in vec2 v_uv; centroid in vec4 v_c; centroid in vec4 v_s; flat in float v_l; in vec3 v_w; in vec3 v_n; in vec3 v_rp; in vec3 v_rn; flat in float v_tri; in float v_em;
 uniform sampler2DArray u_tex, u_nrm; uniform sampler2D u_dep, u_scn; uniform vec4 u_mat[${NMAT}];
-uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_skyh, u_skyt; uniform float u_time, u_night, u_cut, u_tri, u_fade, u_soft, u_cloud, u_hdr, u_sunk; uniform vec4 u_flash, u_zp, u_roca, u_ver, u_canto; uniform vec3 u_cerca; uniform int u_kind, u_lit, u_skin, u_hd; uniform vec2 u_scroll2, u_res;
+uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_skyh, u_skyt; uniform float u_dentro, u_time, u_night, u_cut, u_tri, u_fade, u_soft, u_cloud, u_hdr, u_sunk; uniform vec4 u_flash, u_zp, u_roca, u_ver, u_canto; uniform vec3 u_cerca; uniform int u_kind, u_lit, u_skin, u_hd; uniform vec2 u_scroll2, u_res;
 out vec4 o;
 ` + LUZ + NIEBLA + `
 const vec3 LU=vec3(.30,.59,.11);
@@ -101,6 +101,11 @@ vec3 marco(vec3 N, vec3 P, vec2 uv, vec2 s){
   vec3 a=dFdx(P), b=dFdy(P); vec2 du=dFdx(uv), dv=dFdy(uv); vec3 p=cross(b,N), q=cross(N,a), T=p*du.x+q*dv.x, B=p*du.y+q*dv.y;
   float m=max(dot(T,T),dot(B,B)); if(m<1e-14) return vec3(0.); m=inversesqrt(m); return T*m*s.x+B*m*s.y;
 }
+// cromo: un cielo y un suelo inventados con la raya del horizonte bien marcada
+vec3 espejo(vec3 R){ float y=R.y+.05*sin(R.x*4.+1.)*sin(R.z*3.); vec3 a=mix(u_skyh*1.10,u_skyt*.86,smoothstep(0.,.66,y)), b=mix(vec3(.17,.16,.22),u_ambg*1.45,smoothstep(-.03,-.70,y));
+  // bajo techo: la pared en penumbra y unas ventanas con su cruz
+  if(u_dentro>.01){ float q=abs(fract(atan(R.z,R.x)*.4775+.2)-.5); vec3 p=mix(u_amb*.98,u_ambg*.55,smoothstep(.10,.95,y)); p+=vec3(1.05,.98,.86)*smoothstep(.120,.096,q)*smoothstep(.12,.17,y)*smoothstep(.66,.60,y)*smoothstep(.004,.012,q)*smoothstep(.006,.018,abs(y-.38)); a=mix(a,p,u_dentro); }
+  return mix(b,a,smoothstep(-.03,.03,y)); }
 void main(){
   int hd=u_hd; vec4 t, r=vec4(.5,.5,0.,1.); vec3 N=v_n; if(dot(N,N)<1e-4) N=cross(dFdx(v_w),dFdy(v_w))+vec3(0.,1e-6,0.); N=normalize(N); vec3 V=u_cam-v_w; float d=length(V); V/=max(d,1e-4); vec3 G=vec3(0.); int L=int(v_l+.5); vec4 M=L<${NMAT}?u_mat[L]:vec4(0.); bool tapa=M.x>5.; if(tapa) M.x-=10.;
   bool bul=hd==1&&M.y>0.&&u_kind<3&&d<70.;
@@ -139,6 +144,7 @@ void main(){
     if(hd==1){ li+=A*.20*max(dot(Nb,V),0.)+(A*.42+S*.75)*pow(fr,2.2)*M.w; li+=vec3(.34,.10,.03)*smoothstep(-.35,.12,ndl)*smoothstep(.55,.12,ndl)*sh*dot(u_sunc,LU)*step(.5,u_sh); }
     c=v_c.rgb*alb*mix(li,vec3(1.),v_em);
     if(hd==1&&M.x>0.){ vec3 H=normalize(u_sun+V); float g=M.x*(.4+r.b); c+=u_sunc*sh*pow(max(dot(Nb,H),0.),mix(10.,120.,M.x))*g*1.3+mix(u_ambg,u_skyh,smoothstep(-.2,.5,reflect(-V,Nb).y))*pow(fr,3.5)*g*.5; }
+    if(M.x>.97){ vec3 e=v_c.rgb*alb*espejo(reflect(-V,Nb))*mix(vec3(.62),vec3(1.05),sh); e+=u_sunc*sh*pow(max(dot(Nb,normalize(u_sun+V)),0.),140.)*1.6; c=mix(e,c,.12); }
   } else if(u_kind<3){ // mundo: ambiente horneado + sol horneado × sombra viva
     float sh=v_s.a; vec3 A=v_c.rgb, S=v_s.rgb;
     if(hd==1){
@@ -147,6 +153,7 @@ void main(){
       if(M.w<0.){ float b=pow(max(dot(-V,u_sun),0.),3.); S*=1.+b*-M.w*1.5; } // hojas a contraluz
     }
     vec2 pe=persiana(v_w); c=alb*(A*mix(vec3(1.),PENUMBRA,pe.y)+S*sh*pe.x*u_sunk);
+    if(M.x>.97&&u_kind==0){ float lu=max(dot(v_c.rgb,LU),.001), oc=clamp(lu/max(dot(mix(u_ambg,u_amb,.6),LU),.1),.22,1.2); vec3 Nc=G==vec3(0.)?N:normalize(N-G*.12); c=alb*mix(vec3(1.),v_c.rgb/lu,.9-.62*u_dentro)*espejo(reflect(-V,Nc))*oc*mix(vec3(1.),PENUMBRA,pe.y)+u_sunc*sh*pe.x*pow(max(dot(Nc,normalize(u_sun+V)),0.),140.)*1.8; }
   } else c=alb*v_c.rgb;
   c=mix(c,c*vec3(.30,.38,.78),u_night*(1.-v_em)); if(u_kind<3&&u_lan[2].w>0.){ vec3 Nl=G==vec3(0.)?N:normalize(N-G*M.y); if(u_lit==1) c+=v_c.rgb*alb*linterna(v_w,gl_FrontFacing?Nl:-Nl,.30); else c+=alb*linterna(v_w,Nl,.22); }
   if(u_kind==3){ // agua

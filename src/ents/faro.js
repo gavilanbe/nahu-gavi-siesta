@@ -9,7 +9,7 @@ export const TONO = {
   libro: { amb: [.82, .74, .66], ambg: [.60, .50, .40], sunc: [.40, .30, .16], rim: [.22, .18, .08], fogc: [.26, .16, .12], fog: [22, 90, .50], sat: 1.10, tone: [1.04, 1, .95] },
   dorm: { amb: [.80, .78, .92], ambg: [.62, .54, .62], sunc: [.40, .32, .26], rim: [.20, .18, .26], fogc: [.30, .24, .46], fog: [22, 90, .45], sat: 1.08, tone: [1.0, 1, 1.03] },
 };
-for (const k in TONO) Object.assign(TONO[k], { night: 0 });
+for (const k in TONO) Object.assign(TONO[k], { night: 0, dentro: 1 });
 export const SAY = s => (w, t, a, o = {}) => s.say(w, t, { a, shot: { blend: .35 }, ...o });
 // alguien que habla desde un sitio sin cuerpo
 export const voz = (G, k, head, o = {}) => ({ head: () => (typeof head === 'function' ? head() : head), yaw: () => o.yaw || 0, act() { }, hush() { }, listen() { }, quiet() { }, voice: (c, q) => G.snd.voice(k, c, q), rate: o.rate ?? 1, seam: o.seam || [.8, .5, .35] });

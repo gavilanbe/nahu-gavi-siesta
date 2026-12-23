@@ -6,6 +6,6 @@ export const NAMES = ['white','grass','grass2','dirt','rock','rock2','sand','soi
   'vine','lavender','poppy','cloud','reed','net','tilefloor','carpet','sucker','mossrock','palmleaf','towel','radio','shellsand','lightray','sock','mask','tie',
   'vichy','costura','maiz','girasol','burbuja','alga','papel','poros','estrella','engrane','libros','nota',
   'ruido','polvo','algodon','garra','huella','onda','chispa','impacto','cascara','retal','raya','pelusa','impacto2','boton','hilo','espiral','descosido','ala','tajo','chorro','halo',
-  'boatine','barbas','pechera','petalo','fieltro'];
+  'boatine','barbas','pechera','petalo','fieltro','cromo','paja','loza'];
 // detrás van las caras que se pintan en marcha y, después, la letra. Los códigos 250 y 251 son «los ojos y la boca de quien se dibuja»
 export const EYE_LAYERS = 84, FONT0 = NAMES.length + EYE_LAYERS;

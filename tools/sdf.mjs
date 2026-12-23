@@ -138,7 +138,8 @@ export class Model {
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = ix[j * (n + 1) + i], q = ix[j * (n + 1) + i + 1], d = ix[(j + 1) * (n + 1) + i], e = ix[(j + 1) * (n + 1) + i + 1]; this.i.push(a, d, e, a, e, q); } this.group(0); this.conBoca = 1; return this;
   }
   pack() {
-    this.end(); const n = this.v.length, b = new ArrayBuffer(n * 32), f = new Float32Array(b), u = new Uint8Array(b), s = new Int8Array(b), q = x => Math.round(clamp(x * .5) * 255);
+    this.end(); for (const g of this.g) if (g.ds) for (let i = g.s; i < g.s + g.n; i += 3) { const [A, B, C] = [0, 1, 2].map(k => this.v[this.i[i + k]]); if (v3.dot(v3.cross(v3.sub(B[0], A[0]), v3.sub(C[0], A[0])), v3.add(A[1], v3.add(B[1], C[1]))) < 0) [this.i[i + 1], this.i[i + 2]] = [this.i[i + 2], this.i[i + 1]]; } // lo de doble cara: que el derecho sea el de su normal
+    const n = this.v.length, b = new ArrayBuffer(n * 32), f = new Float32Array(b), u = new Uint8Array(b), s = new Int8Array(b), q = x => Math.round(clamp(x * .5) * 255);
     this.v.forEach(([p, nn, uv, c, a, l, b0, b1, w, tri], i) => { const k = i * 8, j = i * 32; f[k] = p[0]; f[k + 1] = p[1]; f[k + 2] = p[2]; s[j + 12] = Math.round(nn[0] * 127); s[j + 13] = Math.round(nn[1] * 127); s[j + 14] = Math.round(nn[2] * 127); s[j + 15] = tri > 0 ? 127 : tri < 0 ? -127 : 0; f[k + 4] = uv[0]; f[k + 5] = uv[1]; u[j + 24] = q(c[0]); u[j + 25] = q(c[1]); u[j + 26] = q(c[2]); u[j + 27] = Math.round(clamp(a) * 255); u[j + 28] = l; u[j + 29] = b0; u[j + 30] = b1; u[j + 31] = Math.round(clamp(w) * 255); });
     let r = 0; for (const v of this.v) r = max(r, v3.len(v[0])); return { name: this.name, vb: u, ib: new Uint16Array(this.i), groups: this.g, bones: this.bones, par: this.par, piv: this.piv, tris: this.i.length / 3, r, info: this.info };
   }

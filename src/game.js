@@ -81,7 +81,7 @@ export class Game {
   dreamUp(dt) { const p = this.pl; if (!p.dream || this.mode !== 'play') return; p.dream -= dt; const f = p.ground ? 0 : p.air0 - p.p[1]; if (p.dream <= 0 || f > 7 || p.st === 'swim' || p.st === 'hurt') { p.dream = Math.max(.01, p.dream); this.wake(); } }
   // tono de la escena: se desliza hacia el objetivo
   envUp(dt) { const T = this.envT; if (!T) return; const e = this.gl.env, k = 1 - Math.exp(-(T.k || 2) * dt); for (const q in T.v) { const v = T.v[q]; if (Array.isArray(v)) e[q] = e[q].map((x, i) => lerp(x, v[i], k)); else e[q] = lerp(e[q], v, k); } }
-  tone(v, k = 2) { this.envT = { v, k }; } toneBack(k = 2) { this.tone(structuredClone(this.lvl.env), k); }
+  tone(v, k = 2) { this.envT = { v, k }; } toneBack(k = 2) { this.tone({ dentro: 0, ...structuredClone(this.lvl.env) }, k); }
   fallOut() { if (this.lvl.def.cae?.(this.lvl, this)) return; this.play(async s => { this.ui.lidV = 5; await s.close(); const p = this.pl; p.hp = Math.max(1, p.hp - 1); this.ui.show('hp', true); p.put(p.safe, p.yaw); this.cam.snap(); await s.open(); }, { keep: 1 }); }
   onKO() { this.play(s => frito(this, s, this.koLine()), {}); if (!this.flag('ko1')) this.flag('ko1', 1); }
   koLine() { const L = ['¡Arriba! Que te has quedado frito a media *paliza*.', 'Cinco minutitos más, decía. *Cinco minutitos*.', 'Eso no ha sido una siesta. Eso ha sido un *porrazo*.', 'He contado los chichones. ~Me he perdido~ en el nueve.', 'La próxima vez, los ojos *abiertos*. Te lo recomiendo.']; return L[(this.kn = (this.kn ?? -1) + 1) % L.length]; }
