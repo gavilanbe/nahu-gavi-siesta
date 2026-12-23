@@ -19,7 +19,7 @@ export class Puerta extends Ent {
   go() {
     const G = this.G, n = G.zetas(), I = this.a.int, p = G.pl.p, ld = m4.pt(m4.inv(m4.trs(this.p, [0, this.yaw, 0])), p)[0] < 0 ? -1 : 1;
     return G.play(async s => {
-      const to = this.P([ld * 2.0, 0, 4.4]), cam = { a: -ld * .40, blend: .5 }; s.shot(this, cam); await s.walk(to, { v: 4.2, near: .3, yaw: Math.atan2(this.p[0] - ld * .4 - to[0], this.p[2] - to[2]) });
+      const to = this.P([ld * 2.0, 0, 4.4]), cam = { a: -ld * .40, k: 1.26, up: -.62, blend: .5 }; s.shot(this, cam); await s.walk(to, { v: 4.2, near: .3, yaw: Math.atan2(this.p[0] - ld * .4 - to[0], this.p[2] - to[2]) });
       if (this.pide && !sabe(G, this.pide.k)) { for (const [i, [w, t, a, ve]] of this.pide.di.entries()) { ve?.(s, this.L); await s.say(w || this, t, { a, ...(ve ? { low: 1 } : i ? { shot: w ? { blend: .35 } : { ...cam, blend: 0 } } : {}) }); } return; }
       if (n < this.need) { await s.say(this, this.line || `*${mayus(letras(this.need, 1))} zetas*. {facepalm}Con menos no me entra ni el sueño.`, { a: 'think' }); await s.say('gavi', `Llevamos ${letras(n, 1)}. {point}Nos falta${this.need - n > 1 ? 'n' : ''} *${letras(this.need - n, 1)}*, {happy}por si no sabes restar.`, { a: 'shrug', shot: { blend: .3 } }); return; }
       await s.say(this, this.line2 || 'Uy… uy, {happy}qué bien huele eso… {sleepy}~ya me viene~…', { a: 'surprise' }); this.act('sleepy', { e: { lid: .45 } }); I.calla();
