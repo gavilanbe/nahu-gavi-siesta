@@ -57,8 +57,8 @@ const SEC = H0 - .226 + 28.02 + X4 * .4; hasta('octavio', 'j_octavio', 0, SEC + 
 corte('dormido', 'g_dormido', 0, 4.9 + .27, { ui: 'globo', sub: 12 }); voz('bosco_n17', T('dormido') + 1.05); const DES = T('dormido') + 4.9; M.push({ f: 'musica/n_charanga.wav', t: DES - 30.816, a: 30.74, b: 39.2, bus: 'charanga' });
 S.push({ f: 'voz2/s_grillo.wav', t: T('dormido') + .25, a: 0, b: 4.4, g: -13 });
 const F0 = DES + .269, f = n => F0 + n * .4 - .03;
-hasta('fiesta', 'r_fiesta', 2.28, f(2), A); hasta('carrera', 'r_carrera', 2.2, f(4), A); hasta('ovejas', 'r_ovejas', 1.396, f(6), A); hasta('calcetines', 'r_calcetines', 4.906, f(8), A);
-hasta('siesta', 'r_siesta', .62, f(12), A); hasta('nubes', 'r_nubes', .1, f(14), A); hasta('aspira', 'j_ojeriza', .15, f(16), A);
+hasta('fiesta', 'r_fiesta', 2.28, f(2), A); hasta('carrera', 'r_carrera', 2.2, f(4), A); hasta('ovejas', 'r_ovejas', 1.396, f(6), A); hasta('calcetines', 'r_calcetines', 4.906, f(8), { ...A, vel: [[0, 1.0256]] });
+hasta('siesta', 'r_siesta', .62, f(12), A); hasta('nubes', 'r_nubes', .1, f(14), A); hasta('aspira', 'j_ojeriza', -.03, f(16), A);
 hasta('azotea', 'r_azotea', .16, f(20), A);
 corte('final', 'n_final', 0, 7.64, { ui: 'globo' }); voz('b_n18b', T('final') + 4.8 - .16 - 4.94, 0, 5.66);
 // ===== 3 · el título, y alguien que no aprende

@@ -22,3 +22,4 @@ Todo lo que se ve está hecho con el motor del juego. Nada va en tiempo real: ca
 - Las voces, músicas y efectos de `audio/*.json` son generados: pedirlos otra vez no da lo mismo. Las tomas elegidas van en
   el repositorio en mp3.
 - `audio/mide.py` dice cuánto sobresale la voz en cada frase y `audio/revisa.py` busca chasquidos y agudos molestos.
+- `revisa.py` mira el vídeo montado: que cada corte caiga en su fotograma, y que no haya destellos, congelados ni planos fundidos a medias.
