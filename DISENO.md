@@ -16,11 +16,46 @@ todas las siestas. La bolsa tenía un agujero: las siestas (almohadas) quedan re
 Todo sale de ahí: los enemigos son cosas que no te dejan dormir, los mundos se abren haciendo la cama,
 las puertas son caras de piedra que bostezan, y el premio final es que por fin se haga de noche.
 
+## Cómo se cuenta
+Es un cuento para dormir. Alguien lo lee y alguien interrumpe; quiénes son no se sabe hasta la última página.
+- **El libro** (`src/cuento.js`, `src/capitulos.js`): cada mundo empieza con un capítulo en un desplegable de tela, sobre
+  una manta y a la luz de una linterna. Lo bordado es lo que dice el libro; lo que va en globo se habla en la habitación.
+- **Ojeriza lleva la cuenta** (`src/escenas/ojeriza.js`): se asoma cuando oye roncar de más, a la 1.ª, 4.ª, 8.ª y 13.ª siesta.
+- **Cada mundo que se duerme es un ruido menos ahí arriba** (`src/escenas/cierres.js`): sin gallo y sin despertadores, a
+  ella le va quedando menos con qué no dormirse. Al faro se le van cayendo los párpados.
+- **La última página** (`src/escenas/buenasnoches.js`), detrás de los créditos: quién leía, a quién y quién se durmió primero.
+- **Al volver a una partida** (`src/escenas/sigue.js`): Nahu está intentando dormirse, Gavi no le deja y dice qué toca.
+
+## Por dónde se va
+- **Gavi vigila, así que él sabe** (`src/guia.js`, `src/rumbo.js`): con «usar» y nadie delante, otea, lo dice con una frase y
+  clava plumas por el camino a pie. Si se insiste, da la segunda opción. Si algo no se puede hacer todavía, no lo manda.
+- **La pausa lo cuenta por escrito**: el mapa del mundo lleva cosido el hilo hasta lo siguiente, con una línea del cuento
+  (`src/narra.js`) debajo.
+- **Los movimientos se aprenden** (`src/poderes.js`, `src/escenas/lecciones.js`). Antes de aprenderlos, intentarlo da una
+  pista, y delante de lo que los pide se dice qué falta y quién lo sabe.
+
+| Movimiento | Quién lo enseña | Dónde |
+|---|---|---|
+| Aleteo y planeo | Don Pausa, de su rama | Modorra, junto a la hamaca |
+| Salto del tigre | Don Pausa, en otro árbol | Modorra |
+| Galope | Don Pausa, haciendo de juez | Huerta, en la salida de la carrera |
+| Picado | Don Pausa | Huerta |
+| Pipas | las tres girasoles | Huerta |
+| Molinete | Don Pausa, flotando | Cala |
+
+El saludo de Don Pausa empieza en un mundo y termina en el siguiente.
+
 ## Objetos
-- **Siesta** (almohada que respira): el objeto grande. Al cogerla se despliega una hamaca y Nahu cae frito.
+- **Siesta** (almohada que respira): el objeto grande. Al cogerla bosteza y el bostezo se contagia: baja una persiana sobre
+  el valle, todo el mundo cierra los ojos y Nahu cae en la hamaca. Gavi vela y lo despierta, cada vez de una manera. La
+  almohada se desinfla y va a coserse al contador (`src/escenas/siesta.js`). A la 1.ª, 2.ª, 7.ª, 16.ª y 28.ª, y con la última de
+  cada mundo, comentan lo que cambia (`src/hitos.js`).
 - **Zeta** (Z de tela): repartidas por los mundos. Se echan en la boca de las Puertas Bostezonas.
 - **Ovejas de contar**: 5 por mundo, numeradas. Al juntarlas saltan la valla en orden y dejan una siesta.
 - **Galletas**: la vida. **Pipas**: munición de Gavi (de los girasoles).
+- **La primera vez que se coge algo, ese algo se presenta** (`src/escenas/primera.js`), cada cosa según es: la zeta se
+  planta contra los dientes, la galleta negocia el mordisco, las gafas se las prueba quien no tiene orejas y la oveja
+  pasa lista. Nada de rayos ni de una fanfarria igual para todo.
 
 ## Reparto
 - Nahu: antifaz de dormir en la frente, mantita de cuadros a modo de capa, pantalón de pijama.
@@ -33,9 +68,10 @@ las puertas son caras de piedra que bostezan, y el premio final es que por fin s
 - Doña Ojeriza y la Sorbona.
 
 ## Movimientos
+Los seis de la tabla se aprenden; los demás se saben de entrada.
 Correr · salto · aleteo (segundo salto) · planeo · zarpazo (combo de 3) · salto felino (corriendo) ·
 picado (en el aire) · a cuatro patas (galope, trepa cuestas) · salto de tigre (agachado + salto) ·
-metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
+pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
 
 ## Cómo se mueve y cómo pega
 - **El dúo**: dos esqueletos. Gavi cambia de sitio según lo que haga Nahu (`src/duo.js`) y va cogido con un muelle:
@@ -47,11 +83,14 @@ metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo
 - **Salto felino**: al rebotar en un enemigo, otra pulsación salta al siguiente si queda alguno cerca.
 - **Molinete**: sin soltar el botón, coge a Gavi por las patas y gira. Al soltar, Gavi sale volando, golpea, recoge lo
   que pilla y vuelve. Si se pasa de vueltas, Nahu se marea. Gavi lo explica después de las primeras peleas.
+- **Las pipas se apuntan** (`src/punteria.js`): la cámara se pone al hombro y sale un bastidor de bordar. A lo que quede
+  dentro del aro, la pipa se le va sola. Se apunta con el ratón, con cualquiera de las dos palancas o con las teclas de andar.
 - **El golpe**: parón breve, empujón de cámara, y el enemigo se aplasta y sale despedido. Las paredes guardan la marca
   de las garras y cada material suelta lo suyo: astillas, algodón, hojas, chispas.
 - **La cámara** (`src/camera.js`): si algo estrecho se cruza detrás, lo rodea en vez de pegarse a la nuca; sigue la altura
   al planear, se levanta si una loma tapa las piernas y baja si el techo no la deja ver. Se arrima con arranque suave,
-  sin tirones, y si de verdad no cabe, el dúo se transparenta en vez de llenar la pantalla.
+  sin tirones, y si de verdad no cabe, el dúo se transparenta en vez de llenar la pantalla. Lo que se cruza por
+  delante (troncos, matas, bichos) se deshace en puntos a su alrededor en vez de taparlos; las paredes y el suelo, no.
 - **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
   se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
 
@@ -66,6 +105,10 @@ metralleta de pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo
   con los golpes y se contagia los bostezos.
 - **Los planos** (`src/scene.js`): caben la cabeza y las manos, el globo va al lado sin tapar caras y nadie cambia de sitio
   al cortar. Quien no habla escucha: mira, asiente o ladea la cabeza.
+- **Lo que se cuenta, se enseña**: si alguien habla de un sitio, la cámara va a verlo (`corte` y `vista`, en `src/scene.js`).
+- **Las novedades** (`src/noticias.js`): lo que pasa en un mundo se comenta en los otros. Una por visita y una sola vez.
+- **De paso** (`src/depaso.js`): al pisar un sitio por primera vez, el dúo suelta algo andando, sin parar el juego.
+- **Cuentas**: los números se dicen en letra (`src/letras.js`) y todos los relojes marcan las cuatro.
 - **Las puertas**: las Bostezonas son personajes, y tres casas tienen a alguien dentro (`src/ents/vecinos.js`). Espían,
   protestan por el ruido y de noche duermen medio fuera.
 - **El reencuentro de los calcetines** (`src/ents/cala2.js`): se miden de arriba abajo, se abrazan y se enroscan hasta ser
@@ -76,15 +119,23 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **La portada** (`src/title.js`): Nahu duerme en una cama entre nubes. Las letras del título son cojines que le caen
   encima (`src/rotulo.js`), Gavi aterriza y cuelga una escalera de cuerda con las opciones (`src/escalera.js`). Opciones y
   Mandos son sábanas tendidas (`src/tendal.js`). Con el ratón se toca todo: las letras, las nubes, el sol.
-- **La pausa** (`src/bajomanta.js`): la mantita sube y tapa el juego. Debajo están los dos, y Gavi alumbra con una linterna
-  la opción elegida. Las siestas recuperadas son remiendos; las que faltan, agujeros por los que entra la luz de fuera.
-  Si no la tocas, Nahu se duerme. Al seguir, alguien tira de la manta.
-- **Los paños** (`src/pano.js`): cada página va bordada, subraya una aguja, el volumen es una cremallera y las opciones de
-  dos valores, un botón que cambia de ojal. En Mandos, un teatro de sombras enseña cada movimiento (`src/teatro.js`).
+- **La pausa** (`src/bajomanta.js`): la mantita sube y tapa el juego. Debajo están los dos leyendo un libro de tela, y Gavi
+  alumbra con una linterna la opción elegida. Si no la tocas, Nahu se duerme. Al seguir, alguien tira de la manta.
+- **El libro de la pausa** (`src/libro.js`, `src/hojas.js`): a la izquierda, el mapa de fieltro del mundo en el que estás; a la
+  derecha, el menú. El álbum lleva cosidas las siestas, y las que faltan son su hueco. En los ajustes, la música es la
+  cremallera de la boca de la luna; los efectos, un ábaco; y la cámara, un caracol que corre más o menos. En Mandos, un
+  teatro de sombras enseña cada movimiento (`src/teatro.js`), y lo que aún no se sabe está sin bordar.
 - **Las pancartas** (`src/pancarta.js`): la de cada mundo cuelga de un palo; la de los jefes la suben entre dos.
 - **Caer** (`src/escenas/frito.js`): tres ovejas de contar, se le cierran los ojos y al abrirlos se ve lo que ve Nahu:
   a Gavi en su barriga, de mal humor. Cualquier botón lo salta.
 - En pantallas estrechas el dúo encoge para no tapar lo que se lee.
+
+## La imagen
+- **Materiales** (`src/materiales.js`): cada textura dice cuánto brilla, cuánto relieve y cuánta pelusa tiene. El cromo y la
+  loza reflejan de verdad el sitio en el que están.
+- **La hierba** lleva poco contraste entre briznas y las puntas apagadas, para que las zetas y los enemigos destaquen encima.
+- **La linterna** es una luz más del motor: alumbra el cuento, la pausa y la última página.
+- Los mapas de fieltro salen de los mundos ya cocinados (`node tools/mapas.mjs`): si se mueve un camino, se rehacen.
 
 ## Mundos
 1. **Modorra** (valle central y aprendizaje)

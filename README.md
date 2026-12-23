@@ -21,10 +21,13 @@ archivo, `dist/nahu-gavi.html`, y lo abre.
 | Salto felino | J o clic, corriendo | X, corriendo |
 | Agacharse; corriendo, galopar | Mayús | LB o LT |
 | Salto del tigre | Mayús + Espacio | LB + A |
-| Pipas | Mayús + J | LB + X |
-| Hablar, usar | E | B o Y |
+| Pipas: sin soltar, se apunta con el ratón o con la palanca | Mayús + J | LB + X |
+| Hablar, usar; sin nadie delante, preguntar a Gavi por dónde | E | B o Y |
 | Centrar la cámara | C | RB |
+| Mapa | M | Select |
 | Pausa | Esc | Start |
+
+El aleteo, el salto del tigre, el galope, el picado, las pipas y el molinete se aprenden por el camino.
 
 En **Opciones → Imagen**, «alta» usa toda la pantalla, con sombras y desenfoque; «retro» es la imagen de 1998.
 
@@ -34,6 +37,7 @@ npm install
 npm run dev        # http://localhost:8431   (?lvl=huerta&m=inicio entra directo a un sitio)
 npm run models     # cocina los personajes y objetos
 npm run levels     # cocina los mundos (o: node tools/levels.mjs cala)
+node tools/mapas.mjs   # rehace los mapas del libro de la pausa, si se ha movido algo de un mundo
 npm run build      # dist/nahu-gavi.html, todo en un archivo, y dist/web/, por piezas para internet
 ```
 Los modelos y los mundos no salen de un programa 3D: son código (`tools/m`, `tools/l`) que se cocina en `cooked/`.
