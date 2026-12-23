@@ -1,5 +1,5 @@
 // Don Pausa. Hay uno solo en todo el juego: cuelga siempre donde hace falta lo siguiente que enseña y nadie lo ve llegar.
-import { Ent } from './cosas.js'; import { Npc } from './gente.js'; import { Actor } from '../actor.js'; import { Mover } from '../collide.js'; import { dondePausa, sabe } from '../poderes.js'; import { LEC, OYE, YA, gira } from '../escenas/lecciones.js'; import { v3, m4, clamp, ease, sin, cos, PI, Spring } from '../math.js';
+import { Ent } from './cosas.js'; import { Npc } from './gente.js'; import { Actor } from '../actor.js'; import { Mover } from '../collide.js'; import { dondePausa, sabe } from '../poderes.js'; import { LEC, OYE, YA, DORMIDO, gira } from '../escenas/lecciones.js'; import { v3, m4, clamp, ease, sin, cos, PI, Spring } from '../math.js';
 const BASE = [0, 2.775, -.92], P0 = [0, 2.8, 0];
 // el tocón y su rama. La rama nota el peso: se vence cuando hay alguien colgado y azota cuando se suelta
 export class Percha extends Ent {
@@ -30,7 +30,7 @@ export class Pausa extends Npc {
   quiere() { return !!LEC[this.modo] && !sabe(this.G, this.modo); }
   // ponerse delante de él, con la cámara de lado para que quepan los tres
   async ponte(s, d = 2.0) { const p = this.G.pl, u = this.up0, q = this.sitios[this.modo], a = this.flota ? Math.atan2(p.p[0] - u[0], p.p[2] - u[2]) : q?.frente ?? this.yaw0, H = this.flota ? 1.5 : this.p[1] - u[1] - .8, to = [u[0] + sin(a) * d, u[1], u[2] + cos(a) * d], at = [u[0] + sin(a) * d * .5, u[1] + H * .87, u[2] + cos(a) * d * .5], E = [1, -1].map(k => [u[0] + sin(a + 1.05 * k) * 4.8, u[1] + H * 1.1, u[2] + cos(a + 1.05 * k) * 4.8]), L = E.map(e => s.libre(at, e)), e = E[L[1] > L[0] + .1 ? 1 : 0]; s.cam(s.clear(at, e), at, .82, .5); p.st = 'lock'; await s.walk(to, { v: 3.6, yaw: a + PI, near: .25 }); }
-  async talk(s) { const G = this.G, k = this.modo; G.flag('oye.' + k, 1); if (this.quiere()) { s.o.skippable = 1; await LEC[k](s, this, G); return; } if (k === 'fin' && !G.save.siestas['m.pausa']) { await LEC.fin(s, this, G); return; } await this.ponte(s); const L = YA[k] || YA.aire, n = this.q = ((this.q ?? -1) + 1) % L.length; for (const [w, t, a] of L[n]) await s.say(w, t, { a, shot: { blend: .35 } }); }
+  async talk(s) { const G = this.G, k = this.modo; G.flag('oye.' + k, 1); if (this.quiere()) { s.o.skippable = 1; await LEC[k](s, this, G); if (s.dorm) { const f = G.after; G.after = () => G.charla(DORMIDO(this, k), f); } return; } if (k === 'fin' && !G.save.siestas['m.pausa']) { await LEC.fin(s, this, G); return; } await this.ponte(s); const L = YA[k] || YA.aire, n = this.q = ((this.q ?? -1) + 1) % L.length; for (const [w, t, a] of L[n]) await s.say(w, t, { a, shot: { blend: .35 } }); }
   think(dt) {
     const G = this.G; if (this.vuelo) { this.keep = this.k === 'suelta' ? { q: this.suel } : this.flota ? { flota: 1, hy: 0 } : null; this.vuelo(dt); return; } if (G.mode === 'play') this.toca(); if (this.off) return;
     this.keep = this.k === 'suelta' ? { q: this.suel } : null; if (this.flota) { gira(this, dt); this.keep = { flota: 1, hy: this.hy }; } else if (this.per && !this.suelto) { this.p = this.per.cuelga; this.rx = this.per.b.x * .55; }

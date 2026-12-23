@@ -80,7 +80,7 @@ export class HojaCuento extends Hoja {
   clave() { return 'c' + (this.v || 0); } telas(p) { this.o.telas?.(p, this); } hilos(p) { this.o.hilos?.(p, this); }
   // algo que dura T segundos: f recibe de 0 a 1
   mueve(T, f, fin) { this.mov.push({ t: 0, T, f, fin }); f(0); }
-  marca(k) { const f = this.o.marcas?.[k]; if (f) f(this); else console.warn('marca', k); }
+  marca(k) { const f = this.o.marcas?.[k]; if (f) f(this); else if (!this.c.s.skip) console.warn('marca', k); }
   tinta(a, t) { const m = a.mat, k = this.c.luzEn([m[12], m[13] + .12, m[14]]); a.tint = [t[0] * k[0], t[1] * k[1], t[2] * k[2], t[3] ?? 1]; }
   paso(dt) { this.ta = this.abre ? this.ta + dt : 0; for (const q of this.P) { q.gira?.(this.abre && !q.espera && this.ta >= (q.d || 0) ? 1 : 0); if (q.ab && !q.de && !(q instanceof Titeres)) q.ab.step(dt); q.update(dt); } this.tira?.paso(dt); for (const m of this.mov.slice()) { m.t += dt; const k = clamp(m.t / m.T); m.f(k); if (k >= 1) { this.mov.splice(this.mov.indexOf(m), 1); m.fin?.(); } } this.o.vive?.(this, dt); }
   forma() { this.K = this.c.K; this.tira?.pinta(); this.tira?.forma(); }
@@ -110,9 +110,9 @@ export class Cuento {
   // quien lee, sin leer
   habla(txt, o = {}) { return this.globea(this.dic_, -1, txt, { brinco: 0, ...o }); }
   // la aguja va a la palabra marcada de la última frase y la señala
-  senala() { this.hoja?.tira.senala(); }
+  senala() { this.hoja?.tira?.senala(); }
   async globea(w, lado, txt, o) { const s = this.s, G = this.G; if (s.skip) return; this.bajaT = 1; const b = this.globo = new Voz(G, w, txt, { lado, auto: 1, seam: w.seam, speed: .95, ...o }); b.wait = o.antes ?? .22; this.res.kick(o.brinco ?? 2.2); G.snd.play('almohadon', { v: .35, r: 1.2 }); await this.espera(b, o.pausa ?? .55 + b.n * .016); b.out = 0; await s.until(() => b.out > .11 || s.skip); if (this.globo === b) this.globo = null; }
-  async espera(b, hold) { const s = this.s, I = this.G.in; I.eat(); await s.until(dt => { if (s.skip) return true; const pr = I.hit('jump') || I.hit('use') || I.hit('hit'); if (!b.done) { if (pr && b.t > .15) b.finish(); return false; } hold -= dt; return hold <= 0 || pr; }); }
+  async espera(b, hold) { const s = this.s, I = this.G.in; I.eat(); await s.until(dt => { if (s.skip) return true; const pr = I.hit('jump') || I.hit('use') || I.hit('hit') || I.click; if (!b.done) { if (pr && b.t > .15) b.finish(); return false; } hold -= dt; return hold <= 0 || pr; }); }
   // pasar la hoja: primero se pliega lo que haya de pie
   async pasa(n = this.n + 1) { const s = this.s, G = this.G, L = this.libro, v = this.pl; if (s.skip) return; v.i.abre = v.d.abre = false; this.cierra = 1; this.bajaT = 0; this.mira(0, { y: 110, k: 2.6 }); G.snd.play('sabana', { v: .5, r: .8 }); await s.wait(.24); this.n = n; L.pasa(this.P[n], 1, .95); this.cierra = 0; G.snd.play('sabana', { v: .85, r: 1.05 }); this.sopla = 1; await s.until(() => !L.pasando || s.skip); this.res.kick(-2); }
   luzEn(p) { const e = v3.sub(p, this.fp || [0, 3, 3]), l = v3.len(e) || 1, r = Math.acos(clamp(v3.dot(e, this.fd || [0, -1, 0]) / l, -1, 1)) / (this.ancho || .3), k = lerp(.46, 1.10, Math.exp(-r * r * .9)) * (.30 + .70 * this.luz); return [k * 1.02, k, k * lerp(1.18, .96, clamp(k))]; }
@@ -124,7 +124,7 @@ export class Cuento {
     this.sopla = damp(this.sopla || 0, 0, 2, dt); for (const o of this.pol) { o.p[0] += (sin(T * .4 * o.v + o.f) * .05 - this.sopla * .8) * dt; o.p[1] += (.02 + .03 * sin(T * .6 + o.f * 2) + this.sopla * .2) * dt; o.p[2] += cos(T * .33 + o.f) * .03 * dt; if (o.p[1] > 2) o.p[1] = -.8; if (o.p[0] < -2.8) o.p[0] = 2.8; }
   }
   // ---- pintado
-  vista() { const c = this.cam, K = this.K, T = this.t, g = GA + c.g + sin(T * .23) * .006, at = m4.pt(this.M, [c.x + sin(T * .31) * 1.2, c.y + 4 - this.baja * 21, 0]), D = LEJOS * (c.d + this.baja * .07); void K; return { eye: [at[0] + sin(T * .19) * .02, at[1] + sin(g) * D, at[2] + cos(g) * D], at, fov: FOV, near: .3, far: 60 }; }
+  vista() { const c = this.cam, K = this.K, T = this.t, g = GA + c.g + sin(T * .23) * .006, at = m4.pt(this.M, [c.x + sin(T * .31) * 1.2, c.y + 4 - this.baja * 21, 0]), D = LEJOS * (c.d + this.baja * .07); void K; return this.G.cab.cabecea({ eye: [at[0] + sin(T * .19) * .02, at[1] + sin(g) * D, at[2] + cos(g) * D], at, fov: FOV, near: .3, far: 60 }); }
   tiende() { // la manta, con las rodillas de alguien debajo
     const re = this.respira, T = this.t; void T; const E = 1.0; this.colcha.pon((x, y) => { const X = x - 550, Y = 500 - y, pd = (abs(sin(x / 78 * PI)) * abs(sin(y / 78 * PI))) ** .55 * 7, bl = smooth(330, 190, abs(X)) * smooth(210, 110, abs(Y)), rod = 78 * (Math.exp(-(((X - 118) / 105) ** 2) - ((Y - 215) / 100) ** 2) + Math.exp(-(((X + 128) / 105) ** 2) - ((Y - 205) / 100) ** 2)), pl = 9 * noise2(X * .008 + 3, Y * .011) + 5 * sin(X * .022 + Y * .013); return [X * E, Y, -30 + (pd + pl) * (1 - .8 * bl) - 8 * bl + rod * (1 - bl) + re * 2.0 - Math.max(0, abs(X) - 330) * .35 - Math.max(0, -Y - 190) * .30]; }); }
   draw(dt) {
@@ -132,7 +132,7 @@ export class Cuento {
     const D = v3.sub(this.mano, this.ap), sol = v3.norm(D); this.fp = v3.add(this.ap, v3.mul(D, .86)); this.fd = v3.mul(sol, -1); const m = .30 + .70 * L, env = gl.env = { ...CUARTO, sun: sol, sunc: [1.10, .88, .58].map(v => v * L), amb: [.40, .37, .54].map(v => v * m), ambg: [.34, .27, .36].map(v => v * m) }, lu = { p: this.fp, d: this.fd, a: this.ancho * 1.06, k: L * (gl.hd ? .55 : .22), c: [1.50, 1.18, .72] }, base = { sun: sol, sunc: [.62, .51, .36].map(v => v * L), amb: [.36, .33, .46].map(v => v * m), ambg: [.28, .23, .32].map(v => v * m), rim: [.02, .02, .04], linterna: lu };
     gl.RAD[0] = 3.3; const cosas = () => { for (const [h] of V) h.piezas?.(M); }; gl.sombras([0, .35, .1], cosas, env.sombra); gl.caras.repinta(cam, gl.asp, true); gl.begin(cam, { nosky: true }); this.vp = gl.vp;
     this.colcha.draw(M, { ...base, pag: this.pagC, tejido: [1 / 78, 1 / 78, 0, 0], rug: .42, sunc: base.sunc.map(v => v * .42), amb: base.amb.map(v => v * .62), ambg: base.ambg.map(v => v * .62), linterna: { ...lu, k: lu.k * .62, a: lu.a * 1.12 } }); this.libro.draw(M, base); gl.env = env; gl.useWorld(gl.vpw, gl.ojo); cosas(); gl.setKind(0); gl.opaco(); this.motas(); const f = v3.dist(cam.eye, m4.pt(M, [this.cam.x, 6, 18])); gl.lente = { f, r: 1.15, s: .62 }; gl.post(); gl.env = sv; gl.RAD[0] = this.rad;
-    const ui = G.ui; this.globo?.draw(ui); if (this.s.av > 0) ui.text(G.in.name('pause') + ' otra vez: saltar', ui.W - 14, 18, { f: 'd', k: 13, al: 1, c: [1.7, 1.6, 1.4], a: Math.min(1, this.s.av * 3) }); ui.draw(true); gl.end();
+    const ui = G.ui; this.globo?.draw(ui); G.cab.pinta(ui); ui.draw(true); gl.end();
   }
   // el chorro de luz, que entra por la esquina, y la pelusa que flota en él
   motas() {

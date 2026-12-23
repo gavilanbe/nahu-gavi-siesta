@@ -173,10 +173,14 @@ export class Parpado {
     // a oscuras la pupila se dilata: al abrir, primero todo es luz y luego se enfoca
     e.cer = k >= 1 ? e.cer + dt : 0; e.des = k >= 1 ? min(1, e.des + dt * 4) : e.des * exp(-dt * (abre || k <= 0 ? 6.5 : 14)); e.foc = k > e.k ? max(e.foc, ss(.08, .8, k)) : max(e.foc * exp(-dt * 6), ss(.35, 1, k)); e.k = k; return e;
   }
+  // cam: [aumento, aspecto, centro x, centro y]
+  vista(asp, p = this.pose(this.e.k)) { const e = this.e, k = e.k, re = sin(e.t * 1.9) * .012; return { re, cam: [p.z * max(1, asp / 1.80) * (1 + e.gol[0] * .26 * k + re * .35 * k), asp, 0, lerp(Y0, .02 + re * .5, ss(.1, 1, k))] }; }
+  // de la pantalla (x: ±aspecto, y: ±1) al plano del ojo, y cuánto mide allí
+  en(X, Y, asp) { const c = this.vista(asp).cam; return [X / c[0] + c[2], Y / c[0] + c[3], 1 / c[0]]; }
   get visto() { return this.e.k > .001 || this.e.des > .012; }
   // o: {asp, luz: color de la luz, tras: la que entra por la rendija, zetas: [{x, y, k: tamaño, g: giro, aire, a, h: altura, e: estira}]}
   draw({ asp, luz = [1, 1, 1], tras, zetas } = {}) {
-    const g = this.g, e = this.e, k = e.k, p = this.pose(k), t = e.t, go = e.gol[0], ca = max(1, asp / 1.80), re = sin(t * 1.9) * .012, z = p.z * ca * (1 + go * .26 * k + re * .35 * k), q = clamp(go, -.5, .5) * .42 * k, cam = [z, asp, 0, lerp(Y0, .02 + re * .5, ss(.1, 1, k))], des = e.des * (k >= 1 ? 0 : ss(1, .55, k)) * .62, tr = tras || [.9, .62, .36].map(v => v * e.des * ss(1, .9, k) * ss(.2, .6, k));
+    const g = this.g, e = this.e, k = e.k, p = this.pose(k), t = e.t, go = e.gol[0], { re, cam } = this.vista(asp, p), q = clamp(go, -.5, .5) * .42 * k, des = e.des * (k >= 1 ? 0 : ss(1, .55, k)) * .62, tr = tras || [.9, .62, .36].map(v => v * e.des * ss(1, .9, k) * ss(.2, .6, k));
     const usa = P => { const u = P.u; g.useProgram(P.p); g.uniform4f(u.ang, p.ar - q, p.ab - q, clamp(abs(go) * 1.4, 0, .5), t); g.uniform4f(u.cam, ...cam); g.uniform4f(u.mov, e.w[0], e.w[1], clamp(e.pes[0], -.7, .7), re); g.uniform4f(u.bul, e.mira[0], e.mira[1] + .06, .11 * ss(.35, 1, k), 0); g.uniform3f(u.luz, ...luz); g.uniform3f(u.tras, ...tr); g.uniform1f(u.amb, 1); g.uniform1f(u.des, des); g.uniform1f(u.gordo, 1 / sqrt(this.cal)); };
     g.disable(g.CULL_FACE); g.disable(g.POLYGON_OFFSET_FILL); g.disable(g.SCISSOR_TEST); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.disable(g.DEPTH_TEST); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); if (k < .995) { usa(this.P.som); g.bindVertexArray(this.vq); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
     if (k > .02) {

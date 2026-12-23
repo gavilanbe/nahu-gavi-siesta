@@ -1,11 +1,13 @@
 // Escenas escritas como guion: await s.say(…), await s.wait(…), s.cam(…). Se pueden saltar.
 import { Bubble } from './ui.js'; import { Camera } from './camera.js'; import { clamp, lerp, v3, m4, damp, dampA, wrap, ease, smooth } from './math.js';
 export class Scene {
-  constructor(G, o = {}) { this.G = G; this.o = o; this.W = []; this.skip = false; this.dead = false; this.t = 0; this.last = null; this.ticks = []; this.who = {}; }
-  async run(fn) { const G = this.G; if (!this.o.keep) G.ui.barT = this.o.bars ?? 1; await fn(this, G); this.end(); }
+  constructor(G, o = {}) { this.G = G; this.o = o; this.W = []; this.skip = false; this.dorm = false; this.dead = false; this.t = 0; this.last = null; this.ticks = []; this.who = {}; }
+  async run(fn) { const G = this.G; if (!this.o.keep) G.ui.barT = this.o.bars ?? 1; await fn(this, G); if (this.dorm) { await this.despierta(); if (!this.o.cam) G.cam.snap(); } this.end(); }
   end() { const G = this.G; this.dead = true; if (!this.o.keep) G.ui.barT = 0; if (G.ui.bub) G.ui.bub.out = 0; G.ui.bub2 = null; if (this.ocultos?.size) G.oc = this.ocultos; if (!this.o.cam) G.cam.free(this.o.blend ?? .8); G.pl.look = null; G.pl.face = false; G.pl.d.free = null; for (const a of Object.values(this.who)) a.quiet?.(); if (G.pl.st === 'lock') { G.pl.st = 'ground'; G.pl.t = 0; G.pl.d.to('back', .2); } }
   abort() { this.dead = true; for (const w of this.W) w.no('fin'); this.W.length = 0; }
-  update(dt) { this.t += dt; const G = this.G; for (const f of this.ticks) f(dt); if (this.av > 0) this.av -= dt; this.reojo(); if (this.o.skip !== false && this.o.skippable && G.in.hit('pause')) { if (this.av > 0) { this.skip = true; this.av = 0; } else this.av = 2.4; } for (let i = this.W.length - 1; i >= 0; i--) { const w = this.W[i]; if (w.f(dt)) { this.W.splice(i, 1); w.ok(); } } }
+  // se ha saltado durmiéndosela (cabezada.js) y el guion ya ha pasado entero: duerme un poco más y abre los ojos. Con abre = false los deja cerrados (ui.lid) y sigue el guion
+  async despierta(abre = true) { if (!this.dorm) return; const C = this.G.cab; await this.until(() => C.descansado); this.dorm = this.skip = false; C.suelta(abre); }
+  update(dt) { this.t += dt; for (const f of this.ticks) f(dt); this.reojo(); for (let i = this.W.length - 1; i >= 0; i--) { const w = this.W[i]; if (w.f(dt)) { this.W.splice(i, 1); w.ok(); } } }
   // a dónde mira cada uno del dúo: a quien habla. Si habla el otro, le echa un vistazo y vuelve
   otro() { const a = this.ult; return a && !a.gone ? a : Object.values(this.who).find(q => !q.duo && !q.gone); }
   miran(k) { if (this.mirad) return this.mirad; const w = this.last, G = this.G, D = G.pl.d; if (!w || this.o.ciego || G.pl.fixP || G.pl.dream || !/^(t_|idle|walk|run|perch|duck)/.test((k === 'gavi' ? D.g : D.n).anim?.name || '')) return null; const o = this.otro(), c = q => q ? q.marco?.().c || q.head?.() || null : null; if (!w.duo) return c(w); if (w.k === k) { const p = c(o); return p && [p[0], Math.min(p[1], w.head()[1] + .30), p[2]]; } if (this.t - this.tl < .95 && (k === 'gavi' || G.pl.d.free)) return w.head(); return c(o); }
@@ -17,7 +19,7 @@ export class Scene {
   wait(t) { if (this.skip) t = 0; return this.until(dt => (t -= dt) <= 0 || this.skip); }
   tick(f) { this.ticks.push(f); return f; } untick(f) { this.ticks = this.ticks.filter(q => q !== f); }
   tween(t, f, e = ease.io) { let k = 0; return this.until(dt => { k += dt; const q = this.skip ? 1 : clamp(k / t); f(e(q), q); return q >= 1; }); }
-  close(v) { const u = this.G.ui; if (v) u.lidV = v; u.lidT = 1; this.G.snd.play('parpado', { v: .5 }); return this.until(() => u.lid >= 1); } open(v) { const u = this.G.ui; if (v) u.lidV = v; u.lidT = 0; return this.until(() => u.lid <= 0); }
+  close(v) { const u = this.G.ui; if (v) u.lidV = v; u.lidT = 1; if (this.dorm) u.lid = 1; else this.G.snd.play('parpado', { v: .5 }); return this.until(() => u.lid >= 1); } open(v) { const u = this.G.ui; if (v) u.lidV = v; u.lidT = 0; if (this.dorm) u.lid = 0; return this.until(() => u.lid <= 0); }
   // cámara
   // si algo tapa el plano, se acerca; si es mucho, prueba el otro lado
   libre(at, e, yo = null) { const c = this.G.col; if (!c) return 1; { const d = v3.sub(e, at), l = v3.len(d), h = c.ray(at, v3.mul(d, 1 / l), l); let k = h ? h.d / l : 1; for (const q of this.G.lvl.ents) { if (!q.solid || q.gone || q.off || !q.r || !q.p || q === yo || yo && q.marco) continue; const a = q.p[0] - at[0], b = q.p[2] - at[2]; if (Math.hypot(a, b) < q.r + .5) continue; const dl = d[0] * d[0] + d[2] * d[2] || 1, t = clamp((a * d[0] + b * d[2]) / dl); if (t < .05 || Math.hypot(a - d[0] * t, b - d[2] * t) > q.r + .28) continue; const y = at[1] + d[1] * t; if (y < q.p[1] + (q.h || 1.6) + .2 && y > q.p[1] - .3) k = Math.min(k, Math.max(.3, t - (q.r + .3) / l)); } return k; } }

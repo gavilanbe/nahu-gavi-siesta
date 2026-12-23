@@ -132,7 +132,8 @@ export const CAPITULOS = {
 // ---- contar un capítulo. carga: lo que hay detrás de la última hoja, que es el mundo de verdad
 export async function capitulo(s, G, id, carga) {
   const Q = CAPITULOS[id], sk = s.o.skippable, u0 = G.ui.barT, c = G.cuento = new Cuento(G, s, Q.hojas); s.o.skippable = 1; G.ui.barT = 0; G.snd.calla?.(.3); G.snd.ambiente(null);
-  try { G.snd.music('cuento', .5); c.ya = Q.ya ?? 1; await s.open(1.5); await Q.guion(c, s, G); if (carga) await carga(); G.velo?.L && G.velo.quita(); G.velo = new Velo(G, 'hoja', { foto: G.gl.foto(1), c: hex(c.pl.d.o.c) }); G.snd.play('sabana', { v: 1, r: .9 }); }
-  finally { c.libera(); s.skip = false; s.av = 0; s.o.skippable = sk; G.ui.barT = u0; G.in.eat(); }
+  try { G.snd.music('cuento', .5); c.ya = Q.ya ?? 1; await s.open(1.5); await Q.guion(c, s, G); if (carga) await carga(); if (!s.skip) { G.velo?.L && G.velo.quita(); G.velo = new Velo(G, 'hoja', { foto: G.gl.foto(1), c: hex(c.pl.d.o.c) }); G.snd.play('sabana', { v: 1, r: .9 }); } }
+  finally { c.libera(); s.o.skippable = sk; G.ui.barT = u0; G.in.eat(); }
+  if (!s.todo) await s.despierta(); // el principio se duerme entero, de una sola vez: ahí sigue durmiendo
 }
 void damp; void smooth; void abs; void ease; void R; void HILO;

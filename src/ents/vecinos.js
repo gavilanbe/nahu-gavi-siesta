@@ -42,7 +42,7 @@ export class Vecino extends Npc {
   duerme() { this.est = 'fuera'; this.te = 1e9; Object.assign(this.keep, { sal: 1, hoja: 1 }); }
   update(dt) {
     const d = v3.distXZ(this.G.pl.p, this.p), play = this.G.mode === 'play', k = this.keep; if (this.to > 0 && (this.to -= dt) <= 0) k.sal = this.ts;
-    if (this.base !== 'sleep' && !this.busy) { if (this.est === 'dentro') { if (play && d < 10 && d > 3 && (this.tq -= dt) < 0) this.espia(); } else if (this.est === 'espia') { this.va = true; if ((this.te -= dt) < 0 || d < 2.6 || !play) this.cierra(d < 2.6 ? 1.6 : 1); } else if (!(this.G.bk && this.G.bk.b.who === this) && (this.te -= dt) < 0) this.cierra(); }
+    if (this.base !== 'sleep' && !this.busy) { if (this.est === 'dentro') { if (play && d < 10 && d > 3 && (this.tq -= dt) < 0) this.espia(); } else if (this.est === 'espia') { this.va = true; if ((this.te -= dt) < 0 || d < 2.6 || !play) this.cierra(d < 2.6 ? 1.6 : 1); } else if (!(this.G.bk?.b?.who === this) && (this.te -= dt) < 0) this.cierra(); }
     // el postigo tiembla con los nudillos. Con los acentos se estira él, no la puerta
     if (this.toc > 0) { this.toc -= dt; if (this.est === 'dentro') k.hoja = this.toc > 0 ? .07 : 0; } k.est = this.a.sq.x; super.update(dt); m4.trs(this.q, [0, this.yaw_, 0], this.s, this.a.mat);
   }

@@ -160,7 +160,7 @@ const ADIOS = { nana: M(2.2, agita(2.2, 1.7, .10, { y: -.05 }), { cara: { lid: .
 const BOTE = M(.5, (r, t, a) => { a.y0 = sin(clamp(t / .42) * PI) * .17; for (const s of S) if (hay(r, 'wing' + s) && !conBrazos(r.M.name)) r.r('wing' + s, 0, 0, bache(t, 0, .45) * .8 * X[s]); });
 // ---- quién está libre para sus cosas
 const pose = e => e.a.int?.man?.vida && e.k !== e.base ? 0 : 1;
-export const vale = e => e.G.mode === 'play' && !e.busy && !e.gone && !e.off && e.base !== 'sleep' && e.k === e.base && !e.a.int.habla && !(e.sus > 0) && (!e.libra || e.libra()) && !(e.G.bk && e.G.bk.b.who === e) && pose(e);
+export const vale = e => e.G.mode === 'play' && !e.busy && !e.gone && !e.off && e.base !== 'sleep' && e.k === e.base && !e.a.int.habla && !(e.sus > 0) && (!e.libra || e.libra()) && e.G.bk?.b?.who !== e && pose(e);
 export function hacer(e, m) { if (!m) return null; const I = e.a.int; if (I.man) return null; if (m.busca) { e.vi.con = m.busca(e); if (!e.vi.con) return null; } if (m.coro) for (const o of m.coro(e)) { o.vi ||= nuevo(); o.vi.q = max(o.vi.q, m.d + 1); hacer(o, { ...m, coro: null }); } if (m.cara) e.a.mood({ ...e.mood0, ...m.cara }); I.haz(m.fn, m.d, { ev: m.ev, fx: m.fx, e, vida: 1, fin: () => { if (m.cara && !e.busy) e.a.mood(e.mood0); } }); return m; }
 // a mano, desde una escena: e.hace('saluda'), e.hace('mania', 2)…
 export function haz(e, que, i = 0) { e.vi ||= nuevo(); corta(e); return hacer(e, { mania: MANIA[e.m]?.[i], saluda: SALUDO[e.m], llama: LLAMA[e.m], adios: ADIOS[e.m], bosteza: BOSTEZO(1) }[que]); }
