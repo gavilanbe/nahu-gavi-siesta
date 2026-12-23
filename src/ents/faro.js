@@ -3,13 +3,13 @@ import { Ent, near } from './cosas.js'; import { Actor } from '../actor.js'; imp
 const R = Math.random, LIT = (G, n, o = {}) => ({ lit: true, bones: G.rigOf(n).out, ...o }), hyp = Math.hypot;
 export const gr = d => d * PI / 180, pol = (a, r, y = 0) => [sin(a) * r, y, cos(a) * r];
 export const TONO = {
-  garganta: { amb: [.72, .60, .66], ambg: [.50, .38, .46], sunc: [.26, .18, .16], rim: [.24, .12, .12], fogc: [.30, .10, .18], fog: [14, 62, .80], sat: .92, tone: [1.0, 1, 1.03] },
+  garganta: { amb: [.72, .60, .66], ambg: [.50, .38, .46], sunc: [.26, .18, .16], rim: [.24, .12, .12], fogc: [.30, .10, .18], fog: [14, 62, .80], gana: .84, sat: .92, tone: [1.0, 1, 1.03] },
   cafe: { amb: [.80, .70, .66], ambg: [.60, .48, .40], sunc: [.42, .30, .16], rim: [.26, .17, .08], fogc: [.38, .22, .15], fog: [22, 90, .50], sat: 1.10, tone: [1.04, 1, .95] },
-  reloj: { amb: [.78, .70, .80], ambg: [.58, .48, .50], sunc: [.38, .28, .20], rim: [.22, .14, .20], fogc: [.28, .16, .32], fog: [22, 90, .50], sat: 1.10, tone: [1.03, .99, 1] },
-  libro: { amb: [.82, .74, .66], ambg: [.60, .50, .40], sunc: [.40, .30, .16], rim: [.22, .18, .08], fogc: [.26, .16, .12], fog: [22, 90, .50], sat: 1.10, tone: [1.04, 1, .95] },
-  dorm: { amb: [.80, .78, .92], ambg: [.62, .54, .62], sunc: [.40, .32, .26], rim: [.20, .18, .26], fogc: [.30, .24, .46], fog: [22, 90, .45], sat: 1.08, tone: [1.0, 1, 1.03] },
+  reloj: { amb: [.78, .70, .80], ambg: [.58, .48, .50], sunc: [.38, .28, .20], rim: [.22, .14, .20], fogc: [.28, .16, .32], fog: [22, 90, .50], gana: 1.14, sat: 1.10, tone: [1.03, .99, 1] },
+  libro: { amb: [.82, .74, .66], ambg: [.60, .50, .40], sunc: [.40, .30, .16], rim: [.22, .18, .08], fogc: [.26, .16, .12], fog: [22, 90, .50], gana: 1.42, sat: 1.10, tone: [1.04, 1, .95] },
+  dorm: { amb: [.80, .78, .92], ambg: [.62, .54, .62], sunc: [.40, .32, .26], rim: [.20, .18, .26], fogc: [.30, .24, .46], fog: [22, 90, .45], gana: 1.18, sat: 1.08, tone: [1.0, 1, 1.03] },
 };
-for (const k in TONO) Object.assign(TONO[k], { night: 0, dentro: 1 });
+for (const k in TONO) TONO[k] = { night: 0, dentro: 1, gana: 1, vivo: 1, ...TONO[k] };
 export const SAY = s => (w, t, a, o = {}) => s.say(w, t, { a, shot: { blend: .35 }, ...o });
 // alguien que habla desde un sitio sin cuerpo
 export const voz = (G, k, head, o = {}) => ({ head: () => (typeof head === 'function' ? head() : head), yaw: () => o.yaw || 0, act() { }, hush() { }, listen() { }, quiet() { }, voice: (c, q) => G.snd.voice(k, c, q), rate: o.rate ?? 1, seam: o.seam || [.8, .5, .35] });
