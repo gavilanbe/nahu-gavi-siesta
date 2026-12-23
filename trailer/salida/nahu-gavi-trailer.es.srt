@@ -47,97 +47,101 @@ Y salieron a buscarla…
 —¿Se ha dormido?
 
 13
-00:00:40,300 --> 00:00:41,200
+00:00:39,550 --> 00:00:41,100
 —¡EH! ¡Que falta lo bueno!
 
 14
-00:00:41,470 --> 00:00:42,560
+00:00:42,320 --> 00:00:43,410
 ¡Que no me he dormido!
 
 15
-00:00:42,600 --> 00:00:44,800
+00:00:43,450 --> 00:00:45,650
 ¡Estaba… descansando los ojos!
 
 16
-00:00:45,537 --> 00:00:47,287
-¿Por dónde iba? ¡Ah, sí!
+00:00:45,950 --> 00:00:46,597
+—Normal.
 
 17
-00:00:47,337 --> 00:00:48,837
-¡Que salieron a buscarla!
+00:00:46,637 --> 00:00:48,387
+¿Por dónde iba? ¡Ah, sí!
 
 18
-00:00:50,507 --> 00:00:51,847
-¡Cruzaron una huerta…
+00:00:48,437 --> 00:00:49,937
+¡Que salieron a buscarla!
 
 19
-00:00:51,887 --> 00:00:53,787
-plantada encima de una cama!
+00:00:51,607 --> 00:00:52,947
+¡Cruzaron una huerta…
 
 20
-00:00:55,307 --> 00:00:57,507
-¡Un mar… con tapón!
+00:00:52,987 --> 00:00:54,887
+plantada encima de una cama!
 
 21
-00:00:58,507 --> 00:01:01,207
-¡Y se metieron por la boca de una montaña!
+00:00:56,407 --> 00:00:58,607
+¡Un mar… con tapón!
 
 22
-00:01:01,483 --> 00:01:02,983
-—Estaba abierta.
+00:00:59,607 --> 00:01:02,307
+¡Y se metieron por la boca de una montaña!
 
 23
-00:01:06,527 --> 00:01:08,427
-¡Y el jaguar volaba!
+00:01:02,583 --> 00:01:04,083
+—Estaba abierta.
 
 24
-00:01:08,477 --> 00:01:10,577
-Bueno… volaba el otro.
+00:01:07,627 --> 00:01:09,527
+¡Y el jaguar volaba!
 
 25
-00:01:11,047 --> 00:01:13,547
-¡Pelearon contra todo lo que no te deja dormir!
+00:01:09,577 --> 00:01:11,677
+Bueno… volaba el otro.
 
 26
-00:01:13,667 --> 00:01:14,817
-¡Los despertadores!
+00:01:12,147 --> 00:01:14,647
+¡Pelearon contra todo lo que no te deja dormir!
 
 27
-00:01:14,867 --> 00:01:15,817
-¡Los mosquitos!
+00:01:14,767 --> 00:01:15,917
+¡Los despertadores!
 
 28
-00:01:15,867 --> 00:01:16,667
-¡El café!
+00:01:15,967 --> 00:01:16,917
+¡Los mosquitos!
 
 29
-00:01:16,727 --> 00:01:18,277
-¡Un gallo con megáfono!
+00:01:16,967 --> 00:01:17,767
+¡El café!
 
 30
-00:01:18,347 --> 00:01:20,547
-¡Un pulpo con ocho despertadores!
+00:01:17,827 --> 00:01:19,377
+¡Un gallo con megáfono!
 
 31
-00:01:22,667 --> 00:01:24,067
-¿Se ha dormido?
+00:01:19,447 --> 00:01:21,647
+¡Un pulpo con ocho despertadores!
 
 32
-00:01:24,367 --> 00:01:26,067
-—Está descansando los ojos.
+00:01:23,767 --> 00:01:25,167
+¿Se ha dormido?
 
 33
-00:01:34,050 --> 00:01:36,250
-Y arriba del todo… la búho…
+00:01:25,467 --> 00:01:27,367
+—Está descansando los ojos.
 
 34
-00:01:36,300 --> 00:01:39,260
-que en el fondo… lo único que quería… ¡era…!
+00:01:35,550 --> 00:01:37,750
+Y arriba del todo… la búho…
 
 35
-00:01:39,300 --> 00:01:40,800
-—¡¡SHHH!! ¡Que eso es el final!
+00:01:37,800 --> 00:01:40,760
+que en el fondo… lo único que quería… ¡era…!
 
 36
-00:01:51,350 --> 00:01:52,750
+00:01:40,800 --> 00:01:42,800
+—¡¡SHHH!! ¡Que eso es el final!
+
+37
+00:01:53,533 --> 00:01:54,933
 —Otra vez no.
