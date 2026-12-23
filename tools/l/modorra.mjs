@@ -2,15 +2,19 @@
 import { Level, Terrain, blobPts, SURF, Model } from '../level.mjs'; import * as P from '../props.mjs'; import { sph, ell, cap, box, U, SUB, mir, disp, cyl, tor, curve } from '../sdf.mjs';
 import { v3, lerp, smooth, clamp, rng, noise2, fbm2, hex, mixc, sdPoly, inPoly, TAU } from '../../src/math.js';
 const { sin, cos, PI } = Math;
+const CRESTA = [[-23, 75.5, 8, 4.5], [-13, 78, 7, -3.5], [-4, 77.5, 7, 5], [5, 78, 6.5, -4], [12.5, 76, 6, 2.6], [20.5, 75.6, 7, -5], [28.5, 74.4, 6, 2.2], [36.5, 72, 8, -5.5], [44, 68.4, 6, 1.8], [51, 65, 7, -5], [57.5, 60, 6, 2.6], [62.5, 54.5, 6, -4], [66.5, 47, 7.5, 5], [71.5, 40, 6, -3], [73, 31, 7, 5], [76, 22, 6.5, -3.5], [77, 12, 8, 5.5], [77.5, 1, 6.5, -3], [75, -9, 8, 5]];
 const VALLE = [[0, 74], [28, 70], [52, 60], [69, 37], [73, 8], [68, -18], [55, -38], [36, -53], [16, -59], [-14, -59], [-35, -53], [-57, -40], [-70, -18], [-74, 10], [-67, 38], [-49, 60], [-26, 71]];
 export const RIO = [[25, -56], [24, -46], [21, -33], [15, -21], [10, -10]], SAL = [[14, 10], [24, 23], [36, 38], [49, 51], [62, 62]], BALSA = blobPts(3, 1, 15, 11.5, 10, .12, 4);
 export function build() {
   const L = new Level('modorra'); L.sun = v3.norm([.72, .62, .44]); L.light = { sky: [.52, .58, .78], sun: [1.02, .84, .54], gnd: [.42, .36, .26], ao: 10 };
   const E = []; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, r = 104 + 5 * sin(a * 3 + 1); E.push([cos(a) * r, sin(a) * r]); }
   const T = new Terrain(L, { cell: 6.2, step: 3.1, edge: E, base: (x, z) => 13.5 + fbm2(x * .03, z * .03, 2) * 5 + smooth(60, 100, Math.hypot(x, z)) * 4 }); L.terr = T; T.vides = .42;
-  T.pit(VALLE, (x, z) => fbm2(x * .045, z * .045, 2) * .75 + smooth(48, 72, Math.hypot(x, z)) * 1.2, { w: 4.6, mids: 2, step: 4 });
+  // el borde del cráter por donde sale el sol: peñas y collados. Liso, su sombra caía en el prado recta como una regla y le hacía un cuadro de luz al sitio donde se empieza
+  for (const [x, z, r, h] of CRESTA) { T.hill(x, z, r, h, 1.25); T.extra.push([x, z, 2], ...[0, 1, 2, 3, 4].map(i => [x + cos(i * 1.257 + x) * r * .5, z + sin(i * 1.257 + x) * r * .5, 1.8])); }
+  const valle = T.pit(VALLE, (x, z) => fbm2(x * .045, z * .045, 2) * .75 + smooth(48, 72, Math.hypot(x, z)) * 1.2, { w: 4.6, mids: 2, step: 2.6 });
   // mesetas
-  T.mesa(blobPts(0, 54, 23, 14.5, 10, .1, 2), (x, z) => 3.4 + noise2(x * .1, z * .1) * .12, { w: 1.3, mids: 1 });
+  // la de la casa se junta por detrás con la pared del valle: entre las dos quedaba una grieta en la que se caía uno y no salía
+  T.mesa(blobPts(0, 54, 23, 14.5, 10, .1, 2).map(([x, z]) => z > 64 ? [x * 1.5, z + 10] : [x, z]), (x, z, h) => Math.max(z > 60 ? h : 0, 3.4 + noise2(x * .1, z * .1) * .12), { w: 1.3, mids: 1 });
   T.mesa(blobPts(-54, 12, 18, 21, 10, .1, 5), 5.6, { w: 1.6, mids: 1 }); T.mesa(blobPts(-63, 2, 10, 11, 8, .1, 6), 10.2, { w: 1.5, mids: 1 });
   T.mesa(blobPts(56, 10, 16, 16, 10, .1, 7), 4.6, { w: 1.5, mids: 1 }); T.mesa(blobPts(62, 5, 9.5, 9.5, 8, .08, 8), 9.4, { w: 1.4, mids: 1 });
   T.mesa(blobPts(-2, -47, 21, 11.5, 10, .07, 9), 3.6, { w: 1.3, mids: 1 }); T.mesa(blobPts(-43, -34, 14, 12, 9, .1, 10), 3.2, { w: 1.4, mids: 1 }); T.mesa(blobPts(47, -32, 13.5, 11.5, 9, .1, 12), 1.9, { w: 1.6 });
@@ -63,7 +67,9 @@ export function build() {
   // --- vegetación
   const TR = [[14, 50, 1.25, 3], [-23, 47, 1, 1], [19, 63, .9, 2], [-3, 66, 1.1, 4], [-36, 40, 1.15, 5], [-40, 47, 1, 6], [-34, 53, 1.1, 2], [24, 40, 1, 1], [30, 50, 1.2, 3], [46, 41, 1.05, 4], [55, 34, 1, 5], [62, 18, 1, 6], [50, 0, .95, 2], [38, -8, 1.1, 1], [54, -16, 1.2, 3], [60, -8, 1, 4], [12, -36, .9, 5], [33, -44, 1.1, 6], [57, -30, 1, 1], [-28, -36, 1, 2], [-52, -26, 1.1, 3], [-36, -46, 1.1, 4], [-56, -12, 1.2, 5], [-38, -8, 1, 6], [-66, 22, 1.05, 1], [-58, 30, 1, 2], [-44, 2, .9, 3], [-22, -38, .95, 4], [18, -8, .9, 6], [5.2, 2.6, .85, 5]];
   const tints = ['#ffffff', '#f2ffd0', '#fff2b8', '#dcffd8', '#ffe39c', '#e8ffc8']; L.keep = TR.map(([x, z, s]) => [x, z, 1.2]); for (const [x, z, s, k] of TR) L.put(P.tree(k, tints[k - 1], 1), x, L.h(x, z) - .1, z, { yaw: x * 3.1 + z, s: s * 1.12 });
-  const r = rng(77); for (let i = 0; i < 150; i++) { const a = r() * TAU, d = r.range(80, 99), x = cos(a) * d, z = sin(a) * d; if (z < -44 && Math.abs(x) < 44) continue; if (sdPoly(T.F[0].P, x, z) < 6.5) continue; i % 3 ? L.put(P.pine(1 + i % 4, ['#fff', '#e6ffd8', '#d8f4e8', '#fff4c8'][i % 4], 1), x, L.h(x, z) - .3, z, { yaw: a * 5, s: r.range(.8, 1.35), col: null }) : L.put(P.tree(1 + i % 6, tints[i % 6], 1), x, L.h(x, z) - .1, z, { yaw: a * 7, s: r.range(1, 1.5), col: null }); }
+  const r = rng(77); for (let i = 0; i < 150; i++) { const a = r() * TAU, d = r.range(80, 99), x = cos(a) * d, z = sin(a) * d; if (z < -44 && Math.abs(x) < 44) continue; if (sdPoly(valle.P, x, z) < 6.5) continue; i % 3 ? L.put(P.pine(1 + i % 4, ['#fff', '#e6ffd8', '#d8f4e8', '#fff4c8'][i % 4], 1), x, L.h(x, z) - .3, z, { yaw: a * 5, s: r.range(.8, 1.35), col: null }) : L.put(P.tree(1 + i % 6, tints[i % 6], 1), x, L.h(x, z) - .1, z, { yaw: a * 7, s: r.range(1, 1.5), col: null }); }
+  // asomados al borde: sus copas mueven la sombra que llega al prado
+  [[-17, 77, 0], [-7.5, 76.5, 1], [2, 77.6, 0], [14.5, 76.6, 1], [27, 76.4, 1], [31.4, 74, 1], [45, 69.4, 1], [58.6, 60.4, 1], [65.6, 50.4, 0], [69.4, 43.4, 1], [72.6, 35.6, 0], [75.4, 26.6, 1], [77, 17, 0]].forEach(([x, z, k], i) => k ? L.put(P.tree(1 + i % 6, tints[i % 6], 1), x, L.h(x, z) - .2, z, { yaw: i * 1.7, s: .95 + (i * 7 % 5) * .11, col: null }) : L.put(P.pine(1 + i % 4, ['#fff', '#e6ffd8', '#d8f4e8', '#fff4c8'][i % 4], 1), x, L.h(x, z) - .3, z, { yaw: i * 2.3, s: .9 + (i * 5 % 4) * .15, col: null }));
   L.scatter(46, 5, [-70, -56, 70, 70], (x, z, r) => { if (!L.free(x, z, 1.4)) return false; L.put(P.bush(r.int(1, 4), r.pick(tints)), x, L.h(x, z) - .1, z, { yaw: r() * 6, s: r.range(.8, 1.35), col: null }); });
   L.scatter(34, 8, [-70, -56, 70, 70], (x, z, r) => { if (!L.free(x, z, 1)) return false; L.put(P.rock(r.int(1, 5), r() < .5 ? 'rock2' : 'mossrock', '#fff'), x, L.h(x, z) - .15, z, { yaw: r() * 6, s: r.range(.35, .95) }); });
   L.scatter(520, 21, [-72, -58, 72, 72], (x, z, r) => { if (!L.free(x, z, .4)) return false; const n = noise2(x * .12, z * .12); L.tuft(x, z, 'tuft', r.range(.45, .85), r.range(.7, 1.1), mixc([.85, 1, .72], [1.2, 1.15, .75], r())); });

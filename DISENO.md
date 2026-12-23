@@ -88,11 +88,10 @@ pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
   dentro del aro, la pipa se le va sola. Se apunta con el ratón, con cualquiera de las dos palancas o con las teclas de andar.
 - **El golpe**: parón breve, empujón de cámara, y el enemigo se aplasta y sale despedido. Las paredes guardan la marca
   de las garras y cada material suelta lo suyo: astillas, algodón, hojas, chispas.
-- **La cámara** (`src/camera.js`): si algo estrecho se cruza detrás, lo rodea en vez de pegarse a la nuca; sigue la altura
-  al planear, se levanta si una loma tapa las piernas y baja si el techo no la deja ver. Se arrima con arranque suave,
-  sin tirones, y si de verdad no cabe, el dúo se transparenta en vez de llenar la pantalla. Lo que se cruza por
-  delante (troncos, matas, bichos) se deshace en puntos a su alrededor en vez de taparlos; las paredes y el suelo, no.
-  En la pelea final da la vuelta por fuera de la linterna.
+- **La cámara** (`src/camera.js`): va siempre con muelle, nunca a saltos. Gira sola despacio y solo si hace falta; si se la
+  mueve a mano, espera antes de volver a opinar. Farolas, postes y troncos no la empujan: se mira quién tapa de verdad al
+  dúo (`src/vista.js`) y a eso, y solo a eso, se le abre un hueco con su forma. Las paredes sí la acercan, pero las ve venir.
+  En el maíz se mira más desde arriba, y en la pelea final da la vuelta por fuera de la linterna.
 - **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
   se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
 
@@ -153,6 +152,9 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **El paisaje del faro** (`src/lejos.js`): desde el mirador se ve el valle de verdad (el mismo nivel), y más allá campos cosidos,
   bosques y la familia del Abuelo dormida en el horizonte (`tools/m/gigantes.mjs`). Con la distancia todo se va al color del cielo.
 - **La linterna** es una luz más del motor: alumbra el cuento, la pausa y la última página.
+- **La nitidez** (`src/nitidez.js`) baja sola si la máquina va justa, pero solo si con eso va más deprisa, y vuelve a subir.
+- **Los ronquidos** son zetas de fieltro crudo con pespunte (`tools/m/ronquido.mjs`), en bulto; las moradas son las que se cogen.
+- **El borde de Modorra** tiene peñas y collados: liso, su sombra caía recta en el prado y dejaba un cuadro de luz al empezar.
 - Los mapas de fieltro salen de los mundos ya cocinados (`node tools/mapas.mjs`): si se mueve un camino, se rehacen.
 
 ## Mundos

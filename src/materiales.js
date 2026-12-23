@@ -11,3 +11,5 @@ export const MAT = {
 };
 // lo que se quita de en medio cuando le tapa el dúo a la cámara
 export const TAPA = ['bark', 'leaves', 'hedge', 'hay', 'thatch', 'wicker', 'cabbage', 'petal', 'seeds'];
+// y lo construido (farolas, vallas, marcos, postes): abre hueco si esconde al dúo, pero no se deshace por tenerlo cerca. El terreno nunca
+export const HUECO = ['white', 'planks', 'sign', 'tiles', 'bricks', 'plaster', 'enamel', 'rust', 'brass', 'glass', 'rope', 'rings', 'clock', 'radio', 'net', 'cromo', 'loza', 'engrane', 'poros', 'paja', 'papel', 'libros', 'stripes', 'dots', 'knit', 'moons', 'vichy', 'towel', 'sock', 'sucker', 'spots', 'wool'];

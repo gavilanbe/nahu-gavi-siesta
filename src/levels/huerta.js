@@ -1,6 +1,7 @@
 // Huerta Duermevela: un huerto crecido encima de una cama gigante. Diez siestas.
 import { llegada } from '../cabezada.js'; import { huerta } from '../escenas/llegadas.js'; import { trastos } from '../ents/trastos.js'; import { trio } from '../ents/brotes.js'; import '../chars/huerta.js'; import { LEVELS } from '../world.js'; import { Zeta, Siesta, Pickup, near } from '../ents/cosas.js'; import { Cama, Puerta, Nube, Prop } from '../ents/mundo.js'; import { rebano, Letrero, sol } from '../ents/comun.js'; import { Despertaton, Trompetijo, Moka, Gallito } from '../ents/enemigos.js'; import { Molino, Gafas, SUELO, Hermana, Cuervo, Eusebio, Expres, Dormideras, Emboscada, Llave, Balsa, Boton, fija } from '../ents/huerta.js'; import { Tenor, Gallina, Clotilde, puertaGallinero } from '../ents/tenor.js'; import { Mover } from '../collide.js'; import { Pausa } from '../ents/pausa.js'; import { v3, m4, clamp, lerp, damp, sin, cos, PI, TAU, abs, ease } from '../math.js';
 const YR = x => 21.95 + 8.5 * Math.exp(-((x / 21) ** 2)), ZR = -92;
+const MAIZ = { pitch: .30, d: 1 }; // entre el maíz se mira desde más arriba: que se vean los pasillos
 LEVELS.huerta = {
   k: 'h', n: 10, killY: -16, nombre: 'Huerta Duermevela',
   sky(L, dt) { sol(L, dt); },
@@ -38,6 +39,7 @@ LEVELS.huerta = {
   onFoe(L, e) { e.emb?.cae(); },
   update(L, dt) {
     const G = L.G, p = G.pl.p, d = (x, z) => Math.hypot(p[0] - x, p[2] - z); if (!L.exp.race && !L.tenor.barra && !G.pl.dream) { const z = p[2] < -62 && abs(p[0]) < 15 ? 'gallinero' : p[0] < -22 && p[2] > 16 ? 'girasoles' : p[0] > 18 && p[2] > 20 ? 'maizal' : p[1] > 9 && p[0] < 0 ? 'molino' : d(31, -9) < 15 ? 'charca' : 'campo'; if (z !== L.z) { L.z = z; G.snd.zone?.(z); } }
+    { const m = L.extra?.maiz, den = m && abs(p[0] - m.x) < m.r && abs(p[2] - m.z) < m.r; if (den && !G.cam.zone) G.cam.zone = MAIZ; else if (!den && G.cam.zone === MAIZ) G.cam.zone = null; }
     if (G.mode !== 'play') return;
     if (!G.flag('h.hola') && L.t > .1) { G.flag('h.hola', 1); this.hola(L, G); return; } if (L.t < 3 && !L.ban && !G.bk) { L.ban = 1; if (G.flag('h.hola')) G.ui.banner = { s: 'Huerta Duermevela', t: 0, d: 2.6, k: 30, y: 96 }; }
     if (!L.tenor.barra && L.puertaG.open && L.tenor.st !== 'dormido' && p[2] < -63.6 && abs(p[0]) < 8 && G.pl.ground) G.play(s => L.tenor.entra(s), { bars: 1 });

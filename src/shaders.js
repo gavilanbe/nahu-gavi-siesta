@@ -83,7 +83,7 @@ void main(){
 export const FS = (NMAT) => HEAD + `
 in vec2 v_uv; centroid in vec4 v_c; centroid in vec4 v_s; flat in float v_l; in vec3 v_w; in vec3 v_n; in vec3 v_rp; in vec3 v_rn; flat in float v_tri; in float v_em;
 uniform sampler2DArray u_tex, u_nrm; uniform sampler2D u_dep, u_scn; uniform vec4 u_mat[${NMAT}];
-uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_skyh, u_skyt; uniform float u_dentro, u_gana, u_vivo, u_time, u_night, u_cut, u_tri, u_fade, u_soft, u_cloud, u_hdr, u_sunk; uniform vec4 u_flash, u_zp, u_roca, u_ver, u_canto; uniform vec3 u_cerca; uniform int u_kind, u_lit, u_skin, u_hd; uniform vec2 u_scroll2, u_res;
+uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_skyh, u_skyt; uniform float u_dentro, u_gana, u_vivo, u_time, u_night, u_cut, u_tri, u_fade, u_soft, u_cloud, u_hdr, u_sunk; uniform vec4 u_flash, u_zp, u_roca, u_ver, u_canto; uniform vec3 u_cerca; uniform vec2 u_mata; uniform int u_kind, u_lit, u_skin, u_hd; uniform vec2 u_scroll2, u_res;
 out vec4 o;
 ` + LUZ + NIEBLA + `
 const vec3 LU=vec3(.30,.59,.11);
@@ -112,7 +112,7 @@ vec3 espejo(vec3 R){ float y=R.y+.05*sin(R.x*4.+1.)*sin(R.z*3.); vec3 a=mix(u_sk
   if(u_dentro>.01){ float q=abs(fract(atan(R.z,R.x)*.4775+.2)-.5); vec3 p=mix(u_amb*.98,u_ambg*.55,smoothstep(.10,.95,y)); p+=vec3(1.05,.98,.86)*smoothstep(.120,.096,q)*smoothstep(.12,.17,y)*smoothstep(.66,.60,y)*smoothstep(.004,.012,q)*smoothstep(.006,.018,abs(y-.38)); a=mix(a,p,u_dentro); }
   return mix(b,a,smoothstep(-.03,.03,y)); }
 void main(){
-  int hd=u_hd; vec4 t, r=vec4(.5,.5,0.,1.); vec3 N=v_n; if(dot(N,N)<1e-4) N=cross(dFdx(v_w),dFdy(v_w))+vec3(0.,1e-6,0.); N=normalize(N); vec3 V=u_cam-v_w; float d=length(V); V/=max(d,1e-4); vec3 G=vec3(0.); int L=int(v_l+.5); vec4 M=L<${NMAT}?u_mat[L]:vec4(0.); bool tapa=M.x>5.; if(tapa) M.x-=10.;
+  int hd=u_hd; vec4 t, r=vec4(.5,.5,0.,1.); vec3 N=v_n; if(dot(N,N)<1e-4) N=cross(dFdx(v_w),dFdy(v_w))+vec3(0.,1e-6,0.); N=normalize(N); vec3 V=u_cam-v_w; float d=length(V); V/=max(d,1e-4); vec3 G=vec3(0.); int L=int(v_l+.5); vec4 M=L<${NMAT}?u_mat[L]:vec4(0.); bool hueco=M.x>5., tapa=hueco&&M.x<15.; if(hueco) M.x-=tapa?10.:20.;
   bool bul=hd==1&&M.y>0.&&u_kind<3&&d<70.;
   if(v_tri>.5){
     vec3 b=pow(abs(normalize(v_rn+vec3(0.,1e-5,0.))),vec3(5.)); b/=b.x+b.y+b.z; vec3 p=v_rp*(v_tri>1.001?v_tri-1.:u_tri); p.y=-p.y;
@@ -133,12 +133,12 @@ void main(){
   // el suelo no se repite: otra lectura mucho más grande cambia el tono por zonas
   if(hd==1&&M.z>0.&&u_kind<3&&u_skin==0){ vec2 q=v_tri>.5?v_w.xz*.05:v_uv*.137+.37; float m=dot(texture(u_tex,vec3(q,v_l)).rgb,LU)/max(dot(textureLod(u_tex,vec3(.5,.5,v_l),8.).rgb,LU),.05); t.rgb*=mix(1.,clamp(m,.55,1.5),M.z); }
   if(musgo>0.) t.rgb=mix(t.rgb,vec3(.26,.40,.12)*(.35+1.5*dot(t.rgb,LU)),musgo); G+=F/max(M.y,.1); float al=t.a*v_c.a; vec3 alb=t.rgb*2.; float f=d;
-  if(u_kind==1){ float a=t.a*min(v_c.a*4.,1.); if(hd==1){ float w=max(fwidth(a),.02); al=clamp((a-u_cut)/w+.5,0.,1.); if(u_lit==0) al*=smoothstep(.9,3.1,d); if(al<.02) discard; } else { if(a<u_cut||(u_lit==0&&d<1.)) discard; al=1.; } }
+  if(u_kind==1){ float a=t.a*min(v_c.a*4.,1.); if(hd==1){ float w=max(fwidth(a),.02); al=clamp((a-u_cut)/w+.5,0.,1.); if(u_lit==0) al*=smoothstep(u_mata.x*.7,u_mata.y,d); if(al<.02) discard; } else { if(a<u_cut||(u_lit==0&&d<1.)) discard; al=1.; } }
   else if(u_kind==2){ float a=clamp((v_c.a*2.1-1.05)*1.6+(t.a-.5)*1.5+.5,0.,1.); al=hd==1?smoothstep(.32,.68,a):smoothstep(.18,.82,a); if(al<.01) discard; }
   else if(u_kind==0) al=1.;
   // lo que se cruza entre la cámara y el dúo se deshace en puntos: troncos, matas, bichos. Las paredes y el suelo, no
-  float fa=u_fade; if(u_kind<2&&(u_lit==1||tapa||u_kind==1||u_cerca.z>0.)){ if(u_lit==1) fa*=smoothstep(u_cerca.x,u_cerca.y,d); else if(tapa) fa*=smoothstep(1.5,3.2,d);
-    if(u_ver.w>0.&&v_w.y>u_ver.y-.72){ vec3 a=u_ver.xyz-u_cam; float l=length(a), s=dot(v_w-u_cam,a)/max(l,.01), q=s/max(l,.01); if(q>0.&&q<.93){ float r2=length(v_w-u_cam-a/l*s), R=u_ver.w*mix(.45,1.,q); fa*=mix(1.,smoothstep(R*.50,R*1.15,r2),smoothstep(.93,.80,q)); } } }
+  float fa=u_fade; if(u_kind<2&&(u_lit==1||hueco||u_kind==1||u_cerca.z>0.)){ if(u_lit==1) fa*=smoothstep(u_cerca.x,u_cerca.y,d); else if(tapa) fa*=smoothstep(u_mata.x,u_mata.y,d);
+    if(u_ver.w>0.&&v_w.y>u_ver.y-.72){ vec3 a=u_ver.xyz-u_cam; float l=length(a), s=dot(v_w-u_cam,a)/max(l,.01), q=s/max(l,.01); if(q>0.&&q<.93){ vec3 w=v_w-u_cam-a/l*s; w.y*=.64; float r2=length(w), R=u_ver.w*max(q,.3); fa*=mix(1.,smoothstep(R*.50,R*1.15,r2),smoothstep(.93,.80,q)); } } }
   if(fa<1.){ vec2 g=mod(gl_FragCoord.xy,4.); float m=fract(dot(floor(g),vec2(.25,.0625))*5.+floor(mod(g.x+g.y,2.))*.5); if(u_hd==1&&u_kind<2){ fa=fa+(m-.47)*.27*step(.004,fa); if(fa<.12) discard; al*=min(fa,1.); } else if(m+.03>fa) discard; }
   vec3 c;
   if(u_lit==1){ // personajes y objetos: luz de cielo y suelo, sol con sombra, borde y pelusa

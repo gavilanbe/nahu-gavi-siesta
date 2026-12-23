@@ -42,6 +42,9 @@ node tools/mapas.mjs   # rehace los mapas del libro de la pausa, si se ha movido
 npm run build      # dist/nahu-gavi.html, todo en un archivo, y dist/web/, por piezas para internet
 node tools/play.mjs guion.js   # juega solo, con un guion de mandos, y hace fotos
 node tools/visita.mjs          # abre lo compilado como alguien de fuera y dice si algo falla
+node tools/play.mjs tools/pruebas/camara.js 640x360 lvl=modorra   # mide la cámara: giros, tirones y lo que tapa
+node tools/play.mjs tools/pruebas/orillas.js 320x180 lvl=modorra  # salta contra todas las orillas, por si hay un agujero
+node tools/pruebas/nitidez.mjs   # el regulador de nitidez, contra máquinas de mentira
 ```
 Los modelos y los mundos no salen de un programa 3D: son código (`tools/m`, `tools/l`) que se cocina en `cooked/`.
 El motor está en `src/`, y el diseño, en `DISENO.md`. `raw/` (fuentes y grabaciones de instrumentos) no está en git.
