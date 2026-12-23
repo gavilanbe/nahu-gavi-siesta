@@ -9,6 +9,8 @@ export const ENV = {
 // nubes: sombra que pasa por el suelo · sunk: fuerza del sol · haces: rayos entre las hojas · brillo y umbral: resplandor · ao: sombra de contacto · roca: barrigas, repisas, vetas y musgo de los cortados
 export const BASE = { nubes: 0, sunk: 1, haces: .55, brillo: .42, umbral: .98, ao: .85, hills: [1, 1, 1], roca: [2.0, .75, .42, .82] };
 for (const k in ENV) ENV[k] = { ...BASE, ...ENV[k] };
+// con la persiana bajada: fuera sigue siendo mediodía; aquí dentro, no
+export const enPenumbra = (e, { k, v }) => { const m = (a, c) => a.map((x, i) => x * (1 + (c[i] - 1) * k)); return { ...e, per: v, top: m(e.top, [.46, .36, .60]), mid: m(e.mid, [.56, .42, .62]), hor: m(e.hor, [.80, .58, .66]), low: m(e.low, [.66, .52, .66]), cloud: m(e.cloud, [.70, .56, .72]), fogc: m(e.fogc, [.62, .50, .66]), hills: m(e.hills || [1, 1, 1], [.60, .50, .68]), nubes: (e.nubes || 0) * (1 - k), haces: (e.haces || 0) * (1 - .7 * k), brillo: (e.brillo || .4) * (1 + .5 * k) }; };
 // de la tarde a la noche, por si algún día se hace
 export const ORO = { hor: [1.0, .74, .38], mid: [.99, .74, .56], top: [.42, .46, .80], low: [1.0, .72, .50], fogc: [1.0, .80, .58], sunc: [.95, .56, .22], amb: [.70, .60, .66], ambg: [.60, .44, .38], cloud: [1.0, .80, .60], hills: [1.0, .82, .68], night: 0, stars: 0, tone: [1.06, .98, .90] };
 export const ROSA = { hor: [1.0, .50, .40], mid: [.84, .44, .62], top: [.28, .22, .56], low: [.82, .42, .50], fogc: [.86, .52, .58], sunc: [.80, .42, .30], amb: [.64, .50, .66], ambg: [.46, .32, .42], cloud: [1.0, .58, .60], hills: [.70, .48, .62], night: .22, stars: 0, tone: [1.05, .97, .98] };

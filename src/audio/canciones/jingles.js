@@ -1,16 +1,18 @@
 // Cortinillas. No se repiten; la mesa baja la música mientras suenan y la devuelve después.
 const P = { nam: { i: 'fagotc', v: 1, p: .14, r: .2 }, pb: { i: 'pizzibajo', src: 'nam', v: .55, p: .1 }, bajo: { i: 'contrabajo', ctr: 36, v: 1, r: .08 } };
-// 1) sube corriendo, se deja caer en la hamaca (0,98 s) y empieza la nana…
-export const siesta1 = { u: 4, bar: 8, bpm: 122.4, loop: false, form: 'A', tr: { ar: { i: 'arpa', src: 'sub', v: .8, p: -.3, r: .3 }, vn: { i: 'violinesc', src: 'sub', v: .7, p: .2, r: .2 }, ca: { i: 'cajita', src: 'mel', v: 1.2, p: .05, r: .5 }, cl: { i: 'clarinete', src: 'mel', oct: -1, v: .95, p: -.2, r: .3 }, pad: { i: 'violas', vc: { lo: 52, hi: 69, n: 3 }, v: .36, r: .4 }, co: { i: 'coro', src: 'pad', vc: { lo: 55, hi: 70, n: 2 }, v: .3, r: .4 }, gt: { i: 'guitarra', vc: 'guitarra', v: .5, p: .3, r: .2 }, ti: { dr: 1, i: 'timbal', m: 43, v: .4, r: .3 }, ...P },
+// 1) la siesta. Bosteza la almohada (do menor) y baja la persiana por la cadencia de siempre: si bemol, la bemol, sol… do mayor,
+// y Nahu cae en la hamaca (0,98 s). La nana la canta cada mundo con lo suyo; el trino del final es Gavi, que no se duerme. No.
+const nana = (mel, dos, gt = 'guitarra') => ({ u: 4, bar: 8, bpm: 122.4, loop: false, form: 'A', tr: { bz: { i: 'clarinetec', v: 1, p: -.1, r: .3 }, m1: { src: 'mel', p: .05, r: .5, ...mel }, m2: { src: 'mel', p: -.24, r: .3, ...dos }, rs: { i: gt, vc: gt, v: .62, p: .3, r: .2 }, tb: { i: 'trombonc', v: .62, p: -.12, r: .2 }, tz: { i: 'violines', v: .34, p: .3, r: .4 }, pad: { i: 'violas', vc: { lo: 52, hi: 69, n: 3 }, v: .36, r: .4 }, co: { i: 'coro', src: 'pad', vc: { lo: 55, hi: 70, n: 2 }, v: .3, r: .4 }, ar: { i: 'arpa', v: .7, p: -.3, r: .4 }, ti: { dr: 1, i: 'timbal', m: 43, v: .5, r: .3 }, ...P },
   sec: { A: {
-    ch: 'G7 | C:4 F:4 | G7sus4 | G7sus4 | C',
-    sub: 'g4 b4 d5 f5 g5 b5 d6 f6 | .:8 | .:8 | .:8 | .:8',
-    mel: '.:8 | e5:3_ eb5_ d5:2_ c5:2_ | a4:2_ g4:6_ | g4:8 | .:8',
-    pad: '.:8 | V:4 V:4 | V:8 | V:8 | V:8', gt: '.:8 | v1:2 v3:2 v1:2 v4:2 | v1:2 v3:2 v4:2 v5:2 | .:8 | v1:8',
-    bajo: "R' .:3 5' .:3 | R:4 R:4 | R:8 | R:8 | R:8", ti: 'x...o.xx|x.......|........|........|........' } } };
-// 2) …hasta que llega la bofetada
-export const siesta2 = { u: 4, bar: 12, bpm: 140, loop: false, form: 'A', tr: { xi: { i: 'xilo', v: .7, p: -.2, r: .16 }, cl: { i: 'clarinetec', src: 'xi', oct: -1, v: .95, p: .2, r: .16 }, tp: { i: 'trompetac', v: .7, p: .1, r: .2 }, tb: { i: 'trombonc', v: .8, p: -.1, r: .2 }, la: { dr: 1, pc: 'latigo', v: .3 }, bo: { dr: 1, pc: 'bombo', v: .8, r: .1 }, ...P },
-  sec: { A: { ch: 'G7:4 C:8', xi: "g4:.5 b4:.5 d5:.5 f5:.5 g5:.5 b5:.5 d6' c6'! . g5' c6' .:4", tp: ".:4 [e4 g4 c5]:1' . . [e4 g4 c5]:1' .:4", tb: "g2' . . b2' c3' . . c3' .:4", nam: ".:6 g2' c3' .:4", bajo: "R' .:3 R' . 5' R' .:4", la: 'x...........', bo: 'x...x..x....' } } };
+    ch: 'Cm:4 Bb:1.5 Ab:1.5 G7:1 | C:4 F:4 | Fm6:2 C/G:6 | G7sus4 | G7 | G7 | C',
+    bz: "g4:1_ c5:2.8^ .:.2 .:4 | .:8 | .:8 | .:8 | .:8 | .:8 | .:8", tb: ".:4 [f3 bb3]:1.5' [eb3 ab3]:1.5' [d3 g3]:1' | .:8 | .:8 | .:8 | .:8 | .:8 | .:8",
+    mel: '.:8 | e5:3_ eb5_ d5:2_ c5:2_ | a4:1.5_ ab4:.5_ g4:6_ | .:2 c5:1_ d5:1_ e5:4? | .:8 | .:8 | .:8', tz: ".:8 | .:8 | .:8 | .:4 b4:4=? | b4:8= | b4:8= | .:8",
+    rs: ".:4 D:1.5' D:1.5' D:1' | .:8 | .:8 | .:8 | .:8 | .:8 | .:8", ar: '.:8 | c3:1 g3 c4 e4 f3 a3 c4 f4 | f3 ab3 c4 g3 c4 e4 g4:2 | .:8 | .:8 | .:8 | .:8',
+    pad: '.:8 | V:4 V:4 | V:2 V:6 | V:8 | V:8 | V:8 | V:8', bajo: "R:3 . R:1.5 R:1.5 R:1 | R:4 R:4 | R:2 R:6 | R:8 | R:8 | R:8 | R:8", ti: 'x...x..x|x.......|........|........|........|......xx|x.......' } } });
+export const siesta1 = nana({ i: 'cajita', v: 1.2 }, { i: 'clarinete', oct: -1, v: .95 }), siesta1h = nana({ i: 'marimba', v: 1.1 }, { i: 'flauta', oct: -1, v: .9 }), siesta1c = nana({ i: 'vibra', v: 1.1 }, { i: 'fuelle', oct: -1, v: .7 }), siesta1f = nana({ i: 'vidrio', v: .9 }, { i: 'celesta', v: 1 });
+// 2) …hasta que lo despiertan: salta (0,4 s), la almohada se desinfla dando vueltas y se cose en su sitio (1,2 s: sol, do)
+export const siesta2 = { u: 4, bar: 16, bpm: 150, loop: false, form: 'A', tr: { xi: { i: 'xilo', v: .7, p: -.2, r: .16 }, cl: { i: 'clarinetec', src: 'xi', oct: -1, v: .95, p: .2, r: .16 }, tp: { i: 'trompetac', v: .7, p: .1, r: .2 }, tb: { i: 'trombonc', v: .8, p: -.1, r: .2 }, la: { dr: 1, pc: 'latigo', v: .3 }, bo: { dr: 1, pc: 'bombo', v: .8, r: .1 }, pa: { dr: 1, pc: 'pandero', v: .4, p: -.3, r: .1 }, ...P },
+  sec: { A: { ch: 'G7:4 C:7 G7:1 C:4', xi: "g4:.5 b4:.5 d5:.5 f5:.5 g5:.5 b5:.5 d6' c6'! . g5:.5 ab5:.5 g5:.5 f#5:.5 g5:.5 eb5:.5 e5:.5 c5:.5 . d5' [c5 e5 c6]'! .:3", tp: ".:4 [e4 g4 c5]:1' .:6 [f4 b4]' [e4 g4 c5]:3 .", tb: "g2' . . b2' c3' . g3:4~\\ . g2' c3:3 .", nam: ".:11 g2' c3' .:3", bajo: "R' .:3 R' .:2 5' .:3 R' R:3 .", la: 'x...............', bo: 'x...x......xx...', pa: '....x......xx...' } } };
 // la cama se hace: fa, fa menor… do
 export const cama = { u: 2, bar: 8, bpm: 96, loop: false, form: 'A', tr: { vn: { i: 'violines', src: 'mel', v: 1, p: -.2, r: .4 }, ca: { i: 'cajita', src: 'mel', oct: 0, v: .8, p: .2, r: .5 }, cv: { i: 'trompa', v: .8, p: .2, r: .4 }, ar: { i: 'arpa', v: .8, p: -.3, r: .4 }, pad: { i: 'violas', vc: { lo: 52, hi: 69, n: 3 }, v: .34, r: .4 }, ...P }, sec: { A: { ch: 'F:2 Fm6:2 C:4', mel: 'a5:1.5 g5:.5 ab5:1 f5:1 e5:4', cv: 'c4:2 d4:2 c4:4', ar: 'f3:.5 a3:.5 c4:.5 f4:.5 ab4:.5 c5:.5 d5:.5 f5:.5 g5:.5 e5:.5 c5:.5 g4:2.5', pad: 'V:2 V:2 V:4', bajo: 'R:2 R:2 R:4', nam: ".:5 g2' c3' ." } } };
 // una, dos, tres, cuatro… cin…

@@ -9,13 +9,15 @@ export class Actor {
   }
   play(anim, { fade = .12, speed = 1, restart = false, ...a } = {}) { this.a = { ...a }; this.speed = speed; if (this.anim === anim && !restart) return this; if (this.int) { this.int.cambia(fade > 0 && this.anim); this.anim = anim; this.t = 0; return this; } const r = this.rig, Z = this.Z || [r.rot, r.pos, r.scl]; for (let i = 0; i < Z[0].length; i++) this.F[0][i] = wrap(Z[0][i]); this.F[1].set(Z[1]); this.F[2].set(Z[2]); this.bt = 0; this.bd = this.anim ? fade : 0; this.anim = anim; this.t = 0; return this; }
   mood(o) { Object.assign(this.want, { lx: 0, ly: 0, lid: 0, low: 0, ang: 0, mood: '', big: 1 }, o); return this; }
+  // vela: quien no se duerme cuando se duerme el mundo entero (gl.duerme)
   update(dt, phase = null) {
+    const D = this.vela ? 0 : this.gl.duerme || 0; if (D) dt *= 1 - .78 * D;
     if (this.int) return this.int.update(dt, phase); this.t += dt * this.speed; const r = this.rig; r.reset(); this.anim?.(r, phase ?? this.t, this.a, this);
     const f = this.face, w = this.want; for (const k of ['lx', 'ly', 'low', 'ang', 'big']) f[k] = damp(f[k], w[k], 18, dt); f.lid = damp(f.lid, w.lid, 22, dt); f.mood = w.mood; f.mouth = damp(f.mouth, Math.max(w.mouth || 0, this.talk), 30, dt); this.talk = Math.max(0, this.talk - dt * 5);
     this.blink -= dt; if (this.blink < 0) { this.blinkT = 0; this.blink = 1.6 + Math.random() * 3.6; if (Math.random() < .2) this.blink = .22; } let b = 0; if (this.blinkT >= 0) { this.blinkT += dt; b = this.blinkT < .06 ? this.blinkT / .06 : this.blinkT < .10 ? 1 : 1 - (this.blinkT - .10) / .08; if (this.blinkT > .18) { this.blinkT = -1; b = 0; } }
     this.extra?.(r, dt, f); if (this.bt < this.bd) { this.bt += dt; const q = clamp(this.bt / this.bd), e = q * q * (3 - 2 * q); for (const [A, B] of [[this.F[0], r.rot], [this.F[1], r.pos], [this.F[2], r.scl]]) for (let i = 0; i < B.length; i++) B[i] = lerp(A[i], B[i], e); }
     if (this.fin) { const Z = this.Z ||= [r.rot.slice(), r.pos.slice(), r.scl.slice()]; Z[0].set(r.rot); Z[1].set(r.pos); Z[2].set(r.scl); this.fin(r, dt); } if (r.soft) { r.E.M = this.mat; r.E.I = m4.inv(this.mat); r.E.dt = dt; r.E.y = this.suelo ?? -1e9; }
-    r.compute(); if (this.eyes) this.eyes.set({ ...f, lid: this.noblink ? f.lid : Math.max(f.lid, b) }); this.sq.step(dt); this.flash = Math.max(0, this.flash - dt * 6); return this;
+    r.compute(); if (this.eyes) this.eyes.set({ ...f, lid: Math.max(D, this.noblink ? f.lid : Math.max(f.lid, b)) }); this.sq.step(dt); this.flash = Math.max(0, this.flash - dt * 6); return this;
   }
   // para lo que se dibuja fuera del mundo (menús, créditos): la cara, al día y ya
   repinta() { this.mesh.C?.forEach(c => c.pinta()); return this; }

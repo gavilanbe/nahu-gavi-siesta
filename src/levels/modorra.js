@@ -77,5 +77,4 @@ LEVELS.modorra = {
     // entrar por la boca del Abuelo
     if (G.save.open.faro && G.mode === 'play' && abs(p[0]) < 7 && p[2] < -62 && p[1] < 12) { G.play(async s => { G.ui.lidV = 2; await s.close(); await G.load('faro', 'inicio'); G.store(); await s.open(2); }, { bars: 0, keep: 1 }); }
     if (G.mode === 'play' && G.pl.ground && !G.pl.dream) { const n = G.count(); taunt(L, n); if (!G.flag('hub.hola') && L.t > .3) { G.flag('hub.hola', 1); } } },
-  onSiesta(L, id, n) { const G = L.G; if (n === 1) G.after = () => G.play(async s => { s.two('gavi', 'nahu', { d: 3.6, blend: .4 }); s.shot('gavi', { blend: .4 }); await s.say('gavi', '¿Ya? ¿Eso ha sido una siesta *entera*?', { a: 'surprise' }); await s.say('nahu', 'Con *sueño* y todo. Salías tú.', { a: 'happy', shot: { blend: .35 } }); await s.say('gavi', '¿Y qué hacía yo?', { a: 'think', shot: { blend: .35 } }); await s.say('nahu', '*Callarte*.', { a: 'sleepy', shot: { blend: .35 } }); await s.say('gavi', 'Con *dos* de esas se puede hacer la cama de paja. Está al noroeste, pasado el estanque.', { a: 'point', shot: { blend: .35 } }); }); },
 };

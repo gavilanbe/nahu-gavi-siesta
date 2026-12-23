@@ -23,7 +23,7 @@ export function mixM(a, b, t) {
 const COLA = [[170, 13], [140, 11], [112, 9.5], [88, 8], [70, 7], [58, 6]], sinCapa = q => !q.capa;
 export class Duo {
   constructor(gl) {
-    this.n = new Actor(gl, 'nahu'); this.g = new Actor(gl, 'gavi'); this.p = [0, 0, 0]; this.yaw = 0; this.scale = 1; this.rx = 0; this.rz = 0;
+    this.n = new Actor(gl, 'nahu'); this.g = new Actor(gl, 'gavi'); this.n.vela = this.g.vela = true; this.p = [0, 0, 0]; this.yaw = 0; this.scale = 1; this.rx = 0; this.rz = 0;
     this.mount = 'back'; this.mA = null; this.mt = 1; this.md = .1; this.mh = 0; this.hide = false; this.hideG = false; this.mask = 0; this.maskT = 0; this.free = null; // Gavi suelto: {p, yaw, rx, rz}
     this.cape = [new Spring(0, 90, 9), new Spring(0, 80, 8), new Spring(0, 70, 7)]; this.capeZ = new Spring(0, 60, 8);
     blandos(this.n.rig, { ...Object.fromEntries(COLA.map(([k, c], i) => ['tail' + (i + 1), [i < 5 ? 'tail' + (i + 2) : [0, .13, .09], { k, c, aire: 1.0, tope: .85, suelo: .075, choca: i ? .055 : 0 }]])), earL: [[.03, .13, -.01], { k: 560, c: 17, aire: 1.6, tope: .65 }], earR: [[-.03, .13, -.01], { k: 560, c: 17, aire: 1.6, tope: .65 }] });
