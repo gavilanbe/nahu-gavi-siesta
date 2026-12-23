@@ -2,10 +2,10 @@
 //   sombras (dos mapas del sol) → begin: cielo y sólidos → opaco: copia de fondo y oclusión → agua, humo y luces
 //   → post: brillo, haces, lente y revelado → interfaz → end: al lienzo.
 import { m4, v3 } from './math.js';
-import { NAMES, EYE_LAYERS, FONT0 } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js'; import { Caras } from './caras.js';
+import { NAMES, EYE_LAYERS, FONT0 } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT, TAPA } from './materiales.js'; import { Caras } from './caras.js';
 const { HEAD, MAXB } = SH; export { MAXB };
 export const EYES = NAMES.length, STRIDE = 32, TEX = 256, NIV = 9; export { EYE_LAYERS, FONT0 }; if (FONT0 + NFONT > 250) throw new Error('no caben más capas de textura');
-const NLAY = NAMES.length, LAN = new Float32Array(16);
+const NLAY = NAMES.length, LAN = new Float32Array(16), AQUI = [-1, -.5];
 
 export class Mesh { constructor(vao, count, type, groups) { this.vao = vao; this.count = count; this.type = type; this.groups = groups; } }
 
@@ -15,7 +15,7 @@ export class GL {
     this.canvas = canvas; this.samples = Math.min(4, g.getParameter(g.MAX_SAMPLES)); this.hdr = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); this.aniso = g.getExtension('EXT_texture_filter_anisotropic');
     this.hd = true; this.tope = 1440; this.lines = 0; this.esc = 1; this.sm = 0; this.fase = 0; this.SM = 2048; this.RAD = [13, 64]; this.lv = [m4.id(), m4.id()]; this.shOn = false;
     const P = (v, f) => this.prog(v, f), Q = SH.POSTV; this.P = { world: P(SH.VS, SH.FS(NLAY)), sh: P(SH.SHV, SH.SHF), hier: P(SH.HV, SH.HF), sky: P(SH.SKYV, SH.SKYF), rel: P(Q, SH.RELIEVE), ao: P(Q, SH.AOF), aob: P(Q, SH.AOB), aom: P(Q, SH.AOM), down: P(Q, SH.DOWN), up: P(Q, SH.UP), haces: P(Q, SH.HACES), lente: P(Q, SH.LENTE), comp: P(Q, SH.COMP), fin: P(Q, SH.FINAL), tela: P(SH.TELAV, SH.TELAF), pompa: P(SH.POMPAV, SH.POMPAF) };
-    for (const k in this.P) { const { p, u } = this.P[k]; g.useProgram(p); for (const [n, i] of [['tex', 0], ['nrm', 1], ['smap', 2], ['dep', 3], ['scn', 4], ['pt', 9], ['ph', 10], ['fu', 11], ['so', 12]]) if (u[n]) g.uniform1i(u[n], i); } g.useProgram(this.P.world.p); g.uniform4fv(this.P.world.u.mat, new Float32Array(NAMES.flatMap(n => MAT[n] || [0, .6, 0, 0])));
+    for (const k in this.P) { const { p, u } = this.P[k]; g.useProgram(p); for (const [n, i] of [['tex', 0], ['nrm', 1], ['smap', 2], ['dep', 3], ['scn', 4], ['pt', 9], ['ph', 10], ['fu', 11], ['so', 12]]) if (u[n]) g.uniform1i(u[n], i); } g.useProgram(this.P.world.p); g.uniform4fv(this.P.world.u.mat, new Float32Array(NAMES.flatMap(n => { const m = (MAT[n] || [0, .6, 0, 0]).slice(); if (TAPA.includes(n)) m[0] += 10; return m; })));
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     this.tiles(sheet, font); this.caras = new Caras(this, EYES, EYE_LAYERS); this.dyn = this.dynamic(60000); this.mapa();
     this.env = { fogc: [.75, .85, .95], fog: [60, 220, .85], sun: v3.norm([.5, .8, .35]), sunc: [.55, .5, .4], amb: [.62, .66, .74], ambg: [.36, .32, .36], rim: [.18, .17, .14], top: [.16, .45, .85], mid: [.42, .72, .95], hor: [.85, .93, .95], low: [.6, .75, .8], cloud: [1, 1, 1], clouds: 1, stars: 0, night: 0, sat: 1.06, con: 1.03, tone: [1, 1, 1] };
@@ -89,16 +89,18 @@ export class GL {
   luz(u, sin) { const g = this.g, R = this.RAD, S = this.SM; g.uniformMatrix4fv(u.lv, false, new Float32Array([...this.lv[0], ...this.lv[1]])); g.uniform3f(u.ltx, 2 * R[0] / S, 2 * R[1] / S, S); g.uniform1f(u.sh, sin ? 0 : this.shK || 0); }
   useWorld(vp, eye) {
     this.vpw = vp; this.ojo = eye; const g = this.g, e = this.env, { p, u } = this.P.world, fuera = e.fog[2] === 0 || this.fase === 3; g.useProgram(p); this.u = u; g.uniformMatrix4fv(u.vp, false, vp); g.uniform3fv(u.cam, eye); g.uniform3fv(u.sun, e.sun); g.uniform3fv(u.sunc, e.sunc); g.uniform3fv(u.amb, e.amb); g.uniform3fv(u.ambg, e.ambg); g.uniform3fv(u.rim, e.rim); g.uniform1f(u.night, e.night); g.uniform3fv(u.fogc, e.fogc); g.uniform3fv(u.fogs, this.fogs); g.uniform4f(u.fog, e.fog[0], 1 / (e.fog[1] - e.fog[0]), e.fog[2], fuera ? 0 : .75);
-    g.uniform3fv(u.skyh, e.hor); g.uniform3fv(u.skyt, e.mid); g.uniform1i(u.hd, this.hd ? 1 : 0); g.uniform1f(u.cloud, fuera ? 0 : e.nubes ?? 0); g.uniform1f(u.sunk, e.sunk ?? 1); g.uniform4fv(u.roca, fuera ? [.8, .5, .5, 0] : e.roca || [0, 0, 0, 0]); g.uniform1f(u.hdr, 1); g.uniform1f(u.soft, 0); g.uniform4fv(u.zp, this.zp); g.uniform2f(u.res, this.w, this.h); this.luz(u, fuera); this.comunes(u); g.vertexAttrib4f(5, 0, 0, 0, 1); this.kind = -1; this.cull = null; this.setKind(0);
+    g.uniform3fv(u.skyh, e.hor); g.uniform3fv(u.skyt, e.mid); g.uniform1i(u.hd, this.hd ? 1 : 0); g.uniform1f(u.cloud, fuera ? 0 : e.nubes ?? 0); g.uniform1f(u.sunk, e.sunk ?? 1); g.uniform4fv(u.roca, fuera ? [.8, .5, .5, 0] : e.roca || [0, 0, 0, 0]); g.uniform1f(u.hdr, 1); g.uniform1f(u.soft, 0); g.uniform4fv(u.zp, this.zp); g.uniform2f(u.res, this.w, this.h); this.vela(fuera ? 0 : 1); this.luz(u, fuera); this.comunes(u); g.vertexAttrib4f(5, 0, 0, 0, 1); this.kind = -1; this.cull = null; this.setKind(0);
   }
+  // a quién hay que poder ver siempre: ver = [x, y, z, radio]; cerca = [desde, hasta] de lo que se deshace pegado a la cámara. Se apaga al pintar a quien se protege
+  vela(on) { const g = this.g, u = this.u, c = on && this.cerca || AQUI; g.uniform4fv(u.ver, on && this.ver || ZERO); g.uniform3f(u.cerca, c[0], c[1], on && this.todo ? 1 : 0); }
   setKind(k, cull = true) {
-    const g = this.g; if (k !== this.kind) { this.kind = k; g.uniform1i(this.u.kind, k === 5 ? 6 : k); if (k <= 1) { g.disable(g.BLEND); g.depthMask(true); } else { g.enable(g.BLEND); g.depthMask(false); if (k === 4) g.blendFunc(g.SRC_ALPHA, g.ONE); else g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); } if (k === 1 && this.hd) g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); else g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); if (k === 2) { g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(-1, -2); } else g.disable(g.POLYGON_OFFSET_FILL); }
+    const g = this.g; if (k !== this.kind) { this.kind = k; g.uniform1i(this.u.kind, k === 5 ? 6 : k); if (k <= 1) { g.disable(g.BLEND); g.depthMask(true); } else { g.enable(g.BLEND); g.depthMask(false); if (k === 4) g.blendFunc(g.SRC_ALPHA, g.ONE); else g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); } if (k < 2 && this.hd) g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); else g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); if (k === 2) { g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(-1, -2); } else g.disable(g.POLYGON_OFFSET_FILL); }
     if (cull !== this.cull) { this.cull = cull; cull ? g.enable(g.CULL_FACE) : g.disable(g.CULL_FACE); }
   }
   // o: {lit, bones, tint, flash, tri, fade, scroll, cut, sin: no da sombra}
   draw(m, mat, o = {}, pass = null) {
     if (this.sm) { if (!o.sin && (o.fade ?? 1) > .5) this.drawSh(m, mat, pass ? { ...o, partes: pass } : o); return; } if (this.negro) o = { ...o, flash: TINTA };
-    const g = this.g, u = this.u; if (m.cara && !this.negro) { this.caras.sale(m); g.uniform2f(u.cara, m.cara[0], m.cara[1]); } g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1i(u.lit, o.lit ? 1 : 0); g.uniform4fv(u.tint, o.tint || ONE); g.uniform4fv(u.flash, o.flash || ZERO); g.uniform1f(u.tri, o.tri || 1); g.uniform1f(u.fade, o.fade ?? 1);
+    const g = this.g, u = this.u; if (m.cara && !this.negro) { this.caras.sale(m); g.uniform2f(u.cara, m.cara[0], m.cara[1]); } g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1i(u.lit, o.lit ? 1 : 0); g.uniform4fv(u.tint, o.tint || ONE); g.uniform4fv(u.flash, o.flash || ZERO); g.uniform4fv(u.canto, o.canto || ZERO); g.uniform1f(u.tri, o.tri || 1); g.uniform1f(u.fade, o.fade ?? 1);
     g.bindVertexArray(m.vao);
     for (const q of m.groups) { if (pass && !pass(q)) continue; this.setKind(o.kind ?? q.k, !(q.ds || o.ds)); const s = q.sc || o.scroll || Z2; g.uniform2f(u.scroll, (s[0] * this.time) % 1, (s[1] * this.time) % 1); if (this.kind === 3) g.uniform2f(u.scroll2, (this.time * .021) % 1, (this.time * -.017) % 1); g.uniform1f(u.wave, q.wv || 0); g.uniform1f(u.cut, q.cut || .5); g.drawElements(g.TRIANGLES, q.n, m.type, q.s * (m.type === g.UNSIGNED_INT ? 4 : 2)); this.draws++; }
   }

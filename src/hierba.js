@@ -9,7 +9,7 @@ function geo(g) { // una mata: briznas de tres triángulos, abiertas en abanico
 }
 export class Hierba {
   constructor(gl, hb, parcelas) {
-    this.gl = gl; const g = gl.g, G = geo(g), b = this.b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, hb, g.STATIC_DRAW); this.n = G.n; const m = gl.media[TILE.grass]; this.raiz = m.map((v, i) => v * [.96, .98, .92][i]); this.punta = m.map((v, i) => lerp(v, [.86, 1.0, .42][i], .40));
+    this.gl = gl; const g = gl.g, G = geo(g), b = this.b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, hb, g.STATIC_DRAW); this.n = G.n; const m = gl.media[TILE.grass]; this.raiz = m.map((v, i) => v * [.97, .99, .95][i]); this.punta = m.map((v, i) => lerp(v, [.80, .98, .46][i], .26));
     this.P = parcelas.map(([s, n, x, y, z, r]) => { const v = g.createVertexArray(); g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER, G.vb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 16, 0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 4, g.UNSIGNED_BYTE, true, 16, 12); g.bindBuffer(g.ARRAY_BUFFER, b); for (const [k, c, t, nz, o] of [[2, 3, g.FLOAT, false, 0], [3, 4, g.UNSIGNED_BYTE, true, 12], [4, 4, g.UNSIGNED_BYTE, true, 16]]) { g.enableVertexAttribArray(k); g.vertexAttribPointer(k, c, t, nz, 20, s * 20 + o); g.vertexAttribDivisor(k, 1); } g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, G.ib); return { v, n, x, y, z, r }; }); g.bindVertexArray(null);
   }
   free() { const g = this.gl.g; this.P.forEach(p => g.deleteVertexArray(p.v)); g.deleteBuffer(this.b); }

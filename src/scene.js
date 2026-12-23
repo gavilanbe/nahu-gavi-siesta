@@ -62,7 +62,7 @@ export class Scene {
 }
 function drawPick(ui, k, b) { const n = k.opts.length, lh = 19, w = Math.max(...k.opts.map(s => ui.width(s, 'd', 15))) + 34, x = Math.min(ui.W - w / 2 - 14, b.x + b.w / 2 - w / 2 + 12), y = Math.min(288 - n * lh / 2 - 22, b.y + b.h / 2 + 12 + n * lh / 2), s = Math.min(1, k.t * 7); ui.pillow(x, y, w * s, (n * lh + 12) * s, { tass: 0, c: [1, .90, .70] }); if (s < 1) return; k.opts.forEach((o, i) => { const yy = y - (n - 1) * lh / 2 + i * lh + 5, on = i === k.i; if (on) { ui.icon('zeta', x - w / 2 + 13 + Math.sin(ui.t * 8) * 1.2, yy - 5, 7, [1.5, 1.1, 1.9]); } ui.text(o, x - w / 2 + 24, yy, { f: 'd', k: 15, c: on ? [1.5, .22, .3] : [.24, .12, .2] }); }); }
 // Nahu y Gavi como actores de escena (cara, gesto y voz)
-class Lead {
+export class Lead {
   constructor(G, k) { this.G = G; this.k = k; this.duo = 1; this.seam = k === 'gavi' ? [.35, .65, 1.35] : [1.55, .75, .2]; this.rate = k === 'gavi' ? 1.25 : .82; this.voz = k; this.cam0 = { a: k === 'gavi' ? .42 : .5 }; }
   get a() { return this.k === 'gavi' ? this.G.pl.d.g : this.G.pl.d.n; }
   head() { const d = this.G.pl.d; if (this.k === 'gavi' && !d.free && d.mount === 'cabeza' && d.mt < d.md) return m4.pt(m4.mul(d.n.mat, d.mountM('cabeza')), [0, .86, 0]); return this.k === 'gavi' ? this.a.at('head', [0, .26, 0]) : this.a.at('head', [0, .52, 0]); } yaw() { return this.k === 'gavi' && this.G.pl.d.free ? this.G.pl.d.free.yaw : this.G.pl.yaw; }

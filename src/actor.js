@@ -22,7 +22,7 @@ export class Actor {
   // para lo que se dibuja fuera del mundo (menús, créditos): la cara, al día y ya
   repinta() { this.mesh.C?.forEach(c => c.pinta()); return this; }
   place(p, yaw = 0, s = 1, rx = 0, rz = 0) { const q = this.sq.x, w = 1 / Math.sqrt(Math.max(.2, q)); m4.trs(p, [rx, yaw, rz], [s * w, s * q, s * w], this.mat); return this; }
-  draw(o = {}, partes = null) { this.gl.draw(this.mesh, this.mat, { lit: true, bones: this.rig.out, tri: MODELS[this.name].info.tri || 2, tint: this.tint, flash: this.flash > 0 ? [1, 1, 1, this.flash * .7] : null, ...o }, partes); }
+  draw(o = {}, partes = null) { this.gl.draw(this.mesh, this.mat, { lit: true, bones: this.rig.out, tri: MODELS[this.name].info.tri || 2, tint: this.tint, flash: this.flash > 0 ? [1, 1, 1, this.flash * .7] : null, canto: this.canto, ...o }, partes); }
   at(b, off) { return m4.pt(this.mat, this.rig.at(b, off)); }
   world(b) { return m4.mul(this.mat, this.rig.W[this.rig.idx[b]]); }
 }

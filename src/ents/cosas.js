@@ -11,10 +11,10 @@ export class Zeta extends Ent {
     this.p[1] = this.y0 + .55 + sin(this.t * 2.2 + this.i) * .07 + this.h; if (G.mode === 'play' && near(this, 1.15, 1.6)) this.pick(); }
   bota(f) { this.hy = 5.2 * f; this.h = Math.max(this.h || 0, .01); this.b.kick(3 * f); }
   pick() { const G = this.G; if (!G.flag('1.zeta')) { G.flag('1.zeta', 1); return PRIMERA.zeta(G, this); } this.take = .001; this.s = v3.sub(this.p, G.pl.p); G.save.zetas[this.L.name].push(this.i); G.ui.show('zetas'); G.snd.play('zeta', { n: G.zc = (G.time - (G.zt || 0) < 1.6 ? (G.zc || 0) + 1 : 0) }); G.zt = G.time; this.L.def.onZeta?.(this.L, G.zetas()); }
-  draw(gl) { let sx = 1, sy = this.b.x; if (this.take) { const q = clamp(this.take / .38), k = q < .24 ? 1 : 1 - ease.in((q - .24) / .76) * .72; sy = (q < .24 ? 1 - sin(q / .24 * PI) * .45 : 1.28) * k; sx = (q < .24 ? 1 + sin(q / .24 * PI) * .30 : .86) * k; } else sx = 1 / Math.sqrt(Math.max(.3, sy)); const l = (this.ce || 0) * .30, pl = this.G.pl.p, dx = pl[0] - this.p[0], dz = pl[2] - this.p[2], n = Math.hypot(dx, dz) || 1; gl.draw(this.G.mesh('zeta'), m4.mul(m4.trs(this.p, [dz / n * l, 0, -dx / n * l]), m4.trs([0, 0, 0], [0, (this.gi || 0) + (this.take || 0) * 24, 0], [.98 * sx, .98 * sy, .98 * sx])), Z); }
+  draw(gl) { let sx = 1, sy = this.b.x; if (this.take) { const q = clamp(this.take / .38), k = q < .24 ? 1 : 1 - ease.in((q - .24) / .76) * .72; sy = (q < .24 ? 1 - sin(q / .24 * PI) * .45 : 1.28) * k; sx = (q < .24 ? 1 + sin(q / .24 * PI) * .30 : .86) * k; } else sx = 1 / Math.sqrt(Math.max(.3, sy)); const l = (this.ce || 0) * .30, pl = this.G.pl.p, dx = pl[0] - this.p[0], dz = pl[2] - this.p[2], n = Math.hypot(dx, dz) || 1; gl.draw(this.G.mesh('zeta'), m4.mul(m4.trs(this.p, [dz / n * l, 0, -dx / n * l]), m4.trs([0, 0, 0], [0, (this.gi || 0) + (this.take || 0) * 24, 0], [1.18 * sx, 1.18 * sy, 1.18 * sx])), Z); }
   shadow(fx) { if (!this.take) fx.shadow([this.p[0], this.y0 + .3, this.p[2]], .3, .38, 5); }
 }
-const Z = { lit: true, tri: 3 };
+const Z = { lit: true, tri: 3, canto: [1.25, 1.10, 1.45, .85] };
 // ---- Galleta / pipas sueltas
 export class Pickup extends Ent {
   init() { this.y0 = this.p[1]; this.sr = .28; if (this.v) { this.fly = 1; } }

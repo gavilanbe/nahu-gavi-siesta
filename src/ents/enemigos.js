@@ -1,8 +1,9 @@
 // Lo que no deja dormir. Todos avisan antes de atacar, todos reaccionan al golpe y todos sueltan algo.
 import { Ent, Pickup } from './cosas.js'; import { Actor } from '../actor.js'; import { animOf } from '../chars/gente.js'; import { v3, m4, clamp, lerp, damp, dampA, wrap, sin, cos, PI, TAU, abs, ease, rng, Spring } from '../math.js'; import { TILE } from '../tiles.js';
 import { vuelca } from './vuelca.js';
+const BORDE = [1.35, 1.22, 1.0, .55]; // vivo claro: que se recorten sobre la hierba
 export class Foe extends Ent {
-  init() { this.a = new Actor(this.G.gl, this.m); this.home = this.p.slice(); this.y0 = this.p[1]; this.yaw = this.o.yaw ?? Math.random() * TAU; this.foe = true; this.v = [0, 0, 0]; this.st = 'idle'; this.st_t = Math.random() * 2; this.hp = this.o.hp || this.HP; this.r = this.R; this.hh = this.HH; this.ph = 0; this.sr = this.r * 1.15; this.see = this.o.see || 9; this.leash = this.o.leash || 13; this.s = this.o.s || 1; this.spawnT = this.o.spawn ? .5 : 0; this.vy = 0; this.alto = 0; this.ix = new Spring(0, 130, 8.5); this.iz = new Spring(0, 130, 8.5); this.golT = 0; this.dura = .42; this.setup?.(); this.set('idle'); }
+  init() { this.a = new Actor(this.G.gl, this.m); this.a.canto = BORDE; this.home = this.p.slice(); this.y0 = this.p[1]; this.yaw = this.o.yaw ?? Math.random() * TAU; this.foe = true; this.v = [0, 0, 0]; this.st = 'idle'; this.st_t = Math.random() * 2; this.hp = this.o.hp || this.HP; this.r = this.R; this.hh = this.HH; this.ph = 0; this.sr = this.r * 1.15; this.see = this.o.see || 9; this.leash = this.o.leash || 13; this.s = this.o.s || 1; this.spawnT = this.o.spawn ? .5 : 0; this.vy = 0; this.alto = 0; this.ix = new Spring(0, 130, 8.5); this.iz = new Spring(0, 130, 8.5); this.golT = 0; this.dura = .42; this.setup?.(); this.set('idle'); }
   set(k, o = {}) { if (this.k === k && !o.restart) return; this.k = k; this.a.play(animOf(this.m, k), { fade: .1, ...o }); }
   go(st) { this.st = st; this.st_t = 0; }
   dist() { const p = this.G.pl.p; return Math.hypot(p[0] - this.p[0], p[2] - this.p[2]); } aim() { const p = this.G.pl.p; return Math.atan2(p[0] - this.p[0], p[2] - this.p[2]); }
