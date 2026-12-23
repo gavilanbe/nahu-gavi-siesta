@@ -26,6 +26,13 @@ const LABOR = {
     c = col(c); const n = 44, cs = cos(rot), sn = sin(rot), q = 2 / ex, pt = (t, k) => { const C = cos(t), S = sin(t), o = 1 + irr * (.016 * sin(t * 3 + sem * 2.1) + .012 * sin(t * 7 + sem * 5.3)), X = Math.sign(C) * abs(C) ** q * w / 2 * o * k, Y = Math.sign(S) * abs(S) ** q * h / 2 * o * k; return [x + X * cs - Y * sn, y + X * sn + Y * cs, X, Y]; }, uv = p => [p[2] * e + sem * .37, p[3] * e + sem * .61], L = TILE[l], m = 1 - r / Math.min(w, h) * 2;
     for (const [k0, k1, c0, c1] of [[0, m, 1, 1], [m, m + (1 - m) * .4, 1, .86], [m + (1 - m) * .4, 1, 1.05, bajo]]) for (let i = 0; i < n; i++) { const a0 = i / n * TAU, a1 = (i + 1) / n * TAU, A = [pt(a0, k0), pt(a1, k0), pt(a1, k1), pt(a0, k1)]; this.cuadro(A, A.map(uv), [por(c, c0), por(c, c0), por(c, c1), por(c, c1)], a, L); }
   },
+  // retal cortado a tijera por un contorno: sombra debajo, canto claro por arriba y oscuro por abajo
+  corte(Q, { l = 'fieltro', c = [1, 1, 1], e = .035, canto = 1.3, som = 3.2, a = 1, sem = 0, fa = .30 } = {}) {
+    c = col(c); const n = Q.length, L = TILE[l], uv = p => [p[0] * e + sem * .37, p[1] * e + sem * .61], N = Q.map((p, i) => { const A = Q[(i + n - 1) % n], B = Q[(i + 1) % n], x = B[1] - A[1], y = A[0] - B[0], d = Math.hypot(x, y) || 1; return [x / d, y / d]; }); let ar = 0; for (let i = 0; i < n; i++) ar += Q[i][0] * Q[(i + 1) % n][1] - Q[(i + 1) % n][0] * Q[i][1]; const sg = ar > 0 ? 1 : -1, fu = (i, d, x = 0, y = 0) => [Q[i][0] + N[i][0] * sg * d + x, Q[i][1] + N[i][1] * sg * d + y], NG = [.06, .02, .10];
+    if (som) for (let i = 0; i < n; i++) { const j = (i + 1) % n, sx = som * .30, sy = som * .42, A = [Q[i], Q[j], fu(j, som, sx, sy), fu(i, som, sx, sy)]; A.forEach((p, k) => this.punto(p, 0, 0, NG, k < 2 ? fa * a : 0, TILE.white)); }
+    for (const [i, j, k] of oreja(Q)) this.cuadro([Q[i], Q[j], Q[k], Q[k]], [uv(Q[i]), uv(Q[j]), uv(Q[k]), uv(Q[k])], [c, c, c, c], a, L);
+    if (canto) for (let i = 0; i < n; i++) { const j = (i + 1) % n, k = q => { const v = (N[q][0] * -.55 + N[q][1] * -.83) * sg; return por(c, 1 + (v > 0 ? .34 : .30) * v); }, A = [Q[i], Q[j], fu(j, -canto), fu(i, -canto)]; this.cuadro(A, A.map(uv), [k(i), k(j), k(j), k(i)], a, L); }
+  },
   // puntadas sobre una línea; de 0 a «hasta» para coserla en marcha
   puntadas(Q, { c = HILO.crema, paso = 7.4, largo = 4.6, g = 1.15, desde = 0, hasta = 1, a = 1, cierra = 0 } = {}) {
     c = col(c); if (cierra) Q = [...Q, Q[0]]; const L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); const T = L[L.length - 1]; if (T < 1) return; const n = Math.max(1, Math.round(T / paso)), p = T / n; let k = 1; const en = s => { while (k < Q.length - 1 && L[k] < s) k++; while (k > 1 && L[k - 1] > s) k--; const u = (s - L[k - 1]) / (L[k] - L[k - 1] || 1); return [lerp(Q[k - 1][0], Q[k][0], u), lerp(Q[k - 1][1], Q[k][1], u)]; };
@@ -39,7 +46,15 @@ const LABOR = {
   zigzag(x0, x1, y, h, { c = HILO.crema, paso = 5, g = .8, a = 1 } = {}) { const n = Math.max(1, Math.round((x1 - x0) / paso)), q = (x1 - x0) / n; for (let i = 0; i < n; i++) this.puntada([x0 + i * q, y + (i & 1 ? h : -h)], [x0 + (i + 1) * q, y + (i & 1 ? -h : h)], g, col(c), a); },
   disco(x, y, r, c, a = 1, l = 'white', e = .05) { c = col(c); const n = 20, L = TILE[l]; for (let i = 0; i < n; i++) { const p = t => [x + cos(t) * r, y + sin(t) * r], A = p(i / n * TAU), B = p((i + 1) / n * TAU), O = [x, y], uv = q => [q[0] * e, q[1] * e]; this.cuadro([O, A, B, O], [uv(O), uv(A), uv(B), uv(O)], [c, por(c, .86), por(c, .86), c], a, L); } },
 };
-export const hoja = G => G.ui.hoja_ ||= Object.assign(Object.create(G.ui), { B: new Batch(30000) }, LABOR);
+// triángulos de un contorno cualquiera, quitándole orejas
+export function oreja(Q) {
+  if (Q.tri) return Q.tri; const n = Q.length, T = []; let ar = 0; for (let i = 0; i < n; i++) ar += Q[i][0] * Q[(i + 1) % n][1] - Q[(i + 1) % n][0] * Q[i][1]; const s = ar > 0 ? 1 : -1, I = Array.from({ length: n }, (_, i) => i), cr = (a, b, c) => ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * s; let v = 0;
+  while (I.length > 3 && v < I.length) { const m = I.length, a = I[(v + m - 1) % m], b = I[v % m], c = I[(v + 1) % m], A = Q[a], B = Q[b], C = Q[c]; let ok = cr(A, B, C) > 1e-7; if (ok) for (const q of I) if (q !== a && q !== b && q !== c && cr(A, B, Q[q]) >= 0 && cr(B, C, Q[q]) >= 0 && cr(C, A, Q[q]) >= 0) { ok = false; break; } if (ok) { T.push([a, b, c]); I.splice(v % m, 1); v = Math.max(0, v % m - 1); T.v = 0; } else v++; }
+  if (I.length === 3) T.push([I[0], I[1], I[2]]); Q.tri = T; return T;
+}
+// un contorno con las esquinas redondeadas a mano
+export const suave = (Q, k = 2) => { const n = Q.length, O = []; for (let i = 0; i < n; i++) { const a = Q[(i + n - 1) % n], b = Q[i], c = Q[(i + 1) % n], d = Q[(i + 2) % n]; for (let j = 0; j < k; j++) { const t = j / k, f = x => .5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t); O.push([f(0), f(1)]); } } return O; };
+export const hoja = G => G.ui.hoja_ ||= Object.assign(Object.create(G.ui), { B: new Batch(60000) }, LABOR);
 
 // ---- lona: rejilla que se recoloca cada fotograma. r: [x, y, ancho, alto] en medidas de página
 const pinza = (v, a, b) => v < a ? a : v > b ? b : v;

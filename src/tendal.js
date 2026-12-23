@@ -22,7 +22,7 @@ export class Tendal {
   // en pantallas poco anchas, la de los mandos se encoge un poco para no comerse el margen
   sitio(q) { const s = q.id === 'mandos' ? clamp(.94 + (this.G.gl.asp - 1.5) * .26, .94, 1) : 1; return m4.trs([q.e.x - (1 - s) * 40, 0, 0], [0, 0, 0], s); }
   // antes de dibujar la escena
-  pinta() { for (const q of this.P) if (q.y.x < ALZA - 8) { q.pano.pinta(null); this.forma(q); } if (this.teatro && this.cine > .02) this.teatro.pinta(); }
+  pinta() { for (const q of this.P) if (q.y.x < ALZA - 8) { q.pano.pinta(); this.forma(q); } if (this.teatro && this.cine > .02) this.teatro.pinta(); }
   draw(F, luz) {
     const gl = this.G.gl, T = this.t; for (const q of this.P) { if (q.y.x > ALZA - 8) continue; const e = q.e, M = m4.mul(F, this.sitio(q)), FM = M, a = q === this.a, X = Math.hypot(F[0], F[1], F[2]), f = a ? m4.pt(FM, q.L.pt(this.fx || 60, this.fy || 60)) : null, z = m4.dir(F, [0, 0, 1]), p = f && [f[0] + z[0] * 230, f[1] + z[1] * 230 + X * 40, f[2] + z[2] * 230], d = f && [f[0] - p[0], f[1] - p[1], f[2] - p[2]], l = d && Math.hypot(...d);
       q.L.draw(FM, { pag: q.pano.pag, tejido: [.018, .018, 0, 0], rug: .8, ...luz, pasa: [.34, .17, .13], sinsol: 1, linterna: f ? { p, d: d.map(v => v / l), a: .42, k: .34 * (1 - this.cine * .7), c: [1.2, .92, .66] } : null, sombras: q.id === 'mandos' && this.teatro ? { ...this.teatro.sombra(q.pano.foco, [2.0, 1.42, .84]), k: this.cine } : null });
