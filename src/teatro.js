@@ -1,7 +1,7 @@
 // Teatro de sombras de la página de mandos. No imita los movimientos: los hace el jugador de verdad, con un guion que le
 // pulsa los botones, contra enemigos de verdad, en un escenario de cartón. Todo se dibuja en negro sobre blanco en una
 // textura y la tela lo recibe como sombra. Lo que allí pase (golpes, marcas, partida) no sale de allí.
-import { Player } from './player.js'; import { Fx } from './fx.js'; import { Input, BTN } from './input.js'; import { Batch } from './gl.js'; import { TILE } from './tiles.js'; import { MODELS } from './model.js'; import { Actor } from './actor.js'; import { animOf } from './chars/gente.js';
+import { todos } from './poderes.js'; import { Player } from './player.js'; import { Fx } from './fx.js'; import { Input, BTN } from './input.js'; import { Batch } from './gl.js'; import { TILE } from './tiles.js'; import { MODELS } from './model.js'; import { Actor } from './actor.js'; import { animOf } from './chars/gente.js';
 import { Moka, Gallito, Trompetijo } from './ents/enemigos.js'; import { Clavo } from './ents/mundo.js'; import { m4, v3, clamp, lerp, damp, smooth, sin, cos, abs, PI, TAU, ease } from './math.js';
 const S = 512, ALTO = .43, P2 = PI / 2, NEGRO = [0, 0, 0], BLANCO = [1, 1, 1], nada = new Proxy(() => { }, { get: () => () => undefined });
 // ---- quien pulsa los botones
@@ -30,7 +30,7 @@ export class Teatro {
   monta() {
     const G = this.G, F = this.F = Object.create(G), T = this, gl = Object.create(G.gl), col = { movers: [], floor: (x, y, z, u = .5, d = 1) => { const h = T.suelo(x); return h <= y + u && h >= y - d ? { y: h, n: [0, 1, 0], t: 3, m: null } : null; }, ceil: () => 1e9, push: () => null, ray: () => null, waterAt: () => -1e9 };
     const cam = { yaw: PI, eye: [0, 1.4, 12], at: [0, 1.4, 0], shot: null, from: null }; for (const k of ['shake', 'punch', 'empuja', 'snap', 'free']) cam[k] = () => { };
-    Object.assign(F, { in: new Guion(), time: 0, rt: 0, mode: 'play', auto: 1, scene: null, menu: null, shots: [], solids: [], poles: [], stopT: 0, snd: nada, ui: nada, cam, save: G.blank(), kos: [], lvl: { name: 'teatro', ents: [], col, def: {}, lists: {}, G: F, add: e => e } });
+    Object.assign(F, { in: new Guion(), time: 0, rt: 0, mode: 'play', auto: 1, scene: null, menu: null, shots: [], solids: [], poles: [], stopT: 0, snd: nada, ui: nada, cam, save: { ...G.blank(), learned: todos() }, kos: [], lvl: { name: 'teatro', ents: [], col, def: {}, lists: {}, G: F, add: e => e } });
     for (const [k, v] of Object.entries({ flag: 1, first: 0, remate: false, store: 0, contagia: 0, lento: 0, vibra: 0 })) F[k] = () => v; F.pl = new Player(F); gl.hd = true; F.gl = gl; F.fx = new Fx(F); F.fx.grieta = F.fx.huella = F.fx.marca = F.fx.shadow = () => { };
   }
   suelo(x) { const c = this.cl; return c && abs(x - c.p[0]) < .95 ? c.top : this.E?.suelo?.(x) ?? 0; }

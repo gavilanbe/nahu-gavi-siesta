@@ -23,7 +23,9 @@ const N = {
 };
 // ---- don Pausa: cuelga, y todo le llega tarde y despacio
 const Z = {
-  cuelga(r, a, k = 1) { const T = a.tt, b = sin(T * .85); r.r('root', sin(T * .53) * .025, 0, b * .055 * k); r.r('body', sin(T * .53 - .6) * .03, sin(T * .31) * .06, -b * .015); r.r('neck', 0, 0, -b * .03); r.r('head', 0, sin(T * .27) * .05, -b * .03 + sin(T * .37) * .05); },
+  cuelga(r, a, k = 1) { const T = a.tt, b = sin(T * .85); r.r('root', sin(T * .53) * .025, 0, b * .055 * k); r.r('body', sin(T * .53 - .6) * .03, sin(T * .31) * .06, -b * .015); r.r('neck', 0, 0, -b * .03); r.r('head', 0, sin(T * .27) * .05, -b * .03 + sin(T * .37) * .05); if (a.flota) Z.flota(r, a); },
+  // en el flotador: panza arriba, las patas por encima del aro y la cabeza siempre a lo suyo, como las bailarinas
+  flota(r, a) { const T = a.tt; r.r('neck', -.80); r.r('head', .52, a.hy || 0, 0); r.r('armL', .35, 0, -1.62 + sin(T * 1.1) * .05); r.r('legL', -1.02, 0, -.62 + sin(T * .9 + 1) * .05); r.r('legR', -1.02, 0, .62 + sin(T * 1.0 + 2) * .05); },
   brazo(r, a, k = 1) { const T = a.tt; mano(r, 'R', [.14 - sin(T * .85 - .9) * .16, -.92, .22 + sin(T * .53 - .9) * .10], a, { vida: .03, k }); },
   idle(r, t, a) { Z.cuelga(r, a); Z.brazo(r, a); r.r('head', .08 * a.solo); },
   t_neutral(r, t, a) { const v = alt(a, 3); Z.cuelga(r, a, .7); r.r('head', .04, 0, [.12, -.10, .05][v]); mano(r, 'R', ['abre', 'pecho', 'baja'][v], a, { mas: v === 1 ? [0, .06, .08] : [0, .12 * sin(t * .9), 0] }); },
@@ -36,6 +38,8 @@ const Z = {
   t_shrug(r, t, a) { Z.cuelga(r, a, .5); r.r('head', 0, 0, .22 * smooth(0, .9, t)); mano(r, 'R', 'hombro', a, { mas: [.1, .1, 0] }); },
   t_sleepy(r, t, a) { const [c, j] = cabezada(a.tt, .13); Z.cuelga(r, a); r.r('neck', .16 * c); r.r('head', .40 * c - .16 * j, 0, .12 * c); mano(r, 'R', [.3 - .1 * c, -.55 - .40 * c, .60 - .35 * c], a); a.lid = .45 + .55 * c; },
   t_facepalm(r, t, a) { Z.cuelga(r, a, .3); r.r('neck', .08); r.r('head', .12, sin(t * 1.2) * .08, 0); mano(r, 'R', 'ojos', a, { mas: [-.1, .02, .06] }); },
+  // se va soltando: una mano, un pie, el otro, y en el aire. a.q cuenta cuántas zarpas lleva sueltas
+  suelta(r, t, a) { const q = a.q || 0, k = i => clamp(q - i, 0, 1.2), T = a.tt, cae = smooth(3, 4, q), c = k(2) * (1 - cae); r.r('armL', 0, 0, -2.75 * k(0) + sin(T * 2.3) * .10 * k(0)); r.r('legL', .3 * k(1), 0, -2.6 * k(1) + sin(T * 2.0 + 1) * .09 * k(1)); r.r('legR', .2 * cae, 0, 2.5 * cae + sin(T * 9) * .25 * cae); r.r('root', .10 * k(0) - .75 * c + sin(T * 1.6) * .05 * c, 0, -.10 * k(1) + sin(T * 1.3) * .07 * c); r.r('neck', -.30 * c, 0, 0); r.r('head', -.22 * c - .2 * cae, 0, .06); r.r('armL', 0, 0, sin(T * 11) * .3 * cae); mano(r, 'R', [lerp(.2, .75, cae), lerp(-.9, .1 + .25 * sin(T * 10), cae), .4], a); },
   sleep(r, t, a) { const b = sin(a.tt * 1.1); Z.cuelga(r, a, 1.5); Z.brazo(r, a); r.r('neck', .18); r.r('head', .30 + b * .04, .1, .16); r.s('body', 1 + b * .02, 1 + b * .03, 1); a.quieta = 1; },
 };
 // ---- las ovejas: rumian, sacuden una oreja, cargan el peso en un lado

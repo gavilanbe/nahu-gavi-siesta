@@ -1,11 +1,10 @@
 // El juego: bucle, modos, combate, recuentos, guardado y pintado.
-import { GL } from './gl.js'; import { Input } from './input.js'; import { Camera } from './camera.js'; import { Fx } from './fx.js'; import { Aire } from './aire.js'; import { UI, Bubble } from './ui.js'; import { Player } from './player.js'; import { World, LEVELS } from './world.js'; import { ENV } from './env.js'; import { Sound } from './audio/sound.js'; import { Scene } from './scene.js'; import { Title } from './title.js'; import { Menu, pausa } from './menu.js'; import { BajoManta } from './bajomanta.js'; import { Velo } from './velo.js'; import { Pancarta } from './pancarta.js'; import { intro, remata } from './escenas/intro.js'; import { frito } from './escenas/frito.js';
+import { GL } from './gl.js'; import { Input } from './input.js'; import { Camera } from './camera.js'; import { Fx } from './fx.js'; import { Aire } from './aire.js'; import { UI, Bubble } from './ui.js'; import { Player } from './player.js'; import { World, LEVELS } from './world.js'; import { ENV } from './env.js'; import { Sound } from './audio/sound.js'; import { Scene } from './scene.js'; import { Title } from './title.js'; import { Menu, pausa } from './menu.js'; import { BajoManta } from './bajomanta.js'; import { Velo } from './velo.js'; import { Pancarta } from './pancarta.js'; import { migra, todos, NO } from './poderes.js'; import { intro, remata } from './escenas/intro.js'; import { frito } from './escenas/frito.js';
 import { clamp, lerp, damp, wrap, v3, sin, cos, m4, abs } from './math.js'; import { TILE } from './tiles.js'; import { meshOf, Rig } from './model.js'; import { Eyes } from './eyes.js'; import { EYE } from './chars/looks.js';
 const KEY = 'nahugavi.siesta.1';
 const FIRST = {
   zeta: G => [['gavi', '¡Una *zeta*! Se le caen a la gente cuando ronca.', 'point'], ['gavi', 'Llévatelas. Aquí hay puertas que solo se abren si les da *sueño*.', 'think']],
   pipa: G => [['gavi', `¡Pipas! Munición. Tú te agachas con *${G.in.name('low')}*, yo apunto y disparo con *${G.in.name('hit')}*.`, 'happy'], ['nahu', '¿Y no te las comes?', 'think'], ['gavi', 'La mitad.', 'shrug']],
-  molinete: G => [['gavi', `Y si no *sueltas* *${G.in.name('hit')}*, me coges por las patas y *giras*.`, 'point'], ['nahu', '¿Y luego?', 'think'], ['gavi', 'Luego sueltas. Yo voy, doy unas cuantas *bofetadas* y vuelvo.', 'happy'], ['nahu', '¿Y no te mareas?', 'think'], ['gavi', 'Tú antes.', 'shrug']],
   vida: G => [['nahu', 'Me duele todo.', 'sad'], ['gavi', 'Pues busca *galletas*. Con el estómago lleno se te pasa hasta el lunes.', 'point']],
 };
 export class Game {
@@ -13,7 +12,7 @@ export class Game {
     this.gl = new GL(canvas, img, font); this.in = new Input(canvas); this.time = 0; this.rt = 0; this.mode = 'boot'; this.stopT = 0; this.slow = 1; this.solids = []; this.poles = []; this.shots = []; this.fx = new Fx(this); this.aire = new Aire(this); this.snd = new Sound(this);  this.cam = null; this.lvl = null; this.save = this.blank(); this.pancs = []; this.ui = new UI(this); this.pl = new Player(this); this.cam = new Camera(this); this.scene = null; this.opt = { retro: 0, music: .8, sfx: 1, sens: 1, inv: false }; try { Object.assign(this.opt, JSON.parse(localStorage.getItem(KEY + '.opt') || '{}')); } catch { } this.applyOpt();
     addEventListener('resize', () => this.gl.resize()); this.in.onUnlock = () => { if (this.mode === 'play' && !this.auto) this.pause?.(); }; const voz = () => this.snd.start(); for (const k of ['keydown', 'pointerdown']) addEventListener(k, voz); this.snd.load();
   }
-  blank() { return { siestas: {}, zetas: {}, sheep: {}, open: {}, flags: {}, hpMax: 5, seeds: 0, seedMax: 50, lvl: 'modorra', time: 0, learned: {} }; }
+  blank() { return { siestas: {}, zetas: {}, sheep: {}, open: {}, flags: {}, hpMax: 5, seeds: 0, seedMax: 50, lvl: 'modorra', time: 0, learned: {}, v: 2 }; }
   applyOpt() { const g = this.gl, o = this.opt; g.hd = !o.retro; g.lines = o.retro ? 288 : 0; g.dith = o.retro ? 1 : 0; g.resize(); this.in.sens = o.sens; this.in.invY = o.inv; this.snd.volumes(o.music, o.sfx); try { localStorage.setItem(KEY + '.opt', JSON.stringify(o)); } catch { } }
   // ---- portada, partidas y pausa
   portada() { this.lvl?.free?.(); this.lvl = null; this.gl.caras.olvida(); this.scene?.abort(); this.scene = null; this.after = null; this.bk = null; this.ui.bub = this.ui.toast = this.ui.banner = this.ui.prompt = null; this.menu = null; this.pancs.forEach(q => q.libera()); this.pancs = []; this.in.wantLock = false; this.in.unlock(); this.save = this.blank(); this.title?.libera(); this.title = new Title(this); this.ui.lidT = 0; this.ui.lidV = 1.6; }
@@ -26,7 +25,7 @@ export class Game {
   vuelveA() { this.sigue(); this.play(async s => { this.ui.lidV = 2; await s.close(); await this.load('modorra', 'hamaca'); const L = this.lvl, b = L.def.back(L); this.pl.put(b.slice(0, 3), b[3]); this.cam.snap(); this.store(); await s.open(2); }, { bars: 0, keep: 1 }); }
   aTitulo() { this.store(); this.menu = null; this.velo?.quita(); this.mode = 'scene'; this.snd.muffle(0); this.bajo?.apaga(); this.play(async s => { this.ui.lidV = 1.8; await s.close(); this.bajo?.sal(false); this.snd.calla(); setTimeout(() => this.portada(), 0); await s.until(() => false); }, { bars: 0, keep: 1 }); }
   store() { if (this.auto) return; this.save.seeds = this.pl.seeds; try { localStorage.setItem(KEY, JSON.stringify(this.save)); } catch { } }
-  stored() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.siestas ? { ...this.blank(), ...s } : null; } catch { return null; } }
+  stored() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.siestas ? migra({ ...this.blank(), ...s }, s) : null; } catch { return null; } }
   wipe() { try { localStorage.removeItem(KEY); } catch { } }
   count(k = 'siestas') { return Object.keys(this.save[k]).length; } zetas(l = this.lvl?.name) { return (this.save.zetas[l] || []).length; }
   flag(k, v) { if (v === undefined) return this.save.flags[k]; this.save.flags[k] = v; this.store(); return v; }
@@ -68,6 +67,8 @@ export class Game {
   bark(who, str, hold = 1.6, o = {}) { if (this.mode !== 'play' && !o.any) return; const bn = this.ui.banner; if (bn) bn.d = Math.min(bn.d, bn.t + .35); const w = typeof who === 'string' ? this.lead(who) : who; const b = new Bubble(this, w, str, { auto: 1, low: !this.lvl.exp?.race, speed: 1.4 * (w.rate || 1), ...o }); this.ui.bub = b; this.bk = { b, hold }; return b; }
   lead(k) { const G = this, a = k === 'gavi' ? G.pl.d.g : G.pl.d.n; return { head: () => a.at('head', [0, k === 'gavi' ? .26 : .52, 0]), voz: k, voice: (c, q) => { G.snd.voice(k, c, q); if (q.so) a.talk = q.ton ? .95 : .66; }, seam: k === 'gavi' ? [.35, .65, 1.35] : [1.55, .75, .2], rate: k === 'gavi' ? 1.2 : .85 }; }
   barkUp(dt) { if (this.bzt > 0 && (this.bzt -= dt) <= 0) this.bark('gavi', '¡Eh! A mí no me lo *peguéis*.', 1.5); const k = this.bk; if (!k) return; if (this.ui.bub !== k.b) { this.bk = null; return; } if (k.b.done && k.b.out < 0 && (k.hold -= dt) <= 0) k.b.out = 0; if (k.b.out > .12) { this.ui.bub = null; this.bk = null; } }
+  // lo que aún no se sabe hacer: se queja una vez y da la pista otra
+  noPuede(k) { const n = this.flag('np.' + k) || 0, L = NO[k]; if (!L || n >= L.length || this.bk || this.mode !== 'play') return; this.flag('np.' + k, n + 1); this.bark(L[n][0], L[n][1], 1.7); }
   // la primera vez que pasa algo, Gavi lo explica
   first(k) { if (this.flag('1.' + k) || !FIRST[k] || this.mode !== 'play') return; this.flag('1.' + k, 1); this.play(async s => { for (const [w, t, a] of FIRST[k](this)) await s.say(w, t, { a, shot: { blend: .35 } }); }, { bars: 0, blend: .5 }); }
   // sonámbulo: ojos cerrados, el mundo soñado encima
