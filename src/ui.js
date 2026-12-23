@@ -62,7 +62,7 @@ export class UI {
     this.remata(g, gl, solo);
   }
   capas(W) {
-    const G = this.G; this.drawHud(); if (this.bars > .01) { const b = 24 * this.bars; this.rect(0, 0, W, b, [.05, .02, .06]); this.rect(0, H - b, W, b, [.05, .02, .06]); }
+    const G = this.G; this.drawHud(); G.telon?.(this); if (this.bars > .01) { const b = 24 * this.bars; this.rect(0, 0, W, b, [.05, .02, .06]); this.rect(0, H - b, W, b, [.05, .02, .06]); }
     if (this.pr > .01 && this.lastPrompt) { const p = this.lastPrompt, q = this.toScreen(p.at); if (q) { const y = q[1] - 6 + sin(this.t * 4) * 2, s = this.pr, w = Math.max(16, this.width(G.in.name('use'), 'd', 13) + 11); this.dot(q[0], y + 11 * s, 2 * s); this.pillow(q[0], y, w * s, 17 * s, { tass: 0, n: 20, puff: .4 }); if (s > .6) this.text(G.in.name('use'), q[0], y + 4.6, { f: 'd', k: 13, c: INK, al: .5 }); } }
     if (G.pl?.dream > 0 && G.mode === 'play') { const N = 9, k = G.pl.dream / G.dreamD * N; for (let i = 0; i < N; i++) { const a = clamp(k - i), x = W / 2 + (i - (N - 1) / 2) * 19, y = 24 + sin(this.t * 2.4 + i * .5) * 3; if (a > .02) this.text('z', x, y + 6, { k: (13 + i * 1.1) * (.5 + a * .5), al: .5, c: a < 1 && this.t % .3 < .15 ? '#ffffff' : '#e8d8ff', c2: '#a88af0', a: Math.min(1, a * 2), sh: 1 }); } }
     if (G.pl?.pun?.k > 0 && (G.mode === 'play' || G.pl.pun.ens)) G.pl.pun.pinta(this); this.bub?.draw(this); if (G.pancs.length) for (const q of G.pancs) q.sombra(this); if (this.banner) this.drawBanner(this.banner); G.scene2d?.(this); if (G.scene?.av > 0) this.text(G.in.name('pause') + ' otra vez: saltar', this.W - 14, H - 8, { f: 'd', k: 13, al: 1, c: [1.7, 1.6, 1.4], a: Math.min(1, G.scene.av * 3) });

@@ -5,7 +5,7 @@ import { m4, v3 } from './math.js';
 import { NAMES, EYE_LAYERS, FONT0 } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js'; import { Caras } from './caras.js';
 const { HEAD, MAXB } = SH; export { MAXB };
 export const EYES = NAMES.length, STRIDE = 32, TEX = 256, NIV = 9; export { EYE_LAYERS, FONT0 }; if (FONT0 + NFONT > 250) throw new Error('no caben más capas de textura');
-const NLAY = NAMES.length;
+const NLAY = NAMES.length, LAN = new Float32Array(16);
 
 export class Mesh { constructor(vao, count, type, groups) { this.vao = vao; this.count = count; this.type = type; this.groups = groups; } }
 
@@ -70,7 +70,7 @@ export class GL {
     this.comunes(u); this.su = u; for (const k of [0, 1]) { const R = this.RAD[k], D = 120, tx = 2 * R / this.SM, sn = v => Math.round(v / tx) * tx, cx = sn(v3.dot(c, X)), cy = sn(v3.dot(c, Y)), cz = v3.dot(c, S), L = this.lv[k]; L.set([X[0] / R, Y[0] / R, -S[0] / D, 0, X[1] / R, Y[1] / R, -S[1] / D, 0, X[2] / R, Y[2] / R, -S[2] / D, 0, -cx / R, -cy / R, cz / D, 1]); g.bindFramebuffer(g.FRAMEBUFFER, this.fs[k]); g.clearDepth(1); g.clear(g.DEPTH_BUFFER_BIT); g.uniformMatrix4fv(u.lvp, false, L); this.sm = k + 1; fn(k, R); }
     this.sm = 0; this.shK = fuerza;
   }
-  comunes(u) { const g = this.g; if (u.time) g.uniform1f(u.time, this.time); if (u.push) g.uniform4fv(u.push, this.push.flat()); if (u.gust) g.uniform4fv(u.gust, this.gust); if (u.per) { const P = this.env.per, S = this.env.sun; if (P?.[1] > 0) { const h = Math.hypot(S[0], S[2]) || 1, X = [S[2] / h, 0, -S[0] / h]; g.uniform4f(u.per, ...P); g.uniform3fv(u.pex, X); g.uniform3fv(u.pey, v3.cross(S, X)); } else g.uniform4f(u.per, 0, 0, 0, 0); } }
+  comunes(u) { const g = this.g; if (u.lan) { const q = this.env.lan; if (q) for (let i = 0; i < 4; i++) LAN.set(q[i], i * 4); else LAN.fill(0); g.uniform4fv(u.lan, LAN); } if (u.time) g.uniform1f(u.time, this.time); if (u.push) g.uniform4fv(u.push, this.push.flat()); if (u.gust) g.uniform4fv(u.gust, this.gust); if (u.per) { const P = this.env.per, S = this.env.sun; if (P?.[1] > 0) { const h = Math.hypot(S[0], S[2]) || 1, X = [S[2] / h, 0, -S[0] / h]; g.uniform4f(u.per, ...P); g.uniform3fv(u.pex, X); g.uniform3fv(u.pey, v3.cross(S, X)); } else g.uniform4f(u.per, 0, 0, 0, 0); } }
   drawSh(m, mat, o) { // en el mapa: solo lo macizo y lo recortado
     const g = this.g, u = this.su; if (m.cara) { this.caras.sale(m); g.uniform2f(u.cara, m.cara[0], m.cara[1]); } g.uniformMatrix4fv(u.m, false, mat || I4); g.uniform1i(u.skin, o.bones ? 1 : 0); if (o.bones) g.uniform4fv(u.b, o.bones); g.uniform1f(u.wave, 0);
     if (m.sh && !o.kind && !o.partes) { g.bindVertexArray(m.sh.vao); g.uniform1f(u.cut, 0); g.drawElements(g.TRIANGLES, m.sh.a, g.UNSIGNED_INT, 0); if (m.sh.c) { g.uniform1f(u.cut, .5); g.drawElements(g.TRIANGLES, m.sh.c, g.UNSIGNED_INT, m.sh.a * 4); } return; }

@@ -58,3 +58,19 @@ export const noche = {
     A2: { ch: 'C:4 Ebo7:2 Dm7:2 | G7sus4:4 G7:4 | Em7:4 A7:4 | Dm7:4 G7:4 | C:4 C7/Bb:4 | F/A:4 Fm/Ab:4 | C/G:4 G7:4 | C', mel: 'e5:4~ eb5:2 d5 c5 | a4:2 g4:4 b4 d5 | g5:3 e5 c#5:2 e5 g5 | f5:3 d5 b4:2 g4 b4 | c5:3 e5 g5:2 e5:2 | f5:2 a5:2 ab5:2 f5:2 | e5:3 d5 b4:2 d5:2 | c5:4 .:2 g4 c5', ce: '.:8 | .:4 . g5 b5 d6 | .:8 | .:4 . f5 b5 d6 | .:8 | .:8 | .:8 | . e5 g5 c6 e6:2 .:2', gt: 'v1 v3 v2 v4 v1 v3 v2 v3', pad: 'V:4 V:4 | V:4 V:4 | V:4 V:4 | V:4 V:4 | V:4 V:4 | V:4 V:4 | V:4 V:4 | V:7 .', bajo: 'R:3 5 R:2 R a | R:3 5 R:3 a | R:3 5 R:3 a | R:3 5 R:3 a | R:3 5 R:3 a | R:3 5 R:3 a | R:3 5 R:3 a | R:3 5:3 a:2', cv: 'g3:4 a3:4 | c4:4 b3:4 | b3:4 a3:4 | a3:4 g3:4 | g3:4 bb3:4 | c4:4 c4:4 | c4:4 b3:4 | g3:7 .', fi: '.:8 | .:8 | .:8 | .:8 | .:8 | .:8 | .:8 | .:4 g5:2~\\ .:2', sh: 'x..ox..o', bo: 'x.......' },
   },
 };
+// el cuento: caja de música, arpa y un clarinete que ya bosteza. Suena debajo de quien lee, así que ni sube ni aprieta
+export const cuento = {
+  u: 3, bar: 6, bpm: 57, tp: 1, res: 1, form: 'I [A B A2]', glide: 1,
+  tr: {
+    ca: { i: 'cajita', src: 'mel', v: 1.05, p: .10, r: .42 }, cl: { i: 'clarinete', src: 'cv', v: .66, p: -.24, r: .36 }, fl: { i: 'flauta', src: 'mel', in: 'B', oct: -1, v: .46, p: .30, r: .42 }, ar: { i: 'arpa', vc: { lo: 52, hi: 74, n: 4 }, v: .52, p: -.38, r: .38 }, pad: { i: 'violas', vc: { lo: 50, hi: 66, n: 3 }, v: .26, p: .30, r: .42 }, bajo: { i: 'contrabajo', ctr: 37, v: .86, r: .12 }, ce: { i: 'celesta', vc: { lo: 74, hi: 91, n: 3 }, v: .26, p: .48, r: .5 }, sh: { dr: 1, pc: 'shaker', v: .15, p: -.5 },
+  },
+  sec: {
+    I: { ch: 'C | G7sus4', mel: '.:6 | .:4 g4 c5', cv: '.:6 | .:6', ar: H6, pad: '.:6 | V:6', bajo: 'R:6 | R:4 .:2' },
+    A: { ch: 'C | Em7 | Fmaj7 | G7sus4:3 G7:3 | Am7 | Fmaj7:3 Fm6:3 | C/E:3 Ebo7:3 | Dm7:3 G7:3', mel: 'e5:4~ eb5 d5 | b4:3 d5:2 g4 | a4:4~ c5 e5 | d5:3 c5 b4 g4 | e5:2 g5 a5:3 | a5:2 g5 ab5:2 f5 | g5:3 f#5:2 a5 | f5:2 e5 d5 g4 c5',
+      cv: 'e4:6 | g4:3 e4:3 | c4:3 e4:3 | f4:3 d4:3 | e4:3 g4:3 | a4:3 ab4:3 | g4:3 a4:3 | a4:3 f4:2 .', ar: H6, bajo: "R:2 5 8:2 5 | R:2 5 8:2 a | R:2 5 8:2 5 | R:2 5 R:2 a | R:2 5 8:2 a | R:2 5 R:2 a | R:2 R R:2 a | R:2 5 R:2 a", pad: 'V:6 | V:6 | V:6 | V:3 V:3 | V:6 | V:3 V:3 | V:3 V:3 | V:3 V:3', ce: '.:3 . v3 v2 | .:6', sh: '..x..x' },
+    B: { ch: 'Abmaj7 | Eb/G | Fm7 | Bb7 | Ebmaj7 | Abmaj7 | Dm7b5 | G7b9', mel: 'c5:3 eb5:2 g5 | bb4:4 g4 bb4 | ab4:3 c5:2 f5 | d5:4 bb4 d5 | g5:3 f5:2 eb5 | c5:3 eb5:2 ab5 | ab5:2 f5 d5:3 | b4:2 d5 f5 g4 c5',
+      cv: 'eb4:6 | eb4:3 g4:3 | f4:3 ab4:3 | f4:3 d4:3 | g4:6 | eb4:3 g4:3 | f4:3 ab4:3 | f4:3 d4:2 .', ar: 'v1 v2 v3 v4 v3 v4', bajo: 'R:3 5:2 R | R:3 R:2 a | R:3 5:2 a | R:3 5:2 a | R:3 5:2 a | R:3 5:2 a | R:3 5:2 a | R:3 5:2 a', pad: 'V:6', ce: '.:6 | .:3 v3 v2 v1', sh: 'x..x..' },
+    A2: { ch: 'C | Em7 | Fmaj7 | G7sus4:3 G7:3 | Am7 | Fmaj7:3 Fm6:3 | C/G:3 G7sus4:3 | C6', mel: 'e5:4~ eb5 d5 | b4:2 d5 g5:2 d5 | c5:4~ d5 e5 | d5:3 c5 b4 g4 | e5:2 g5 a5:3 | a5:2 g5 ab5:2 f5 | e5:3 d5:2 b4 | c5:4 g4 c5',
+      cv: 'g4:6 | e4:3 g4:3 | a4:3 e4:3 | f4:3 d4:3 | c4:3 e4:3 | f4:3 ab4:3 | g4:3 f4:3 | e4:5 .', ar: H6, bajo: "R:2 5 8:2 5 | R:2 5 8:2 a | R:2 5 8:2 5 | R:2 5 R:2 a | R:2 5 8:2 a | R:2 5 R:2 a | R:2 R R:2 a | R:3 5:2 .", pad: 'V:6 | V:6 | V:6 | V:3 V:3 | V:6 | V:3 V:3 | V:3 V:3 | V:6', ce: '.:3 . v3 v2 | .:6', sh: '..x..x' },
+  },
+};

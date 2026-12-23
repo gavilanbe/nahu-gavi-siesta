@@ -1,6 +1,6 @@
 // node tools/models.mjs [nombres…]  — sin nombres, rehace los que hayan cambiado
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import v8 from 'node:v8'; import { pack } from './pack.mjs'; import { CAL } from './sdf.mjs';
-const FINO = { nahu: [4, .5, 2], gavi: [4, .5, 2], objetos: [2.6, .62, 1.6], letras: [2.4, .64, 1], ojeriza: [2.6, .60, 1], cuento: [1.5, .72, 1] }, NORMAL = [3, .58, 1.7]; const finura = f => { const q = FINO[f] || NORMAL; CAL.tri = q[0]; CAL.celda = q[1]; CAL.seg = q[2]; return q; };
+const FINO = { nahu: [4, .5, 2], gavi: [4, .5, 2], objetos: [2.6, .62, 1.6], letras: [2.4, .64, 1], ojeriza: [2.6, .60, 1], cuento: [1.5, .72, 1], desplegable: [1.7, .70, 1] }, NORMAL = [3, .58, 1.7]; const finura = f => { const q = FINO[f] || NORMAL; CAL.tri = q[0]; CAL.celda = q[1]; CAL.seg = q[2]; return q; };
 const ROOT = path.resolve(import.meta.dirname, '..'), D = ROOT + '/tools/m', C = ROOT + '/.cache/models'; fs.mkdirSync(C, { recursive: true });
 const want = process.argv.slice(2), core = fs.readFileSync(ROOT + '/tools/sdf.mjs', 'utf8') + JSON.stringify((await import('../src/tiles.js')).TILE), all = [];
 for (const f of fs.readdirSync(D).filter(f => f.endsWith('.mjs')).sort()) {

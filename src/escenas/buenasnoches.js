@@ -1,0 +1,49 @@
+// La última página: quién leía, a quién, y quién se durmió en la primera.
+import { ronca } from './final.js'; import { Actor } from '../actor.js'; import { nahu as AN } from '../chars/nahu.js'; import { gavi as AG } from '../chars/gavi.js'; import { TONO } from '../ents/faro.js'; import { deNoche } from '../levels/faro.js'; import { Batch } from '../gl.js'; import { TILE } from '../tiles.js';
+import { m4, v3, clamp, lerp, damp, dampA, sin, cos, PI, TAU, ease, noise2 } from '../math.js';
+const R = Math.random, LX = -.34, LZ = -.50, GX = -.30, NOCHE = { fog: [16, 70, .6], top: [.03, .05, .20], mid: [.08, .12, .36], hor: [.16, .22, .50], low: [.08, .10, .26], stars: 1, clouds: 0, nubes: 0, sat: 1.06, con: 1.03, umbral: .95, brillo: .55 };
+// lo que hay detrás de la última hoja: el cuarto de la farera, de noche
+export async function cuarto(G) {
+  await G.load('faro', 'inicio'); const L = G.lvl, pl = G.pl, d = pl.d, c = L.at('cama'); L.dentro = null; L.def.zona(L, 'dorm', 60); G.envT = null; G.snd.music(null, .2); G.mode = 'scene'; Object.assign(G.gl.env, structuredClone(deNoche(TONO.dorm)), NOCHE);
+  const C = (x, y, z) => [c[0] + x, c[1] + y, c[2] + z], N = { L, c, C, luz: 1, mira: [LX, 2.42, LZ], rad: .74, papel: 1, clic: 0, t: 0, ab: 0, bote: 0, yaw: PI - .10, amb: 1, sol: G.gl.env.sun.slice() }; N.ap = C(...N.mira); N.radio = N.rad; N.gy = N.yaw; pl.st = 'lock'; pl.face = true; pl.maskOn = 1;
+  // Nahu, atravesado, con la cabeza a los pies de la cama; Gavi, con la linterna y el libro
+  pl.yaw = PI - .34; pl.fixP = 0; pl.p = C(-1.62, 2.25, .62); d.n.play(AN.tumbado, { fade: 0 }); d.n.a.so = 1; d.n.mood({ mood: 'sleep' }); d.free = { p: C(GX, 2.27, .46), yaw: N.yaw, s: 1.12 }; d.g.play(AG.linterna, { fade: 0 }); d.g.mood({ ly: -.5 });
+  const lib = N.lib = new Actor(G.gl, 'cuentito'); lib.anim = r => { r.r('der', 0, 0, N.ab * PI * .97); r.t('der', 0, .075 * N.ab, 0); }; N.lin = new Actor(G.gl, 'linterna'); N.lin.anim = b => { b.t('boton', 0, 0, .03 * N.luz); }; N.B = new Batch(1200); N.pol = Array.from({ length: 30 }, () => ({ p: C(lerp(-2.6, 3, R()), lerp(2.4, 4.6, R()), lerp(-2.6, 1.6, R())), f: R() * TAU, r: .008 + R() * .012 }));
+  L.ents.push({ p: C(.3, 2.3, 0), sr: 0, update(dt) { paso(G, N, dt); }, draw() { lib.draw(); N.lin.draw(); }, drawFx(gl) { haz(G, N, gl); } }); for (const e of L.ents) if (e.constructor.name === 'Letrero' && v3.dist(e.p, c) < 9) e.off = true; paso(G, N, 1 / 60); G.cam.snap(); return N;
+}
+// la linterna va donde mira Gavi; el papel devuelve parte y le da a la cara desde abajo
+function paso(G, N, dt) {
+  const T = N.t += dt, d = G.pl.d, e = G.gl.env, q = N.C(...N.mira); N.bote = damp(N.bote, 0, 8, dt); for (let i = 0; i < 3; i++) N.ap[i] = damp(N.ap[i], q[i], 5.5, dt); N.clic = Math.max(0, N.clic - dt * 5); N.radio = damp(N.radio, N.rad, 5, dt); N.pa = damp(N.pa ?? N.papel, N.papel, 6, dt); N.gy = dampA(N.gy, N.yaw, 7, dt); d.free.yaw = N.gy; d.free.p[1] = N.c[1] + 2.27 + sin(T * 1.6) * .012; d.g.a.cl = N.clic; N.lib.update(dt); N.lib.place(N.C(LX, 2.31 + sin(N.ab * PI) * .03, LZ), .06, 1.24 + N.bote);
+  const ch = d.g.at('body', [.05, .15, .17]), D = v3.sub(N.ap, ch), yl = Math.atan2(D[0], D[2]), pt = -Math.atan2(D[1], Math.hypot(D[0], D[2])); d.g.a.ay = clamp(pt * .5, -.4, .5); m4.trs(v3.add(ch, [sin(yl) * .20, -.02, cos(yl) * .20]), [pt * .82 + noise2(T * 1.7, 3) * .014 + sin(T * 40) * .02 * N.clic, yl + noise2(T * 1.4, 9) * .016, 0], .92, N.lin.mat); const mt = N.lin.mat; N.lin.update(dt); N.lin.mat = mt; const o = N.boca = m4.pt(mt, [0, 0, .40]);
+  const A = v3.sub(N.ap, o), l = v3.len(A), an = Math.atan(N.radio / Math.max(l, .2)), k = N.luz * clamp(l / 1.7, .42, 1); e.lan = k > 0 ? [[...o, cos(an * 1.18)], [...v3.mul(A, 1 / l), cos(an * .92)], [3.0 * k, 2.32 * k, 1.38 * k, 3.4], [N.ap[0], N.ap[1] + .16, N.ap[2], .34 * N.pa]] : null;
+  const K = deNoche(TONO.dorm); for (const n of ['amb', 'ambg', 'sunc']) e[n] = K[n].map(v => v * N.amb); if ((N.gr = (N.gr ?? .6) - dt) < 0) { N.gr = 1.1 + R() * 1.6; G.snd.play('_cri', { v: .16, r: .9 + R() * .25, pan: R() * 1.6 - .8 }); }
+}
+function haz(G, N, gl) {
+  const B = N.B, o = N.boca, k = N.luz, D = v3.sub(N.ap, o), l = v3.len(D), A = v3.mul(D, 1 / l), V = v3.norm(v3.sub(gl.cam.eye, v3.mad(o, A, l * .4))), S = v3.norm(v3.cross(A, V)), tn = N.radio * .92 / l; B.n = 0;
+  if (k > .01) for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) { const P = (a, b) => { const u = a / 8 * 2 - 1, t = b / 7, s = l * t * .97; return [v3.add(v3.mad(o, A, s), v3.mul(S, u * (.13 + s * tn))), k * (1 - u * u) ** 1.7 * lerp(.20, .015, t ** .7)]; }, q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; for (const [p, al] of q) B.v(p, 0, 0, [1.5, 1.18, .70], al, 0); } gl.quads(B, 4, { blando: .25 });
+  const T = N.t, f = v3.norm(v3.sub(gl.cam.at, gl.cam.eye)), X = v3.norm(v3.cross(f, [0, 1, 0])), Y = v3.cross(X, f); for (const q of N.pol) { const p = [q.p[0] + sin(T * .3 + q.f) * .2, q.p[1] + sin(T * .23 + q.f * 2) * .16, q.p[2]], e = v3.sub(p, o), s = v3.dot(e, A), r = v3.len(v3.sub(e, v3.mul(A, s))), h = k * (s > 0 && s < l ? clamp(1.25 - r / (.13 + s * tn)) : 0), z = q.r, P = (a, b) => v3.add(p, v3.add(v3.mul(X, a * z), v3.mul(Y, b * z))); B.quad(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), h > .05 ? [1.7, 1.4, .95] : [.5, .55, .9], .08 + h * .7, TILE.halo); } gl.quads(B, 4, { blando: .1 });
+}
+// dos ojos en lo oscuro. ab: 1 abiertos, 0 cerrados; a: lo negro que está
+const ojos = (ui, q) => {
+  const W = ui.W, x = W / 2, y = 158, a = q.a, N0 = [.010, .012, .035], N1 = [.022, .020, .058]; if (a > 0) ui.tri4([0, 0], [W, 0], [W, 288], [0, 288], N0, N0, N1, N1, a); const r = 18, ab = clamp(q.ab), n = 24, v0 = clamp((a - .55) / .45); if (v0 <= 0) return;
+  for (const s of [-1, 1]) {
+    const cx = x + s * 22.5, bor = X => Math.sqrt(Math.max(0, 1 - (X / r) ** 2)), el = (R0, c, dx = 0, dy = 0) => { const p = j => { const g = j / n * TAU, X = cos(g) * R0 + dx, Y = sin(g) * R0 + dy; return [cx + X, y + clamp(Y, -r * ab * bor(X), r * Math.min(1, ab * 1.25) * bor(X))]; }, m = [cx + dx, y + dy * ab]; for (let i = 0; i < n; i++) ui.tri4(m, p(i), p(i + 1), m, c, c, c, c, v0); };
+    if (ab > .03) { el(r, [1.66, 1.62, 1.46]); el(12.4, [1.60, .98, .10], q.lx * 3.4, q.ly * 2.6); el(10.4, [1.75, 1.20, .22], q.lx * 3.5, q.ly * 2.7); el(7.4, [.03, .02, .05], q.lx * 4.4, q.ly * 3.4); el(2.5, [2, 2, 2], q.lx * 4.4 - 3.4, q.ly * 3.4 - 3.8); }
+    if (ab < .985) { const c = [.46, .44, .74], f = t => y - r * ab * Math.sqrt(Math.max(0, 1 - t * t)) + (1 - ab) * 6.5 * (1 - t * t), g = 1.15; for (let i = 0; i < 14; i++) { const u = i / 7 - 1, v = (i + 1) / 7 - 1; ui.tri4([cx + u * r, f(u) - g], [cx + v * r, f(v) - g], [cx + v * r, f(v) + g], [cx + u * r, f(u) + g], c, c, c, c, v0); } }
+  }
+};
+export async function buenasnoches(s, G, N) {
+  const { C } = N, pl = G.pl, d = pl.d, J = N.L.ents.find(e => e.id === 'ojeriza'), say = (w, t, o = {}) => s.say(w, t, { a: null, speed: .72, ...o }), Z = { v: .20, T: 2.9, z: .26 }; pl.st = 'lock'; pl.face = true; G.ui.barT = 1; s.last = null; s.who = {}; if (J) { J.think = () => { }; J.a.mood({ mood: 'sleep' }); }
+  const z = ronca(s, G, () => d.n.at('head', [.1, .34, .2]), { ...Z, t: .8 });
+  s.camF(t => { const k = ease.io(clamp(t / 6)); return { eye: C(lerp(-2.6, -1.3, k), lerp(5.5, 4.35, k), lerp(-7.4, -4.9, k)), at: C(lerp(.05, .12, k), lerp(2.35, 2.55, k), lerp(.3, .4, k)), fov: .70 }; }, 0); await s.wait(3.1);
+  // ella termina la pregunta sin despertarse, y la linterna va a ver
+  s.cam(C(-.55, 4.05, -1.9), C(1.20, 2.86, 1.20), .66, 0); await s.wait(.35); const J0 = J?.a.at('head', [0, .15, .45]) || C(1.7, 3, 1.4); say('ojeriza', '~…del *faro*…~', { speed: .5 }).catch(() => { }); await s.wait(.7); N.mira = v3.sub(J0, N.c); N.rad = .62; N.papel = .4; N.yaw = Math.atan2(J0[0] - d.free.p[0], J0[2] - d.free.p[2]); d.g.mood({ big: 1.14 }); d.g.sq.kick(4); await s.until(() => !G.ui.bub || s.skip); await s.wait(.5); d.g.mood({ mood: 'happy' }); await s.wait(.9);
+  // el libro se cierra
+  N.mira = [LX, 2.42, LZ]; N.rad = .74; N.papel = 1; N.yaw = PI - .10; s.cam(C(-1.05, 3.85, -3.2), C(-.34, 2.60, .05), .60, 0); d.g.mood({ ly: -.6 }); await s.wait(1.0); d.g.sq.kick(-3); G.snd.play('sabana', { v: .5, r: .8 }); await s.tween(.75, k => { N.ab = k; }, k => k * k * (1.6 - .6 * k)); N.papel = .45; N.bote = .10; G.snd.play('cojin', { v: .9, r: .7 }); d.g.sq.kick(2); await s.wait(.6);
+  // y la linterna busca a otro
+  const H = v3.sub(d.n.at('head', [0, .10, .34]), N.c); N.mira = H; N.rad = .60; N.papel = .8; N.yaw = Math.atan2(H[0] - GX, H[2] - .46); d.g.mood({ lid: .4 }); s.cam(C(-2.35, 3.45, -3.1), C(-1.0, 2.60, -.10), .60, .9); await s.wait(1.3); await say('gavi', 'Y *tú*, en la primera página.', { e: { lid: .45 }, speed: .8 }); d.n.sq.kick(1.5); await s.wait(.75);
+  // clic
+  const q = { a: 0, ab: 1, lx: 0, ly: 0 }; N.clic = 1; d.g.sq.kick(-2); G.snd.play('linterna', { v: .9, r: .86 }); await s.wait(.07); N.luz = 0; N.amb = .55; s.untick(z); await s.wait(.55); G.telon = ui => ojos(ui, q); await s.tween(.7, k => { q.a = k; }); await s.wait(.8); for (const x of [-1, 1, 0]) { await s.tween(.12, k => { q.lx = lerp(q.lx, x, k); }); await s.wait(x ? .45 : .7); }
+  const oj = { voz: 'gavi', rate: 1, seam: [.35, .65, 1.35], head: () => { const c = G.cam.get(), f = v3.norm(v3.sub(c.at, c.eye)); return v3.mad(c.eye, f, 6); }, marco() { return { c: v3.sub(this.head(), [0, .10, 0]), r: .66 }; }, act() { }, hush() { }, listen() { }, quiet() { }, voice: (c, t) => G.snd.voice('gavi', c, t) }; await say(oj, 'Bueno.', { speed: .6 }); await s.tween(.5, k => { q.ab = lerp(1, .52, k); }); await say(oj, 'Un *poquito*.', { speed: .5 });
+  await s.tween(1.4, k => { q.ab = lerp(.52, 0, k); }); await s.wait(.8); for (let i = 0; i < 2; i++) { G.snd.play('silbato', { v: .16, r: 1.9 }); await s.wait(1.5); } G.ui.lidV = .9; await s.close(); G.telon = null; G.gl.env.lan = null;
+}

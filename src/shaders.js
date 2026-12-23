@@ -56,6 +56,10 @@ float sombra(vec3 P, vec3 N, float far){
 // la persiana de la siesta: de su borde para allá, sombra malva y el sol en rendijas. Da (lo que pasa de sol, cuánta sombra hay)
 uniform vec4 u_per; uniform vec3 u_pex, u_pey;
 vec2 persiana(vec3 P){ if(u_per.y<=0.) return vec2(1.,0.); vec2 q=vec2(dot(P,u_pex)-u_per.z,dot(P,u_pey)-u_per.w), f=q*vec2(1.55,2.05); float b=smoothstep(-.07,.07,q.y-u_per.x)*u_per.y, w=max(fwidth(f.x),fwidth(f.y)); f.x+=mod(floor(f.y),2.)*.5; vec2 c=abs(fract(f)-.5); float s=.07+w*.6, r=smoothstep(.37+s,.37-s,c.x)*smoothstep(.21+s,.21-s,c.y); r=mix(r,.31,smoothstep(.35,1.1,w)); return vec2(mix(1.,r*1.12,b),b); }
+// una linterna: [sitio, coseno de fuera] [hacia dónde, coseno de dentro] [color, alcance] y [lo alumbrado, cuánto devuelve]
+uniform vec4 u_lan[4];
+vec3 linterna(vec3 P, vec3 N, float suave){ if(u_lan[2].w<=0.) return vec3(0.); vec3 T=u_lan[0].xyz-P; float l=length(T); T/=max(l,1e-3); float c=dot(-T,u_lan[1].xyz), b=1.-u_lan[1].w, x=(1.-c)/max(b,1e-4), k=smoothstep(u_lan[0].w,mix(u_lan[0].w,u_lan[1].w,.8),c); k*=.62+.38*exp(-x*x*3.)+.30*exp(-pow((x-.92)*7.,2.));
+  vec3 q=u_lan[3].xyz-P; float m=length(q); q/=max(m,1e-3); return u_lan[2].rgb*(k*(max(dot(N,T),0.)*(1.-suave)+suave)/(1.+pow(l/u_lan[2].w,2.))+u_lan[3].w*(dot(N,q)*.5+.5)/(1.+m*m*2.6)*vec3(1.,.86,.72)); }
 const vec3 PENUMBRA=vec3(.66,.59,.78);
 float sombra1(vec3 P, float far){ if(u_sh<=0.) return far; vec3 b=(u_lv[1]*vec4(P,1.)).xyz*.5+.5; vec2 q=abs(b.xy-.5); return max(q.x,q.y)>.49?far:mix(far,texture(u_smap,vec4(b.xy,1.,min(b.z-.0012,1.))),u_sh); }`;
 export const NIEBLA = `
@@ -141,7 +145,7 @@ void main(){
     }
     vec2 pe=persiana(v_w); c=alb*(A*mix(vec3(1.),PENUMBRA,pe.y)+S*sh*pe.x*u_sunk);
   } else c=alb*v_c.rgb;
-  c=mix(c,c*vec3(.30,.38,.78),u_night*(1.-v_em));
+  c=mix(c,c*vec3(.30,.38,.78),u_night*(1.-v_em)); if(u_kind<3&&u_lan[2].w>0.){ vec3 Nl=G==vec3(0.)?N:normalize(N-G*M.y); if(u_lit==1) c+=v_c.rgb*alb*linterna(v_w,gl_FrontFacing?Nl:-Nl,.30); else c+=alb*linterna(v_w,Nl,.22); }
   if(u_kind==3){ // agua
     vec4 q=lee(v_uv*.63+u_scroll2,v_l);
     if(hd==0||v_n.y<.5){ c=v_c.rgb*2.*(t.rgb*q.rgb*1.5+.12); c=mix(c,c*vec3(.30,.38,.78),u_night*(1.-v_em)); al=clamp(v_c.a*(.55+.6*t.a*q.a),0.,1.); if(hd==1){ float zb=lin(texelFetch(u_dep,ivec2(gl_FragCoord.xy),0).r), zs=lin(gl_FragCoord.z); al*=clamp((zb-zs)*3.,0.,1.); } }
