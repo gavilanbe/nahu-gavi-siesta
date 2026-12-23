@@ -63,8 +63,13 @@ vec3 linterna(vec3 P, vec3 N, float suave){ if(u_lan[2].w<=0.) return vec3(0.); 
 const vec3 PENUMBRA=vec3(.66,.59,.78);
 float sombra1(vec3 P, float far){ if(u_sh<=0.) return far; vec3 b=(u_lv[1]*vec4(P,1.)).xyz*.5+.5; vec2 q=abs(b.xy-.5); return max(q.x,q.y)>.49?far:mix(far,texture(u_smap,vec4(b.xy,1.,min(b.z-.0012,1.))),u_sh); }`;
 export const NIEBLA = `
-uniform vec3 u_fogc, u_fogs; uniform vec4 u_fog;
-vec3 niebla(vec3 c, vec3 P, float d, bool suma){ float f=clamp((d-u_fog.x)*u_fog.y,0.,1.); f=f*f*(3.-2.*f)*u_fog.z; if(suma) return c*(1.-f); vec3 V=(P-u_cam)/max(d,.001); float s=pow(max(dot(V,u_sun),0.),5.); return mix(c,mix(u_fogc,u_fogs,s*u_fog.w),f); }`;
+uniform vec3 u_fogc, u_fogs, u_lejc; uniform vec4 u_fog, u_mas, u_bru; // u_mas: centro y radio del nivel, y cuánto espesa fuera · u_bru: bruma baja [de, a, desde, hasta]
+vec3 niebla(vec3 c, vec3 P, float d, bool suma){
+  vec3 V=(P-u_cam)/max(d,.001); float d1=d, g=0.; // más allá del borde del nivel el aire espesa más despacio y tira a azul
+  if(u_mas.z>0.){ vec2 e=u_cam.xz-u_mas.xy; float a=max(dot(V.xz,V.xz),1e-5), b=dot(e,V.xz), q=b*b-a*(dot(e,e)-u_mas.z*u_mas.z), ds=q>0.?max((-b+sqrt(q))/a,0.):0.; d1=min(d,ds); g=1.-exp(-max(d-ds,0.)*u_mas.w); }
+  float f=clamp((d1-u_fog.x)*u_fog.y,0.,1.); f=f*f*(3.-2.*f)*u_fog.z; if(suma) return c*(1.-f); float s=pow(max(dot(V,u_sun),0.),5.); vec3 k=mix(u_fogc,u_fogs,s*u_fog.w);
+  if(u_mas.z>0.){ vec3 z=mix(u_lejc,u_fogs,s*.45); k=mix(k,z,smoothstep(0.,.45,g)); f=1.-(1.-f)*(1.-g); c=mix(c,k,f); float r=distance(P.xz,u_mas.xy); return mix(c,mix(z,u_fogc,.35)*1.04,smoothstep(u_bru.y,u_bru.x,P.y)*smoothstep(u_bru.z,u_bru.w,r)*.92); }
+  return mix(c,k,f); }`;
 
 export const VS = HEAD + DEF + `
 layout(location=5) in vec4 a_s;
@@ -323,3 +328,49 @@ void main(){ float r=length(v); float aa=fwidth(r); float al=smoothstep(1.,1.-aa
   float bo=smoothstep(.80,.985,r); vec3 c=f*mix(vec3(1.0),vec3(.80,.86,.96),fr)+u_tin*(.008+.16*fr)+mix(vec3(dot(ir,vec3(.33))),ir,.85)*(.02+.55*fr+.30*bo)*u_tin;
   vec2 w=(v-vec2(-.38,.42))*mat2(.82,.57,-.57,.82); w.x+=w.y*w.y*.9; float ve=smoothstep(.17,.13,abs(w.x))*smoothstep(.25,.20,abs(w.y))*(1.-.75*smoothstep(.028,.012,abs(w.x)))*(1.-.75*smoothstep(.034,.016,abs(w.y))); c+=vec3(1.15,1.1,1.)*ve*.85;
   float me=smoothstep(.10,.0,abs(r-.84))*smoothstep(.75,1.,dot(normalize(v+1e-4),normalize(vec2(.62,-.78)))); c+=vec3(1.,.92,.86)*me*.6; o=vec4(c,al); }`;
+
+// ---- el paisaje de alrededor (ver lejos.js): la colcha de cultivos, sus costuras, los bosques y el río. Los parches se calculan igual que allí
+export const LEJV = HEAD + `
+layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_n; layout(location=3) in vec4 a_c; uniform mat4 u_vp; uniform vec3 u_des; out vec3 v_w; out vec3 v_n; out vec4 v_c; out vec2 v_p; out float v_k;
+void main(){ v_p=a_p.xz; v_w=a_p+u_des; v_n=a_n.xyz; v_k=a_n.w*.5+.5; v_c=a_c; gl_Position=u_vp*vec4(v_w,1.); }`;
+export const LEJF = HEAD + `
+in vec3 v_w; in vec3 v_n; in vec4 v_c; in vec2 v_p; in float v_k; out vec4 o; // v_c: hueco, sol horneado, bosque, claro de pueblo · v_k: tono de la hierba, el mismo que en el valle
+uniform vec3 u_cam, u_sun, u_lsol, u_lcie, u_lsue, u_tin, u_hor, u_mid, u_prado; uniform float u_time, u_night, u_cloud, u_sunk; uniform sampler2DArray u_tex;
+` + NIEBLA + `
+const float HI=44.;
+float hs(int x, int y){ uint h=uint(x)*374761393u+uint(y)*668265263u; h=(h^(h>>13u))*1274126177u; return float(h^(h>>16u))/4294967296.; }
+vec3 ru(vec2 p){ return texture(u_tex,vec3(p,RUIDO)).rgb; }
+vec2 tuerce(vec2 p){ return p+vec2(17.*sin(p.y*.0113+1.3)+6.*sin(p.y*.031+p.x*.008),17.*sin(p.x*.0121+.4)+6.*sin(p.x*.027+2.-p.y*.009)); }
+// surcos: x metros, per lo que mide uno, lle la parte llena, w metros por píxel. De lejos se funden en su media
+float raya(float x, float per, float lle, float w){ w/=per; float f=abs(fract(x/per)-.5)*2.; return mix(smoothstep(lle+w*1.3,lle-w*1.3,f),lle,smoothstep(.28,.8,w)); }
+float tira(float d, float a, float w){ return smoothstep(a+w,a-w,d)*min(1.,2.*a/w); }
+float copa(vec2 p){ return ru(p*.052).r*.62+ru(p*.127+.2).g*.38; }
+void main(){
+  vec2 p=v_p, q=tuerce(p), qx=dFdx(q), qy=dFdy(q); float r=length(p), px=max(length(qx),length(qy))*.8+.05; vec3 n1=ru(p*.0105), n2=ru(p*.047+.3), n3=ru(p*.21); float grano=smoothstep(2.2,.4,px);
+  float J=floor(q.y/HI); int j=int(J); float w=mix(34.,68.,hs(j,7)), of=hs(j,19)*60., I=floor((q.x+of)/w); int i=int(I); vec2 l=vec2(q.x+of-I*w,q.y-J*HI); float a=hs(i*3+11,j*5+29), b=hs(i+101,j+57);
+  float lejos=smoothstep(104.,190.,r); vec3 prado=u_prado*mix(vec3(.70,.82,.66),vec3(1.13,1.03,.72),v_k)*mix(vec3(.62,.66,.66),mix(vec3(.50,.60,.60),vec3(.76,.72,.54),clamp(.5+(n1.r-.5)*2.4,0.,1.)),lejos)*(.90+.20*n2.g)*(1.+(n3.g-.5)*.5*grano), c=prado*mix(vec3(.80,.92,.90),vec3(1.12,1.0,.80),b);
+  float an=b<.4?0.:b<.8?1.5708:b<.9?.5:-.6; vec2 di=vec2(cos(an),sin(an)); float k=dot(l,di), wk=length(vec2(dot(qx,di),dot(qy,di))), sh=1., alt=0.; vec2 so=u_sun.xz/u_sun.y;
+  if(a<.30){} else if(a<.41) c*=vec3(.62,.86,.70)*(.9+.2*n3.r); // trébol
+  else if(a<.54){ float ol=ru(p*.019+u_time*vec2(.010,.006)).g; c=mix(vec3(.60,.41,.15),vec3(.90,.71,.33),clamp(.22+.5*n2.r+(ol-.5)*1.1,0.,1.))*(1.+(n3.r-.5)*.35*grano); c*=1.-.24*(1.-raya(k,9.5,.90,wk)); } // trigo: el viento lo peina
+  else if(a<.63) c=mix(vec3(.27,.34,.20),vec3(.50,.36,.74)*(.80+.4*n2.r),raya(k,4.6,.60,wk)); // lavanda
+  else if(a<.72) c=mix(vec3(.40,.28,.19),prado*vec3(1.12,1.20,.90),raya(k,4.,.54,wk)); // brotes
+  else if(a<.79) c=mix(vec3(.31,.20,.15),vec3(.54,.37,.25),raya(k,3.4,.52,wk))*(.9+.2*n2.g); // arado
+  else if(a<.86){ vec2 g=l-vec2(5.,4.)+so*1.6; g-=9.*floor(g/9.+.5); c=prado*vec3(1.06,1.06,.86); sh*=1.-.55*smoothstep(2.4+px,1.5-px*.3,length(g))*smoothstep(3.6,1.6,px); } // frutales: la sombra de cada árbol
+  else if(a<.91){ vec2 g=l/2.3, gi=floor(g); float z=hs(int(gi.x)+i*61,int(gi.y)+j*37); vec2 f=fract(g)-.5-(vec2(z,fract(z*7.))-.5)*.5; float am=smoothstep(.34+px*.25,.20-px*.1,length(f))*step(.38,z); c=mix(prado*vec3(1.05,1.02,.9),vec3(.84,.17,.12),mix(am,.24,smoothstep(.7,2.2,px))*(.5+.8*n2.r)); } // amapolas
+  else if(a<.96) c=mix(vec3(.19,.32,.12),vec3(.94,.66,.12)*(.85+.3*n2.r),raya(k,3.9,.56,wk)*mix(1.,.6+.8*raya(dot(l,vec2(-di.y,di.x)),2.9,.7,wk),smoothstep(1.4,.5,px))); // girasoles
+  else { float x=raya(l.x,8.8,.5,length(vec2(qx.x,qy.x))), y=raya(l.y,8.8,.5,length(vec2(qx.y,qy.y))); vec3 t=b<.4?vec3(.86,.22,.20):b<.7?vec3(.24,.44,.78):vec3(.20,.60,.52); c=mix(vec3(.84,.80,.74),t*.88,(x+y)*.5); } // y alguno que es un mantel
+  // costuras: seto, camino o puntadas
+  vec2 m=vec2(min(l.x,w-l.x),min(l.y,HI-l.y)), la=vec2(l.x>w*.5?1.:-1.,l.y>HI*.5?1.:-1.); float hv=hs((i+(la.x>0.?1:0))*7+5,j*2+301), hh=hs(j+(la.y>0.?1:0),501), wx=length(vec2(qx.x,qy.x)), wy=length(vec2(qx.y,qy.y)); vec3 verde=mix(vec3(.09,.19,.08),vec3(.22,.36,.13),n2.g+(n3.r-.5)*.6*grano), hilo=vec3(.88,.83,.70);
+  if(hv<.5){ float L=max(la.x*so.x,0.)*2.7; sh*=1.-.50*step(.05,L)*smoothstep(L+.9+px,L*.6-px,m.x); c=mix(c,verde*(la.x*so.x<0.?1.12:.80),tira(m.x,1.35,px)); } else c=mix(c,hilo,tira(abs(m.x-1.7),.42,px)*raya(l.y,5.4,.56,wy)*.9);
+  if(hh<.55){ float L=max(la.y*so.y,0.)*2.7; sh*=1.-.50*step(.05,L)*smoothstep(L+.9+px,L*.6-px,m.y); c=mix(c,verde*(la.y*so.y<0.?1.12:.80),tira(m.y,1.35,px)); } else if(hh>.74){ c=mix(c,prado*.92,tira(m.y,3.0,px)); c=mix(c,vec3(.74,.58,.38)*(.88+.24*n2.r),tira(m.y,1.9,px)); } else c=mix(c,hilo,tira(abs(m.y-1.7),.42,px)*raya(l.x,5.4,.56,wx)*.9);
+  // junto al valle y en los pueblos, prado
+  float cam=smoothstep(112.,130.,r+(n2.r-.5)*10.)*(1.-v_c.a); c=mix(prado,c,cam); sh=mix(1.,sh,cam); c=mix(c,vec3(.72,.57,.38)*(.9+.2*n2.r),smoothstep(.72,1.,v_c.a+(n2.g-.5)*.3)*.8);
+  // bosque: copas con su lado de sol
+  float bo=smoothstep(.40,.60,v_c.b+(n2.r-.5)*.35); vec2 sd=normalize(u_sun.xz)*3.4; float c0=copa(p), lu=clamp(.5+(c0-copa(p+sd))*4.2,0.,1.); c=mix(c,mix(vec3(.07,.16,.09),vec3(.24,.38,.15),c0)*mix(.55,1.40,lu),bo); sh=mix(sh,1.,bo);
+  // el río: orilla de arena y agua que refleja el cielo
+  vec3 V=normalize(u_cam-v_w), N=normalize(v_n); float ag=0.; if(r>100.){ float u=clamp((r-110.)/310.,0.,1.), A=.785+.55*u*u*(3.-2.*u)+.10*sin(r*.02), dA=.55*6.*u*(1.-u)/310.+.002*cos(r*.02), an=(mix(3.,11.,clamp((r-105.)/600.,0.,1.))+44.*exp(-pow((r-395.)/58.,2.)))*smoothstep(100.,118.,r), d=r*abs(atan(p.y,p.x)-A)/sqrt(1.+r*r*dA*dA)+(n2.r-.5)*3.; c=mix(c,vec3(.74,.62,.42),smoothstep(an+3.4+px,an+1.6-px,d)); ag=smoothstep(an+px,an-px,d); }
+  float nl=max(dot(N,u_sun),0.); if(u_cloud>0.) sh*=1.-u_cloud*smoothstep(.50,.66,ru(v_w.xz*.0052+u_time*vec2(.0036,.0021)).r);
+  c*=mix(u_lsue,u_lcie,N.y*.5+.5)*v_c.r*mix(1.,.88,1.-sh)+u_lsol*nl*v_c.g*sh*u_sunk;
+  if(ag>0.){ vec2 g=(ru(p*.06+u_time*vec2(.010,.004)).rg-ru(p*.045-u_time*vec2(.006,.009)).gb)*.22; vec3 Nw=normalize(vec3(g.x,1.,g.y)), R=reflect(-V,Nw); float fr=.10+.75*pow(1.-max(dot(Nw,V),0.),2.6); vec3 s=mix(u_hor,u_mid,smoothstep(.02,.45,R.y)), f=mix(vec3(.13,.42,.52),vec3(.24,.62,.66),n2.g)*mix(vec3(1.),u_mid/max(max(u_mid.r,u_mid.g),u_mid.b),.4); c=mix(c,mix(f,s,fr)+u_fogs*pow(max(dot(R,u_sun),0.),90.)*1.4,ag); }
+  c*=u_tin; c=mix(c,c*vec3(.30,.38,.78),u_night); c=niebla(c,v_w,distance(v_w,u_cam),false); c=mix(c,mix(u_lejc,u_hor,.55),smoothstep(760.,1000.,r)); o=vec4(clamp(c,0.,6.),1.);
+}`;

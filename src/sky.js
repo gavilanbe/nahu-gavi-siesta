@@ -1,5 +1,5 @@
 // Nubes, colinas lejanas y el sol clavado: todo a la espalda del mundo, siguiendo a la cámara.
-import { Batch } from './gl.js'; import { TILE } from './tiles.js'; import { rng, m4, v3, lerp, mixc, TAU, hex, smooth, noise2 } from './math.js';
+import { Batch } from './gl.js'; import { Lejos } from './lejos.js'; import { TILE } from './tiles.js'; import { rng, m4, v3, lerp, mixc, TAU, hex, smooth, noise2 } from './math.js';
 const toMesh = (gl, B) => { const n = B.n, ib = new Uint16Array(n / 4 * 6); for (let i = 0, k = 0; k < ib.length; i += 4) { ib[k++] = i; ib[k++] = i + 1; ib[k++] = i + 2; ib[k++] = i; ib[k++] = i + 2; ib[k++] = i + 3; } return gl.mesh(new Uint8Array(B.buf, 0, n * 32).slice(), ib, [{ s: 0, n: ib.length, k: 5, ds: true }]); };
 export class Sky {
   constructor(gl, o = {}) {
@@ -10,8 +10,8 @@ export class Sky {
     this.clouds = toMesh(gl, B);
     // colinas: tres filas de vértices con color continuo y una textura de copas muy suave
     const H = new Batch(9000); let R = 330; for (const [c0, c1, hh, f, nube] of this.o.hills) { const a = hex(c0), b = hex(c1), N = 144, y = i => { const t = i / N * TAU; if (nube) { const q = Math.abs(Math.sin(t * f + R)), z = Math.abs(Math.sin(t * f * 1.62 + 1.1)); return hh * (.35 + .5 * Math.sqrt(q) * (.6 + .4 * Math.sin(t * 3 + R)) + .3 * Math.sqrt(z)); } return hh * (.55 + .3 * Math.sin(t * f + R) + .22 * Math.sin(t * f * 1.9 + 1.3) + .12 * Math.sin(t * f * 3.7) + .05 * Math.sin(t * 41 + R)); }, sh = i => { const t = i / N * TAU; return .96 + .09 * Math.sin(t * f * 1.3 + 2) + .05 * Math.sin(t * 23 + R); }, P = (k, h) => { const t = k / N * TAU; return [Math.sin(t) * R, h, Math.cos(t) * R]; }, rows = i => { const h = y(i), s = sh(i); return [[-70, b], [lerp(-70, h, .55), v3.lerp(a, b, .62)], [lerp(-70, h, .86), v3.mul(v3.lerp(a, b, .22), s)], [h, v3.mul(a, s * 1.04)]]; }; for (let i = 0; i < N; i++) { const A = rows(i), C = rows(i + 1); for (let j = 0; j < 3; j++) { const u = i * .5, u1 = u + .5, q = (r, k, U) => H.v(P(k, r[0]), U, r[0] / 22, r[1], 1, 0); q(C[j], i + 1, u1); q(A[j], i, u); q(A[j + 1], i, u); q(C[j + 1], i + 1, u1); } } R -= 40; }
-    this.hills = toMesh(gl, H); this.hills.groups[0].k = 0; this.t = 0;
+    this.hills = toMesh(gl, H); this.hills.groups[0].k = 0; this.t = 0; this.lejos = this.o.lejos ? new Lejos(gl, this.o.lejos) : null;
   }
-  free() { this.gl.free(this.clouds); this.gl.free(this.hills); }
-  draw(dt, eye) { const gl = this.gl, g = gl.g, e = gl.env; this.t += dt; g.disable(g.DEPTH_TEST); const f = e.fog.slice(); e.fog = [0, 1, 0]; gl.useWorld(gl.vp, gl.cam.eye); if (e.clouds) gl.draw(this.clouds, m4.trs([eye[0], eye[1] * .9, eye[2]], [0, this.t * .004, 0]), { tint: [...e.cloud, e.clouds] }); this.pre?.(eye); if (this.o.hills.length) gl.draw(this.hills, m4.trs([eye[0] * .8, eye[1] * .6 - 8, eye[2] * .8]), { tint: [...(e.hills || [1, 1, 1]), 1] }); this.mid?.(eye); g.enable(g.DEPTH_TEST); e.fog = f; gl.useWorld(gl.vp, gl.cam.eye); }
+  free() { this.gl.free(this.clouds); this.gl.free(this.hills); this.lejos?.free(); }
+  draw(dt, eye) { const gl = this.gl, g = gl.g, e = gl.env; this.t += dt; g.disable(g.DEPTH_TEST); const f = e.fog.slice(); e.fog = [0, 1, 0]; gl.useWorld(gl.vp, gl.cam.eye); if (e.clouds) gl.draw(this.clouds, m4.trs([eye[0], eye[1] * .9, eye[2]], [0, this.t * .004, 0]), { tint: [...e.cloud, e.clouds] }); this.pre?.(eye); if (this.lejos) { e.fog = f; this.lejos.draw(dt, eye); e.fog = [0, 1, 0]; } else if (this.o.hills.length) gl.draw(this.hills, m4.trs([eye[0] * .8, eye[1] * .6 - 8, eye[2] * .8]), { tint: [...(e.hills || [1, 1, 1]), 1] }); this.mid?.(eye); g.enable(g.DEPTH_TEST); e.fog = f; gl.useWorld(gl.vp, gl.cam.eye); }
 }
