@@ -1,13 +1,13 @@
 // Quien vive detrás de cada puerta. Espían por el ventanillo, se asoman a protestar por el ruido y, si se llama, atienden.
 // De noche se quedan dormidos con la cabeza fuera, que ya era hora.
-import { Npc } from './gente.js'; import { marco } from '../encuadre.js'; import { v3, m4, lerp, sin, cos, PI, ease } from '../math.js';
+import { Npc } from './gente.js'; import { marco } from '../encuadre.js'; import { novedad } from '../noticias.js'; import { v3, m4, lerp, sin, cos, PI, ease } from '../math.js';
 const R = Math.random;
 // lo que sueltan cuando algo cae cerca y cuando la puerta se lleva un zarpazo
 const RUIDO = { marmota: ['¡*Chsss*!', '¿Quién da esos *saltos*?', '¡Que aquí hay gente *intentándolo*!'], liron: ['¿Eso han sido las *cinco*?', '¡Una campanada! {sad}Ah, no. Un *gato*.', '¿Ya? {sad}¿*Tampoco*?'], tronco: ['¿Eso ha sido un *hacha*?', 'Un respeto a la *madera*, hombre.', 'Y luego dicen que el que cruje soy *yo*.'] };
 const GOLPE = { marmota: ['¡Mi *puerta*!', 'Con los nudillos, animal. Con los *nudillos*.'], liron: ['¡Que se me para el *reloj*! {happy}…¿Se ha *movido*?', '¡Ay! ¡Ya *abro*, ya abro!'], tronco: ['¡La puerta no! ¡Que es mi *primo*!', '¡*Primo*! ¿Estás bien?'] };
 const SEAM = { marmota: [.45, .78, 1.35], liron: [1.55, 1.05, .30], tronco: [.95, .62, 1.40] }, RATE = { marmota: .95, liron: 1.25, tronco: .80 };
 export class Vecino extends Npc {
-  init() { this.o = { ...this.o, r: 0, ur: 2.2, top: ['head', [0, .42, .1]], seam: SEAM[this.m], rate: RATE[this.m] }; super.init(); this.n = 0; this.id = this.m; this.est = 'dentro'; this.keep = { sal: 0, hoja: 0, est: 1 }; this.tq = 2 + R() * 4; this.te = 0; this.to = 0; this.pr = 8; this.hh = 1.2; this.q = this.hueco; this.cam0 = { a: .46, k: 1.12 }; if (this.m === 'tronco') this.a.tint = [1.5, 1.42, 1.34, 1]; this.nr = this.ng = -1; }
+  init() { this.o = { ...this.o, r: 0, ur: 2.2, top: ['head', [0, .42, .1]], seam: SEAM[this.m], rate: RATE[this.m] }; super.init(); this.id = this.m; this.est = 'dentro'; this.keep = { sal: 0, hoja: 0, est: 1 }; this.tq = 2 + R() * 4; this.te = 0; this.to = 0; this.pr = 8; this.hh = 1.2; this.q = this.hueco; this.cam0 = { a: .46, k: 1.12 }; if (this.m === 'tronco') this.a.tint = [1.5, 1.42, 1.34, 1]; this.nr = this.ng = -1; }
   // ---- el ventanillo
   abre(sal = 1, hoja = 1, v = .5) { this.keep.hoja = hoja; this.ts = sal; this.to = .09; this.G.snd.play('valla', { p: this.q, v, r: 1.5 }); }
   asoma(te = 2.4) { this.est = 'fuera'; this.te = te; this.abre(); this.G.snd.play('pum', { p: this.q, v: .5, r: 1.35 }); this.G.fx.dust?.(this.q, 3, .15); }
@@ -26,7 +26,7 @@ export class Vecino extends Npc {
   plano(s) { const a = this.yaw_ + .82, p = this.p; s.cam([p[0] + sin(a) * 5.0, p[1] + 1.95, p[2] + cos(a) * 5.0], [p[0] + sin(this.yaw_) * .15, p[1] + 1.42, p[2] + cos(this.yaw_) * .15], .8, .45); }
   get use() { return this.base === 'sleep' ? () => this.G.play(s => this.talk(s, this)) : () => this.go(); }
   go() {
-    const G = this.G, pl = G.pl, n = this.n++, L = this.txt[n < this.txt.length ? n : 1 + (n - 1) % (this.txt.length - 1)];
+    const G = this.G, pl = G.pl, kv = 'v.' + this.m, n = G.flag(kv) || 0, nu = n ? novedad(G, this.m) : null, L = nu || this.txt[n < this.txt.length ? n : 1 + (n - 1) % (this.txt.length - 1)]; if (!nu) G.flag(kv, n + 1);
     return G.play(async s => {
       this.busy = true; this.plano(s);
       if (this.est === 'fuera') await s.walk(this.P(1.9), { v: 4, yaw: this.yaw_ + PI });

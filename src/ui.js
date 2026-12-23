@@ -74,7 +74,7 @@ export class UI {
   }
   // lo que pase dentro se dibuja sobre la imagen ya revelada, de frente, en unidades de interfaz (con la y hacia arriba)
   orto(fn, luz = PLANO) { const gl = this.G.gl, g = gl.g, sv = gl.env, W = this.W; gl.env = { ...sv, ...luz, per: null }; g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); gl.useWorld(m4.ortho(0, W, 0, H, -400, 400), [W / 2, H / 2, 500]); g.enable(g.DEPTH_TEST); fn(); gl.env = sv; }
-  toScreen(p) { const q = m4.proj(this.G.gl.vp, p); if (q[3] <= 0) return null; return [(q[0] * .5 + .5) * this.W, (.5 - q[1] * .5) * H, q[3]]; }
+  toScreen(p) { if (!this.G.gl.vp) return null; const q = m4.proj(this.G.gl.vp, p); if (q[3] <= 0) return null; return [(q[0] * .5 + .5) * this.W, (.5 - q[1] * .5) * H, q[3]]; }
   say(b) { this.bub = b; return b; }
   glyph(c, f = 't') { const g = FONT[f].g[c]; if (!g) return null; const [la, px, py, w] = g; return { l: FONT0 + la, w, uv: [px / 64, (py + .3) / 64, (px + w) / 64, (py + 31.7) / 64] }; }
   // rótulo dentro del mundo, mirando a cámara
