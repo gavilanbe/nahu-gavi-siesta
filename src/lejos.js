@@ -2,7 +2,7 @@
 // un río que acaba en lago y, al fondo, el resto de la familia del Abuelo, que también duerme.
 // No ocupa ni un fichero: se levanta al cargar. La altura sale de la misma fórmula que el borde del nivel, y los parches se calculan igual aquí que en
 // el sombreador (shaders.js, LEJF), así que setos, caminos y árboles casan con lo pintado.
-import { TILE } from './tiles.js'; import { Actor } from './actor.js';
+import { TILE } from './tiles.js'; import { Actor } from './actor.js'; import { unpack } from './pack.js';
 import { v3, m4, lerp, clamp, smooth, mixc, hex, noise2, noise3, fbm2, hash2, rng, sin, cos, abs, min, max, floor, sqrt, PI, TAU } from './math.js';
 const { hypot, exp, atan2 } = Math, RB = 104, RF = 1010, NA = 300, NR = 58, HI = 44, SEC = 16;
 export const LUZ = { sol: [1.02, .84, .54], cielo: [.52, .58, .78], suelo: [.42, .36, .26], dir: v3.norm([.72, .62, .44]) }; // la misma con la que se hornea el valle
@@ -50,10 +50,12 @@ class Monton {
   malla(gl) { const N = this.I.reduce((a, l) => a + l.length, 0), ib = new Uint32Array(N), G = []; let k = 0; this.I.forEach((l, g) => { if (l.length) G.push({ s: k, n: l.length, k: 0, gajo: g }); for (const i of l) ib[k++] = i; }); return gl.mesh(new Uint8Array(this.buf, 0, this.n * 32), ib, G); }
 }
 const VERDES = [[.72, .78, .74], [.62, .74, .60], [.84, .76, .50], [.54, .70, .62], [.94, .70, .42], [.64, .78, .54]];
+// el faro se pisa casi cuatro veces más grande de lo que se ve desde el valle: dónde cae cada sitio suyo. En la garganta no hay fuera
+const SITIO = { faro: ([x, y, z]) => x < -200 ? null : x > 600 ? [(x - 1200) / 3.8, 60.2 + y / 3.8, -84 + z / 3.8] : [x / 3.8, 60.2 + (y - 67) / 3.8, -84 + z / 3.8] };
 export class Lejos {
-  // des: dónde cae el centro del valle en este nivel
-  constructor(gl, { des = [0, 0, 0] } = {}) {
-    this.gl = gl; this.des = des; this.t = 0; const g = gl.g, vb = new ArrayBuffer(NA * (NR + 1) * 20), F = new Float32Array(vb), N = new Int8Array(vb), C = new Uint8Array(vb), A = new Float32Array(NA * (NR + 1)), id = (i, j) => j * NA + (i % NA + NA) % NA;
+  // sitio: desde dónde se mira, en metros del valle (se mueve la cámara y no el mundo). valle: 1, además, el valle entero
+  constructor(gl, { sitio = null, valle = 0 } = {}) {
+    this.gl = gl; this.sitio = SITIO[sitio]; this.t = 0; if (valle) this.traeValle(); const g = gl.g, vb = new ArrayBuffer(NA * (NR + 1) * 20), F = new Float32Array(vb), N = new Int8Array(vb), C = new Uint8Array(vb), A = new Float32Array(NA * (NR + 1)), id = (i, j) => j * NA + (i % NA + NA) % NA;
     const radio = (a, j) => { const r0 = borde(a) - 6; return r0 + (RF - r0) * (j / NR) ** 1.5; };
     for (let j = 0; j <= NR; j++) for (let i = 0; i < NA; i++) { const a = i / NA * TAU, r = radio(a, j), x = cos(a) * r, z = sin(a) * r, k = id(i, j); A[k] = alto(x, z) - .5 * smooth(116, 104, r); F[k * 5] = x; F[k * 5 + 1] = A[k]; F[k * 5 + 2] = z; }
     const mira = (x, z) => { const r = hypot(x, z), a = (atan2(z, x) / TAU + 1) % 1 * NA, r0 = borde(a / NA * TAU) - 6; if (r <= r0) return 15; const t = min(NR - .001, ((r - r0) / (RF - r0)) ** (1 / 1.5) * NR), i = floor(a), j = floor(t), u = a - i, v = t - j; return lerp(lerp(A[id(i, j)], A[id(i + 1, j)], u), lerp(A[id(i, j + 1)], A[id(i + 1, j + 1)], u), v); }, S = LUZ.dir;
@@ -83,17 +85,20 @@ export class Lejos {
     PUEBLOS.forEach(([x0, z0, n], p) => { for (let k = 0; k < n; k++) { const a = k / n * TAU + r.range(-.25, .25), d = k % 3 ? r.range(9, 13) : r.range(16, 20), x = x0 + sin(a) * d, z = z0 + cos(a) * d; if (!libre(x, z, 4)) continue; M.pon(CA[(k + p) % 5], x, alto(x, z) - .1, z, a + PI + r.range(-.4, .4), r.range(.95, 1.25), [1, 1, 1]); sombra(x, z, 3.2, 5); if (k % 2) planta(x + r.range(5, 7) * r.sign(), z + r.range(-4, 4), r.range(.9, 1.2), k); } });
     this.enc = M.malla(gl); this.som = Z.malla(gl); for (const q of this.som.groups) { q.k = 5; q.ds = true; }
   }
-  familia() { this.F = FAM.map(([m, az, R, s, vira, tin], i) => { const a = new Actor(this.gl, 'gigante' + m), x = sin(az) * R, z = cos(az) * R; a.play((r, t) => { const b = sin(t * .62 + i * 1.9); r.s('panza', 1, 1 + .035 * b, 1 + .012 * b); r.r('cabeza', 0, 0, .012 * b); }); m4.trs([x + this.des[0], this.des[1] - 2, z + this.des[2]], [0, az + PI + (vira ? .22 : -.18), 0], [vira ? -s : s, s, s], a.mat); a.tin = tin; a.az = az; a.R = R; a.vira = vira; return a; }); }
-  free() { const g = this.gl.g; g.deleteVertexArray(this.v); this.bufs.forEach(b => g.deleteBuffer(b)); this.gl.free(this.enc); this.gl.free(this.som); }
-  draw(dt, eye) {
-    const gl = this.gl, g = gl.g, e = gl.env, c = gl.cam, D = this.des, vp = m4.mul(m4.persp(c.fov, gl.asp, 6, 2600), gl.view), tin = e.hills || [1, 1, 1], lejc = v3.lerp(e.hor, e.mid, .60); this.t += dt;
-    gl.env = { ...e, per: null, lan: null, vivo: 0, dentro: 0, lej: [D[0], D[2], RB, .0014], lejc, bru: [D[1] - 4, D[1] + 34, 430, 860] }; g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.depthMask(true); g.disable(g.BLEND); g.disable(g.POLYGON_OFFSET_FILL); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); g.disable(g.CULL_FACE);
-    const { p, u } = gl.P.lejos; g.useProgram(p); g.uniformMatrix4fv(u.vp, false, vp); g.uniform3fv(u.des, D); g.uniform3fv(u.cam, eye); g.uniform3fv(u.sun, LUZ.dir); g.uniform3fv(u.lsol, LUZ.sol); g.uniform3fv(u.lcie, LUZ.cielo); g.uniform3fv(u.lsue, LUZ.suelo); g.uniform3fv(u.tin, tin); g.uniform3fv(u.hor, e.hor); g.uniform3fv(u.mid, e.mid); g.uniform3fv(u.prado, this.prado); g.uniform1f(u.time, gl.time); g.uniform1f(u.night, e.night); g.uniform1f(u.cloud, e.nubes ?? 0); g.uniform1f(u.sunk, e.sunk ?? 1); gl.neblina(u); g.bindVertexArray(this.v); g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_SHORT, 0);
+  familia() { this.F = FAM.map(([m, az, R, s, vira, tin], i) => { const a = new Actor(this.gl, 'gigante' + m), x = sin(az) * R, z = cos(az) * R; a.play((r, t) => { const b = sin(t * .62 + i * 1.9); r.s('panza', 1, 1 + .035 * b, 1 + .012 * b); r.r('cabeza', 0, 0, .012 * b); }); m4.trs([x, -2, z], [0, az + PI + (vira ? .22 : -.18), 0], [vira ? -s : s, s, s], a.mat); a.tin = tin; a.az = az; a.R = R; a.vira = vira; return a; }); }
+  // el valle visto desde la coronilla del Abuelo: la malla del nivel, sin la punta del faro, que la pone quien esté allí arriba
+  async traeValle() { const P = await unpack('/cooked/modorra.bin'); if (this.libre) return; const F = new Float32Array(P.vb.buffer, P.vb.byteOffset, P.vb.byteLength >> 2), fuera = i => F[i * 8 + 1] > 53 && hypot(F[i * 8], F[i * 8 + 2] + 84) < 5.4, ib = new Uint32Array(P.ib.length), G = []; let k = 0; for (const q of P.meta.groups) { if (q.part || q.k > 3) continue; const s = k; for (let i = q.s; i < q.s + q.n; i += 3) if (!(fuera(P.ib[i]) && fuera(P.ib[i + 1]) && fuera(P.ib[i + 2]))) { ib[k++] = P.ib[i]; ib[k++] = P.ib[i + 1]; ib[k++] = P.ib[i + 2]; } if (k > s) G.push({ ...q, s, n: k - s }); } this.valle = this.gl.mesh(P.vb, ib.subarray(0, k), G, { sol: P.sb }); }
+  free() { this.libre = 1; this.gl.free(this.valle); const g = this.gl.g; g.deleteVertexArray(this.v); this.bufs.forEach(b => g.deleteBuffer(b)); this.gl.free(this.enc); this.gl.free(this.som); }
+  draw(dt, ojo) {
+    const gl = this.gl, g = gl.g, e = gl.env, c = gl.cam, eye = this.sitio ? this.sitio(ojo) : ojo; this.t += dt; if (!eye) return; const W = gl.view.slice(); for (let i = 0; i < 3; i++) W[12 + i] = -(W[i] * eye[0] + W[4 + i] * eye[1] + W[8 + i] * eye[2]);
+    const vp = m4.mul(m4.persp(c.fov, gl.asp, this.valle ? 3 : 6, 2600), W), tin = e.hills || [1, 1, 1], lejc = v3.lerp(e.hor, e.mid, .60);
+    gl.env = { ...e, per: null, lan: null, vivo: 0, dentro: 0, gana: 1, lej: [0, 0, RB, .0014], lejc, bru: [-4, 34, 430, 860] }; if (!e.alta) gl.env.fog = [130, 760, .72]; g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.depthMask(true); g.disable(g.BLEND); g.disable(g.POLYGON_OFFSET_FILL); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); g.disable(g.CULL_FACE); gl.ojo = eye;
+    const { p, u } = gl.P.lejos; g.useProgram(p); g.uniformMatrix4fv(u.vp, false, vp); g.uniform3fv(u.cam, eye); g.uniform3fv(u.sun, LUZ.dir); g.uniform3fv(u.lsol, LUZ.sol); g.uniform3fv(u.lcie, LUZ.cielo); g.uniform3fv(u.lsue, LUZ.suelo); g.uniform3fv(u.tin, tin); g.uniform3fv(u.hor, e.hor); g.uniform3fv(u.mid, e.mid); g.uniform3fv(u.prado, this.prado); g.uniform1f(u.time, gl.time); g.uniform1f(u.night, e.night); g.uniform1f(u.cloud, e.nubes ?? 0); g.uniform1f(u.sunk, e.sunk ?? 1); gl.neblina(u); g.bindVertexArray(this.v); g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_SHORT, 0);
     // gajos que caen dentro del cuadro
-    const dx = c.at[0] - eye[0], dz = c.at[2] - eye[2], az = atan2(dx, dz), pit = abs(atan2(c.at[1] - eye[1], hypot(dx, dz))), med = Math.atan(Math.tan(c.fov / 2) * gl.asp) + .30 + pit * .9, ve = (x, z, m) => { const a = atan2(x + D[0] - eye[0], z + D[2] - eye[2]) - az; return abs(a - TAU * Math.round(a / TAU)) < med + m; }, vis = Array.from({ length: SEC }, (_, i) => med > 1.4 || [.05, .5, .95].some(f => [106, 260, 560].some(R => ve(sin((i + f) / SEC * TAU) * R, cos((i + f) / SEC * TAU) * R, .1)))), M = m4.trs(D), si = q => vis[q.gajo];
-    gl.useWorld(vp, eye); g.uniform1f(gl.u.sh, 0); gl.draw(this.enc, M, { lit: true, tint: [...tin, 1] }, si); gl.draw(this.som, M, { tint: [1, 1, 1, 1 - e.night * .5] }, si);
+    const dx = c.at[0] - c.eye[0], dz = c.at[2] - c.eye[2], az = atan2(dx, dz), pit = abs(atan2(c.at[1] - c.eye[1], hypot(dx, dz))), med = Math.atan(Math.tan(c.fov / 2) * gl.asp) + .30 + pit * .9, ve = (x, z, m) => { const a = atan2(x - eye[0], z - eye[2]) - az; return abs(a - TAU * Math.round(a / TAU)) < med + m; }, vis = Array.from({ length: SEC }, (_, i) => med > 1.4 || [.05, .5, .95].some(f => [106, 260, 560].some(R => ve(sin((i + f) / SEC * TAU) * R, cos((i + f) / SEC * TAU) * R, .1)))), si = q => vis[q.gajo];
+    gl.useWorld(vp, eye); gl.vela(0); g.uniform1f(gl.u.sh, 0); if (this.valle) { gl.draw(this.valle, null, { tint: [...tin, 1] }, q => q.k <= 2); gl.draw(this.valle, null, { tint: [...tin, 1], kind: 0 }, q => q.k === 3); } gl.draw(this.enc, null, { lit: true, tint: [...tin, 1] }, si); gl.draw(this.som, null, { tint: [1, 1, 1, 1 - e.night * .5] }, si);
     // a la familia la bruma le respeta la silueta: si no, se confunde con el cielo
-    gl.env.lej[3] = .00060; gl.env.bru = [D[1] - 10, D[1] + 26, 500, 860]; gl.neblina(gl.u);
+    gl.env.lej[3] = .00060; gl.env.bru = [-10, 26, 500, 860]; gl.neblina(gl.u);
     for (const a of this.F) { if (!ve(sin(a.az) * a.R, cos(a.az) * a.R, .30)) continue; a.update(dt); a.draw({ tint: [tin[0] * a.tin[0] * .74, tin[1] * a.tin[1] * .80, tin[2] * a.tin[2] * .98, 1], ds: a.vira ? 1 : 0 }); }
     gl.env = e; g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); gl.useWorld(gl.vp, c.eye);
   }

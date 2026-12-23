@@ -331,8 +331,8 @@ void main(){ float r=length(v); float aa=fwidth(r); float al=smoothstep(1.,1.-aa
 
 // ---- el paisaje de alrededor (ver lejos.js): la colcha de cultivos, sus costuras, los bosques y el río. Los parches se calculan igual que allí
 export const LEJV = HEAD + `
-layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_n; layout(location=3) in vec4 a_c; uniform mat4 u_vp; uniform vec3 u_des; out vec3 v_w; out vec3 v_n; out vec4 v_c; out vec2 v_p; out float v_k;
-void main(){ v_p=a_p.xz; v_w=a_p+u_des; v_n=a_n.xyz; v_k=a_n.w*.5+.5; v_c=a_c; gl_Position=u_vp*vec4(v_w,1.); }`;
+layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_n; layout(location=3) in vec4 a_c; uniform mat4 u_vp; out vec3 v_w; out vec3 v_n; out vec4 v_c; out vec2 v_p; out float v_k;
+void main(){ v_p=a_p.xz; v_w=a_p; v_n=a_n.xyz; v_k=a_n.w*.5+.5; v_c=a_c; gl_Position=u_vp*vec4(v_w,1.); }`;
 export const LEJF = HEAD + `
 in vec3 v_w; in vec3 v_n; in vec4 v_c; in vec2 v_p; in float v_k; out vec4 o; // v_c: hueco, sol horneado, bosque, claro de pueblo · v_k: tono de la hierba, el mismo que en el valle
 uniform vec3 u_cam, u_sun, u_lsol, u_lcie, u_lsue, u_tin, u_hor, u_mid, u_prado; uniform float u_time, u_night, u_cloud, u_sunk; uniform sampler2DArray u_tex;
