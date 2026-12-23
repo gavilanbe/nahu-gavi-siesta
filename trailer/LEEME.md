@@ -15,6 +15,8 @@ Todo lo que se ve está hecho con el motor del juego. Nada va en tiempo real: ca
     node trailer/monta.mjs final                 # → montaje/final/_trailer.mp4
     node trailer/subtitulos.mjs                  # → salida/*.srt, en español y en inglés
 
+- `--si-falta` solo mira la lista de cortes, no el código del juego. Si lo que ha cambiado es el juego, se dice qué rodar: `--solo valle,buho`.
+- En 4K, con dos o tres procesos el ordenador se queda sin aire: mejor uno, con `nice -n 12`.
 - `montaje.mjs` manda: si cambia la duración de un corte, lo de detrás, las voces, la música y los subtítulos se mueven solos.
 - `planos/` son las tomas. Cada una dice qué pasa (`paso`), dónde está la cámara (`cam`) y a qué enfoca (`lente`).
 - `sub` en un corte es cuántos instantes se simulan por fotograma. Los latigazos piden 12 o más; el resto va con 6.
