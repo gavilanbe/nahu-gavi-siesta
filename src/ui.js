@@ -53,7 +53,9 @@ export class UI {
   // el ojo de Nahu: la transición de todo el juego (parpado.js). Va por encima de todo menos del fundido. Si lleva un rato cerrado, se le escapan zetas
   parpado(gl, g, E) {
     const G = this.G, O = this.ojo; if (!O?.visto) return; const Z = G.cab.zetas(O, gl.asp), q = this.lidQ - .5, L = [0, 1, 2].map(i => E.amb[i] * .9 + E.sunc[i] * .6), m = Math.max(...L, .01); if (q > 0) for (let i = 0; i < 3; i++) { const n = q * .40 - i / 3, s = mod(n, 1); if (n > 0) Z.push({ x: .30 + s * .52 + sin(s * 8 + i * 2) * .05, y: .02 + s * .92, k: .085 + s * .10, g: -.15 + sin(s * 6 + i) * .22, h: .02 + s * .34, aire: smooth(0, .3, s), a: smooth(0, .14, s) * (1 - smooth(.78, 1, s)) }); }
-    g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); O.cal = gl.esc < 1 ? .5 : 1; O.draw({ asp: gl.asp, zetas: Z, luz: L.map(v => lerp(1, v / m, .40) * lerp(.74, 1, clamp(m / 1.1))) }); g.useProgram(gl.P.world.p); gl.kind = -1; gl.cull = null; g.enable(g.DEPTH_TEST);
+    // de noche el párpado también está a oscuras; si con el ojo cerrado cambia la luz de fuera, va cambiando poco a poco
+    const no = clamp(E.night || 0) ** 1.6, luz = L.map((v, i) => lerp(lerp(1, v / m, .40) * lerp(.74, 1, clamp(m / 1.1)), [.15, .20, .46][i], no)), dt = this.t - (this.ojoT ?? this.t); this.ojoT = this.t; this.ojoL = dt >= 0 && dt < .09 ? (this.ojoL || [1, 1, 1]).map((v, i) => damp(v, luz[i], 5, dt)) : luz;
+    g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); O.cal = gl.esc < 1 ? .5 : 1; O.draw({ asp: gl.asp, zetas: Z, luz: this.ojoL }); g.useProgram(gl.P.world.p); gl.kind = -1; gl.cull = null; g.enable(g.DEPTH_TEST);
     if (this.fade > .001) { g.disable(g.DEPTH_TEST); this.rect(0, 0, this.W, H, this.fadeC, this.fade); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); }
   }
   // solo: sin marcador ni globos, para las pantallas que no son el mundo

@@ -60,7 +60,8 @@ El saludo de Don Pausa empieza en un mundo y termina en el siguiente.
 ## Reparto
 - Nahu: antifaz de dormir en la frente, mantita de cuadros a modo de capa, pantalón de pijama.
 - Gavi: va subido a la espalda, corbata; lleva a Nahu por el pellejo cuando aletea.
-- Don Pausa: perezoso, maestro de movimientos, cuelga boca abajo y habla despacísimo.
+- Don Pausa: perezoso, maestro de movimientos, cuelga de una rama y habla despacísimo. Sombrero de paja con margarita, atado con
+  un lazo bajo la barbilla para que no se le caiga (`tools/m/pausa.mjs`). Al gesticular, la mano nunca pasa por las gafas.
 - La Nana: tortuga abuela con caparazón de ganchillo; con su nana Nahu anda sonámbulo por el mundo soñado.
 - El Abuelo: la montaña. Lleva mil años durmiendo y ahora no puede.
 - La marmota, el lirón y el tronco: los vecinos de las casas. Asoman por el ventanillo cuando se les llama a la puerta.
@@ -129,6 +130,16 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **Las pancartas** (`src/pancarta.js`): la de cada mundo cuelga de un palo; la de los jefes la suben entre dos.
 - **Caer** (`src/escenas/frito.js`): tres ovejas de contar, se le cierran los ojos y al abrirlos se ve lo que ve Nahu:
   a Gavi en su barriga, de mal humor. Cualquier botón lo salta.
+- **Saltar una escena es dormírsela** (`src/cabezada.js`): al mantener el botón le pesan los párpados a Nahu, y ellos son la barra
+  de progreso: caen, respingo, caen más, y a la tercera se cierran. Si se suelta antes, da un bote y no ha pasado nada.
+  - Mientras duerme, el guion pasa entero y en silencio, así que siempre se despierta donde acabaría viéndolo.
+  - Al despertar, alguien comenta lo que se ha perdido. Del principio (cuento y robo, una sola cabezada) lo cuenta Gavi andando.
+  - Vale con saltar, usar, golpear, pausa o el ratón. El aviso sale una vez por escena, y solo si ya se ha visto el principio.
+  - Una escena se puede saltar si pone `s.o.skippable`. Lo que tenga que quedar hecho va fuera de cualquier espera.
+- **El parpadeo** (`src/parpado.js`): es el ojo de Nahu en 3D, con su pelo, su borde húmedo y siete pestañas. Se dibuja encima de
+  todo en `ui.parpado`. Al abrir se ve borroso y se enfoca; de noche también está a oscuras.
+- **La carga** (`src/despierta.js`): a Nahu se le cierra el ojo mientras llega el juego y nueve zetas se hinchan con lo que
+  llega. El mismo ojo se abre sobre la marca del estudio y, al siguiente parpadeo, ya es la portada.
 - En pantallas estrechas el dúo encoge para no tapar lo que se lee.
 - **La cortinilla del estudio** es un vídeo (`public/gavilanbe.mp4`) y se salta con cualquier botón. Sale del repositorio del logo.
 
@@ -138,6 +149,8 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **La hierba** lleva poco contraste entre briznas y las puntas apagadas, para que las zetas y los enemigos destaquen encima.
 - **Bajo techo y a contraluz** los personajes llevan su propia luz y un filo claro (`vivo`, en `src/env.js`), y cada planta del
   faro sube o baja la suya (`gana`).
+- **El paisaje del faro** (`src/lejos.js`): desde el mirador se ve el valle de verdad (el mismo nivel), y más allá campos cosidos,
+  bosques y la familia del Abuelo dormida en el horizonte (`tools/m/gigantes.mjs`). Con la distancia todo se va al color del cielo.
 - **La linterna** es una luz más del motor: alumbra el cuento, la pausa y la última página.
 - Los mapas de fieltro salen de los mundos ya cocinados (`node tools/mapas.mjs`): si se mueve un camino, se rehacen.
 
