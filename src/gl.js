@@ -2,9 +2,9 @@
 //   sombras (dos mapas del sol) → begin: cielo y sólidos → opaco: copia de fondo y oclusión → agua, humo y luces
 //   → post: brillo, haces, lente y revelado → interfaz → end: al lienzo.
 import { m4, v3 } from './math.js';
-import { NAMES } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js'; import { Caras } from './caras.js';
+import { NAMES, EYE_LAYERS, FONT0 } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT } from './materiales.js'; import { Caras } from './caras.js';
 const { HEAD, MAXB } = SH; export { MAXB };
-export const EYES = NAMES.length, EYE_LAYERS = 100, STRIDE = 32, FONT0 = EYES + EYE_LAYERS, TEX = 256, NIV = 9;
+export const EYES = NAMES.length, STRIDE = 32, TEX = 256, NIV = 9; export { EYE_LAYERS, FONT0 }; if (FONT0 + NFONT > 250) throw new Error('no caben más capas de textura');
 const NLAY = NAMES.length;
 
 export class Mesh { constructor(vao, count, type, groups) { this.vao = vao; this.count = count; this.type = type; this.groups = groups; } }

@@ -1,10 +1,10 @@
 // La etiqueta de lo recién aprendido: una cinta tejida que llega enrollada, se desenrolla de un tirón y la aguja la
 // remata por debajo. Dice cómo se llama y con qué se hace. Al irse, se vuelve a enrollar y se guarda.
-import { Lona, Pagina, HILO } from './tela.js'; import { Hilvan } from './pano.js'; import { PODER } from './poderes.js'; import { TILE } from './tiles.js'; import { m4, clamp, smooth, sin, cos, PI, ease, Spring } from './math.js'; const H = 288;
+import { Lona, Pagina, HILO } from './tela.js'; import { Hilvan } from './pano.js'; import { PODER, RECADO } from './poderes.js'; import { TILE } from './tiles.js'; import { m4, clamp, smooth, sin, cos, PI, ease, Spring } from './math.js'; const H = 288;
 const LUZ = { sun: [-.42, .60, .68], sunc: [.95, .84, .70], amb: [.66, .62, .70], ambg: [.44, .36, .46], rim: [0, 0, 0] };
 export class Etiqueta {
   constructor(G, k) {
-    const P = PODER[k], ui = G.ui, gl = G.gl, n = a => G.in.name(a); this.G = G; this.P = P; this.t = 0; this.ido = 0; const F = this.F = P.teclas(n, G), kt = this.kt = 27, tw = this.tw = ui.width(P.t, 't', kt); this.fw = F.map(f => this.ancho(ui, f));
+    const P = PODER[k] || RECADO[k], ui = G.ui, gl = G.gl, n = a => G.in.name(a); this.G = G; this.P = P; this.t = 0; this.ido = 0; const F = this.F = P.teclas(n, G), kt = this.kt = 27, tw = this.tw = ui.width(P.t, 't', kt); this.fw = F.map(f => this.ancho(ui, f));
     const w = this.w = Math.max(tw, ...this.fw) + 96, h = this.h = 40 + F.length * 19 + 5; this.y0 = H - 24 - h - 12; this.L = new Lona(gl, 81, 16, [0, 0, w, h], { l: 'sheet', c: P.c }); this.juego = new Spring(0, 90, 13); this.pg = new Pagina(gl, w, h, 5); this.k = 0; this.v = new Spring(0, 150, 9); this.v.t = 0; this.sal = new Spring(1, 120, 13); this.sal.t = 0; this.hil = new Hilvan(G); this.pinta(); G.snd.play('zas', { v: .5, r: 1.3 });
   }
   ancho(ui, f) { let x = 0; for (const q of f) x += (q === '+' || q.s ? ui.width(q.s || '+', 'd', 15) : Math.max(17, ui.width(q, 'd', 15) + 11)) + 5; return x - 5; }
@@ -22,7 +22,7 @@ export class Etiqueta {
   get fin() { return this.ido > .62; }
   update(dt) {
     const T = this.t += dt, G = this.G; if (this.ido) { this.ido += dt; this.k = 1 - ease.in(clamp(this.ido / .30)); if (this.ido > .24) this.sal.t = 1.5; } else { const k0 = this.k; this.k = ease.out(clamp((T - .10) / .36)); if (k0 < 1 && this.k >= 1) { this.v.kick(16); G.snd.play('sabana', { v: .5, r: 1.5 }); this.hil.va(this.w / 2 - this.tw / 2, 35.5, this.tw); G.snd.play('puntada', { v: .6 }); } }
-    this.v.step(dt); this.sal.step(dt); const jug = G.mode === 'play'; this.juego.t = jug ? 1 : 0; this.juego.step(dt); { const j = this.juego.x; this.e = 1 - .22 * j; this.yv = this.y0 + (9 - this.y0) * j; } if (jug && !this.ido) { this.vis = (this.vis || 0) + dt; if (!this.hecho && this.P.uso?.(G.pl)) this.hecho = this.vis; if (this.vis > 11 || this.hecho && this.vis > this.hecho + 1.4) this.vete(); } if (this.hil.b) this.hil.paso(dt);
+    this.v.step(dt); this.sal.step(dt); const jug = G.mode === 'play'; this.juego.t = jug || this.arriba ? 1 : 0; this.juego.step(dt); { const j = this.juego.x; this.e = 1 - .22 * j; this.yv = this.y0 + (9 - this.y0) * j; } if (jug && !this.ido) { this.vis = (this.vis || 0) + dt; if (!this.hecho && this.P.uso?.(G.pl)) this.hecho = this.vis; if (this.vis > 11 || this.hecho && this.vis > this.hecho + 1.4) this.vete(); } if (this.hil.b) this.hil.paso(dt);
   }
   coloca() {
     const { w, h, L, k, t } = this, X0 = Math.max(1, k * w), r = 3.4 + 3.6 * (1 - k), v = this.v.x; const j = this.juego.x, e = this.e ?? 1, y0 = this.yv ?? this.y0; this.M = m4.trs([this.G.ui.W / 2 - w / 2 * e, H - y0 - this.sal.x * (h + 60) * (1 - 2 * j), 0], [0, 0, -.012 + .006 * sin(t * 1.7)], e);

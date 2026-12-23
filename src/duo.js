@@ -31,7 +31,7 @@ export class Duo {
     blandos(this.g.rig, { crest: [[0, .10, -.07], { k: 420, c: 13, aire: 2.4, tope: .8 }], tie1: ['tie2', { k: 85, c: 7, aire: 3, g: -9, tope: 1.2 }], tie2: [[0, -.10, .005], { k: 60, c: 5, aire: 4, g: -10, tope: 1.3 }], tail: [[0, -.04, -.28], { k: 320, c: 15, aire: 2, tope: .45 }] });
     this.capa = new Capa(gl, this.n); this.brisa = [0, 0, 0];
     this.bajo = new Spring(0, 300, 16); this.incl = new Spring(0, 100, 11); this.lado = new Spring(0, 90, 11); this.va = [0, 0, 0]; this.pk = 0; this.py = [0, 0]; this.piso = null; this.suelo = null; // piso(x, z, y): {y, n} donde apoyar cada pie
-    this.mira = null; this.miraG = null; this.my = 0; this.mp = 0; this.gy = 0; this.gp = 0; this.go = [0, 0, 0]; this.gv = [0, 0, 0]; this.gT = null;
+    this.vira = 0; this.mira = null; this.miraG = null; this.my = 0; this.mp = 0; this.gy = 0; this.gp = 0; this.go = [0, 0, 0]; this.gv = [0, 0, 0]; this.gT = null;
     this.nN = new Spring(0, 240, 15); this.nG = new Spring(0, 340, 15); this.lN = new Spring(0, 160, 12); this.lG = new Spring(0, 240, 12); this.lastP = null; this.v = [0, 0, 0]; this.lastYaw = 0; this.wind = 0; this.gmat = m4.id();
     this.n.extra = (r, dt, f) => this.sec(r, dt, f); this.g.extra = (r, dt, f) => this.secG(r, dt, f); this.n.fin = (r, dt) => this.apoya(r, dt);
   }
@@ -70,6 +70,6 @@ export class Duo {
     if (this.mount === 'back') { const a = n.at('head', [0, .20, -.02]), b = m4.pt(this.gmat, this.cab ||= [0, .455, .03]), d = v3.sub(b, a), l = v3.len(d), D = (this.sepa ?? .30) * this.scale; if (l < D) { const e = v3.norm([d[0] * .5, Math.max(d[1], .12), d[2]]); for (let i = 0; i < 3; i++) this.gmat[12 + i] += e[i] * (D - l); } }
     m4.mul(this.gmat, m4.trs([0, 0, 0], [0, 0, 0], [w, sq, w]), g.mat); g.update(dt, pg); return this;
   }
-  mountM(k) { const m = MOUNT[k], r = this.n.rig; if (!m.b) return m4.trs(m.p, m.r); if (!m.flat) return m4.mul(r.W[r.idx[m.b]], m4.trs(m.p, m.r)); const p = r.at(m.b, m.p); return m4.trs(p, k === 'gun' ? [m.r[0] - (this.gunE || 0), 0, 0] : m.r); }
+  mountM(k) { const m = MOUNT[k], r = this.n.rig; if (!m.b) return m4.trs(m.p, m.r); if (!m.flat) { const Q = m4.mul(r.W[r.idx[m.b]], m4.trs(m.p, m.r)); return k === 'back' && abs(this.vira) > .01 ? m4.mul(Q, m4.trs([0, 0, 0], [0, this.vira, 0])) : Q; } const p = r.at(m.b, m.p); return m4.trs(p, k === 'gun' ? [m.r[0] - (this.gunE || 0), 0, 0] : m.r); }
   draw(o) { if (this.hide) return; const n = this.n; n.draw(o, this.fija ? null : sinCapa); if (!this.fija) this.capa.draw({ tint: n.tint, flash: n.flash > 0 ? [1, 1, 1, n.flash * .7] : null, ...o }); if (!this.hideG) this.g.draw(o); }
 }

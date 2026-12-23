@@ -1,7 +1,7 @@
 // Constructor de niveles: terreno con líneas de ruptura, materiales que se funden, atrezo, luz horneada y colisión.
 import Delaunator from 'delaunator'; import Constrainautor from '@kninnug/constrainautor';
 import { clamp, lerp, smooth, hex, mixc, v3, m4, rng, fbm2, noise2, sampleCurve, inPoly, nearPoly, sdPoly, area2, catmull } from '../src/math.js';
-import { TILE } from '../src/tiles.js'; import { Model } from './sdf.mjs'; import { BVH } from './bvh.mjs'; import { FONT } from '../src/fontdata.js'; import { NAMES } from '../src/tilenames.js'; import { pack } from './pack.mjs';
+import { TILE } from '../src/tiles.js'; import { Model } from './sdf.mjs'; import { BVH } from './bvh.mjs'; import { FONT } from '../src/fontdata.js'; import { NAMES, FONT0 } from '../src/tilenames.js'; import { pack } from './pack.mjs';
 const { hypot, abs, max, min, floor, ceil, sqrt, cos, sin, PI } = Math;
 export const SURF = { grass: 0, dirt: 1, stone: 2, wood: 3, sand: 4, cloth: 5, water: 6, metal: 7, leaves: 8, slip: 9, bounce: 10, hay: 11 };
 
@@ -100,7 +100,7 @@ export class Level {
     (this.water ||= []).push({ P: P.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]), y, part }); return this;
   }
   // rótulo pintado sobre algo: pos(x, y) → punto del mundo; n, hacia dónde mira
-  rotulo(str, pos, n, k, c, { f = 'd', em = .0 } = {}) { const F = FONT[f], q = k / F.size, L0 = NAMES.length + 40; c = typeof c === 'string' ? hex(c) : c; let w = 0; for (const ch of str) w += (F.g[ch]?.[5] ?? 7) * q; let x = -w / 2; for (const ch of str) { const g = F.g[ch]; if (!g) { x += 7 * q; continue; } const [la, px, py, gw, l, ad] = g, X0 = x - l * q, X1 = X0 + gw * q, y1 = 24.4 * q, y0 = y1 - 32 * q; const V = [[X0, y0, 0, 1], [X1, y0, 1, 1], [X1, y1, 1, 0], [X0, y1, 0, 0]].map(([a, b, u, v]) => this.vert(pos(a, b), n, [(px + u * gw) / 64, (py + .3 + v * 31.4) / 64], c, 1, L0 + la, { unlit: em })); this.tri([V[0], V[1], V[2]], 1, { ds: 1, nocol: 1, noshadow: 1 }); this.tri([V[0], V[2], V[3]], 1, { ds: 1, nocol: 1, noshadow: 1 }); x += ad * q; } return this; }
+  rotulo(str, pos, n, k, c, { f = 'd', em = .0 } = {}) { const F = FONT[f], q = k / F.size, L0 = FONT0; c = typeof c === 'string' ? hex(c) : c; let w = 0; for (const ch of str) w += (F.g[ch]?.[5] ?? 7) * q; let x = -w / 2; for (const ch of str) { const g = F.g[ch]; if (!g) { x += 7 * q; continue; } const [la, px, py, gw, l, ad] = g, X0 = x - l * q, X1 = X0 + gw * q, y1 = 24.4 * q, y0 = y1 - 32 * q; const V = [[X0, y0, 0, 1], [X1, y0, 1, 1], [X1, y1, 1, 0], [X0, y1, 0, 0]].map(([a, b, u, v]) => this.vert(pos(a, b), n, [(px + u * gw) / 64, (py + .3 + v * 31.4) / 64], c, 1, L0 + la, { unlit: em })); this.tri([V[0], V[1], V[2]], 1, { ds: 1, nocol: 1, noshadow: 1 }); this.tri([V[0], V[2], V[3]], 1, { ds: 1, nocol: 1, noshadow: 1 }); x += ad * q; } return this; }
   lamp(x, y, z, r, c) { (this.lamps ||= []).push({ p: [x, y, z], r, c: typeof c === 'string' ? hex(c) : c }); return this; }
   bake(q = 1) {
     const t0 = Date.now(), n = this.sh.length / 3, T = new Float32Array(n * 9); for (let i = 0; i < this.sh.length; i++) T.set(this.v[this.sh[i]].p, i * 3); const B = new BVH(T), S = this.sun, Lg = this.light, R = rng(3), N1 = Math.round(40 * q), dirs = []; for (let i = 0; i < N1; i++) { const u = (i + .5) / N1, a = i * 2.399963, r = sqrt(u); dirs.push([r * cos(a), sqrt(1 - u), r * sin(a)]); }

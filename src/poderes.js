@@ -10,10 +10,17 @@ export const PODER = {
   pipas: { t: 'Pipas', l: 'girasol', k: '#ffe070', i: 'seeds', c: [.80, .56, .08], uso: p => p.kick === 1, teclas: (n, G) => [[n('low'), '+', n('hit')], [{ s: G.in.pad ? 'apuntas con la palanca' : 'apuntas con el ratón' }]] },
   molinete: { t: 'Molinete', l: 'towel', k: '#a0f0e8', i: 'espiral', c: [.10, .48, .56], uso: p => p.st === 'molinete', teclas: n => [[n('hit'), { s: 'sin soltar' }]] },
 };
+// lo que no se aprende, pero también se cose en cinta
+export const RECADO = { guia: { t: '¿Por dónde?', l: 'feathers', k: '#b8d4ff', i: 'feather', ig: .5, c: [.18, .34, .66], uso: p => p.G.guia.nq > 1, teclas: n => [[n('use'), { s: 'y Gavi señala' }]] } };
 export const ORDEN = ['aire', 'tigre', 'galope', 'pico', 'pipas', 'molinete'];
 // lo que dice Gavi cuando se intenta antes de tiempo: primero la queja, luego la pista
 export const NO = {
   aire: [['gavi', '¡*Uf*! Yo peso doscientos gramos, Nahu. Haz *cuentas*.'], ['gavi', 'Esto tiene *truco*. Y don Pausa se lo sabe.']],
+};
+// lo que hace falta y no se tiene: se dice delante de la cosa, y se dice quién lo sabe
+export const FALTA = {
+  pico: [['gavi', 'Aquí hay que *caer* encima. Y tú caes *al lado*.'], ['gavi', 'Don *Pausa* lo hacía. Se quedó por la *huerta*.'], ['nahu', 'Si supiéramos caernos *bien*…']],
+  pipas: [['gavi', 'Habría que tirarle algo. *Pequeño*. Y *salado*.'], ['gavi', 'Las del *sol* escupen de miedo. Allá en la huerta.']],
 };
 export const sabe = (G, k) => !!G.save.learned[k] || !!G.pl?.demo;
 export const aprende = (G, k) => { G.save.learned[k] = 1; G.store(); };
