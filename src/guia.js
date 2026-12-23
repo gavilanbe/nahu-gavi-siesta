@@ -44,7 +44,7 @@ export function pasos(G) {
   } return Q.sort((a, b) => a.w - b.w);
 }
 // en mitad de un lío, lo que hay que saber de ese lío
-const apuro = L => L.exp?.race ? '' : L.reservado?.W ? 'Písalas todas. {angry}*Todas*.' : L.fiesta?.on ? 'Primero la *gente*. Luego, la *música*.' : L.tenor?.barra ? 'Cuando coja *aire*, una pipa. {point}Al *fondo*.' : L.octavio?.barra ? 'Los *despertadores*. Siempre desde *arriba*.' : L.jefa?.barra ? ['', 'Que se trague algo que *suene*. Y luego, a la *bolsa*.', '¡Dale cuando baje a *beber*!', 'La *cajita*. Sube *durmiendo*.'][L.jefa.fase] : L.G.pl.dream > 0 ? '~Las nubes~… ~una detrás de *otra*~…' : null;
+export const apuro = L => L.exp?.race ? '' : L.reservado?.W ? 'Písalas todas. {angry}*Todas*.' : L.fiesta?.on ? 'Primero la *gente*. Luego, la *música*.' : L.tenor?.barra ? 'Cuando coja *aire*, una pipa. {point}Al *fondo*.' : L.octavio?.barra ? 'Los *despertadores*. Siempre desde *arriba*.' : L.jefa?.barra ? ['', 'Que se trague algo que *suene*. Y luego, a la *bolsa*.', '¡Dale cuando baje a *beber*!', 'La *cajita*. Sube *durmiendo*.'][L.jefa.fase] : L.G.pl.dream > 0 ? '~Las nubes~… ~una detrás de *otra*~…' : null;
 const OCIO = ['¿Te has *perdido* o estás descansando?', 'Yo no digo *nada*. {shrug}Pero yo no digo nada.', '¿Lo buscamos o esperamos a que *venga*?'];
 const PASO = 3.1, N = 7, ALTO = 1.30;
 class Pluma {
