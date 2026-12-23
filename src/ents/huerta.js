@@ -1,5 +1,5 @@
 // Lo que vive en la Huerta Duermevela.
-import { pasea } from '../vida.js'; import { Ent, Siesta, Pickup, Zeta, near } from './cosas.js'; import { Npc } from './gente.js'; import { Prop, Nube } from './mundo.js'; import { Actor } from '../actor.js'; import { animOf } from '../chars/gente.js'; import { Mover } from '../collide.js'; import { Despertaton } from './enemigos.js'; import { v3, m4, clamp, lerp, damp, dampA, wrap, sin, cos, PI, TAU, abs, ease, smooth, Spring, sampleCurve } from '../math.js'; import { TILE } from '../tiles.js'; import { sabe } from '../poderes.js'; import { LEC } from '../escenas/lecciones.js';
+import { pasea } from '../vida.js'; import { Ent, Siesta, Pickup, Zeta, near } from './cosas.js'; import { Npc } from './gente.js'; import { PRIMERA } from '../escenas/primera.js'; import { Prop, Nube } from './mundo.js'; import { Actor } from '../actor.js'; import { animOf } from '../chars/gente.js'; import { Mover } from '../collide.js'; import { Despertaton } from './enemigos.js'; import { v3, m4, clamp, lerp, damp, dampA, wrap, sin, cos, PI, TAU, abs, ease, smooth, Spring, sampleCurve } from '../math.js'; import { TILE } from '../tiles.js'; import { sabe } from '../poderes.js'; import { LEC } from '../escenas/lecciones.js';
 const SAY = s => (w, t, a, o = {}) => s.say(w, t, { a, shot: { blend: .35 }, ...o });
 export const suelta = (L, id, from, to, o = {}) => { to = [to[0], L.ground(to[0], to[2], (to[1] ?? from[1]) + 3), to[2]]; L.G.snd.play('zas', { p: from }); L.G.fx.stuffing(from, 8, .7); return L.add(new Siesta(from, { id0: id, from, to, dur: 1.1, arc: 2.6, ...o })); };
 export const fija = (L, id, x, z, y) => L.add(new Siesta([x, y ?? L.ground(x, z), z], { id0: id }));
@@ -14,7 +14,7 @@ export class Molino extends Ent {
 export class Gafas extends Ent {
   init() { this.y0 = this.p[1]; this.sr = .4; if (this.G.flag('h.g' + this.n)) this.gone = true; }
   update(dt) { this.t += dt; if (this.on) return; this.p[1] = this.y0 + .85 + sin(this.t * 2) * .07; if (this.G.mode === 'play' && near(this, 1.3, 1.9)) this.pick(); }
-  pick() { const G = this.G; G.flag('h.g' + this.n, 1); G.snd.play('elige', { p: this.p }); G.snd.jingle('bien'); this.gone = true; const n = [1, 2, 3].filter(i => G.flag('h.g' + i)).length; G.pl.d.g.sq.kick(4); G.bark('gavi', n === 3 ? 'Y con estas van *tres*. Me las quedaría *todas*, pero no tengo orejas.' : ['Unas gafas de sol. De *marca blanca*, pero oye.', 'Otras. ¿Quién pierde unas gafas de sol *hoy*?'][n - 1], 1.8); }
+  pick() { const G = this.G; G.flag('h.g' + this.n, 1); G.snd.play('elige', { p: this.p }); const n = [1, 2, 3].filter(i => G.flag('h.g' + i)).length; PRIMERA.gafas(G, this, n, GC[this.n % 3 + 1]); }
   draw(gl) { if (this.on) return; gl.draw(this.G.mesh('gafas'), m4.trs(this.p, [.15, this.t * 1.6, 0], 1.25), { lit: true, tri: 3, tint: this.c, bones: this.G.rigOf('gafas').out }); } shadow(fx) { fx.shadow([this.p[0], this.y0 + .3, this.p[2]], .42, .4, 5); }
 }
 const GC = { 1: [1.5, .45, .55, 1], 2: [.45, .85, 1.6, 1], 3: [1.7, 1.55, 1.3, 1] };

@@ -3,7 +3,6 @@ import { GL } from './gl.js'; import { Input } from './input.js'; import { Camer
 import { clamp, lerp, damp, wrap, v3, sin, cos, m4, abs } from './math.js'; import { TILE } from './tiles.js'; import { meshOf, Rig } from './model.js'; import { Eyes } from './eyes.js'; import { EYE } from './chars/looks.js';
 const KEY = 'nahugavi.siesta.1';
 const FIRST = {
-  zeta: G => [['gavi', '¡Una *zeta*! Se le caen a la gente cuando ronca.', 'point'], ['gavi', 'Llévatelas. Aquí hay puertas que solo se abren si les da *sueño*.', 'think']],
   masca: G => [['gavi', 'Mira. *Pipas*.', 'happy'], ['nahu', '¿Me das?', 'think'], ['gavi', 'Se han *acabado*.', 'shrug']],
   vida: G => [['nahu', 'Me duele todo.', 'sad'], ['gavi', 'Pues busca *galletas*. Con el estómago lleno se te pasa hasta el lunes.', 'point']],
 };

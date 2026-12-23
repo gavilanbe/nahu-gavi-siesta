@@ -14,6 +14,7 @@ Object.assign(EYE, {
   luna: { skin: '#e4e4f4', iris: '#7a8ae8', line: '#2c2850', irisR: .52, pupilR: .28, conv: .2 },
   ojofaro: { one: 1, skin: '#d2483e', iris: '#4ab0e0', line: '#1a2038', irisR: .52, pupilR: .24, conv: 0, white: '#fffdf0', veins: 1 },
   puerta: { skin: '#9a98ac', iris: '#7a6ab0', line: '#3a3248', irisR: .6, pupilR: .36, conv: .5 },
+  zviva: { skin: '#a55cf5', iris: '#ffc83c', line: '#34126e', irisR: .62, pupilR: .36, conv: .5 }, galletona: { skin: '#e8a24a', iris: '#6a3a1c', line: '#5a2c10', irisR: .64, pupilR: .40, conv: .4 },
   moka: { skin: '#b9c0d4', iris: '#8a4a24', line: '#2c2434', irisR: .62, pupilR: .34, conv: 1 },
   gallito: { skin: '#e8b44c', iris: '#ff7a1e', line: '#3a1410', irisR: .56, pupilR: .26, conv: 1.2 },
   espanta: { skin: '#e2bd86', iris: '#4a9ad8', line: '#4a2a18', irisR: .50, pupilR: .26, conv: .5 },
