@@ -134,6 +134,7 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
   de progreso: caen, respingo, caen más, y a la tercera se cierran. Si se suelta antes, da un bote y no ha pasado nada.
   - Mientras duerme, el guion pasa entero y en silencio, así que siempre se despierta donde acabaría viéndolo.
   - Al despertar, alguien comenta lo que se ha perdido. Del principio (cuento y robo, una sola cabezada) lo cuenta Gavi andando.
+  - Se puede en el cuento de cada mundo, en la llegada, en las clases y en los créditos.
   - Vale con saltar, usar, golpear, pausa o el ratón. El aviso sale una vez por escena, y solo si ya se ha visto el principio.
   - Una escena se puede saltar si pone `s.o.skippable`. Lo que tenga que quedar hecho va fuera de cualquier espera.
 - **El parpadeo** (`src/parpado.js`): es el ojo de Nahu en 3D, con su pelo, su borde húmedo y siete pestañas. Se dibuja encima de

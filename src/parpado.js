@@ -5,7 +5,7 @@
 const { sin, cos, abs, min, max, floor, sqrt, PI, asin, atan2, hypot, exp } = Math;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const RX = 1.44, RY = .84, RZ = .74, Y0 = .10, FC = -.505, HUECO = 2.12; // radios del ojo, altura de los lagrimales, ángulo al cerrar, y cuánto se acerca la cámara al abrir
-const CO = { claro: hex('#ffab3e'), medio: hex('#f58c2c'), oscuro: hex('#cc6420'), crema: hex('#fbe6c4'), rosa: hex('#eaa3c6'), marron: hex('#6b2c14'), ceja: hex('#93441f'), mancha: hex('#5a2513') };
+export const CO = { claro: hex('#ffab3e'), medio: hex('#f58c2c'), oscuro: hex('#cc6420'), crema: hex('#fbe6c4'), rosa: hex('#eaa3c6'), marron: hex('#6b2c14'), ceja: hex('#93441f'), mancha: hex('#5a2513') };
 const azar = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const ho = (x, y) => { const h = sin(x * 127.1 + y * 311.7) * 43758.5453; return h - floor(h); }, ru = (x, y) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(ho(i, j), ho(i + 1, j), a), lerp(ho(i, j + 1), ho(i + 1, j + 1), a), b); };
 const raya = x => Y0 + RY * sin(FC) * sqrt(max(0, 1 - (x / RX) ** 2)), oval = (x, y) => hypot(x / RX, (y - Y0) / RY);

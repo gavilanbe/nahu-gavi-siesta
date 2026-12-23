@@ -1,5 +1,9 @@
 // Rodaje dentro de la página: corre una toma a paso fijo, suma varios instantes por fotograma (desenfoque de movimiento de verdad) y la codifica.
 import { TOMAS } from './planos/todas.js'; import { U } from './planos/util.js';
+import { Parpado, siembra, CO } from '../src/parpado.js';
+// quien cuenta el cuento no es Nahu: es alguien con pelo de oso, que de dormir sabe más que nadie
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), OSO = { claro: '#a8734a', medio: '#84543a', oscuro: '#5a3524', crema: '#d9b48c', rosa: '#c08a86', marron: '#2c1610', ceja: '#4a2a1a', mancha: '#6b432c' }; for (const k in OSO) CO[k] = rgb(OSO[k]);
+const oso = G => { if (G.__oso) return; G.__oso = 1; G.ui.ojo = new Parpado(G.gl.g, siembra()); };
 const VS = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0,1); }`, SUMA = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; uniform float k; void main(){ vec3 c = texture(t, v).rgb; o = vec4(pow(c, vec3(2.2))*k, 1.); }`, SACA = `#version 300 es
@@ -23,7 +27,7 @@ const retoca = (c, X) => { const C = X._c; if (!C) return c; const t = X._o, v =
   if (C.entra && t < C.entra[2]) L(C.entra, (1 - t / C.entra[2]) ** 2); if (C.sale && t > C.dur - C.sale[2]) L(C.sale, ((t - C.dur + C.sale[2]) / C.sale[2]) ** 2); if (C.golpes) for (const [q, k, w = 7] of C.golpes) if (t >= q) f *= 1 - k * Math.exp(-(t - q) * w); if (C.zoom) f *= C.zoom[0] + (C.zoom[1] - C.zoom[0]) * t / C.dur; if (C.mira) { y += C.mira[0]; e += C.mira[1]; r += C.mira[2] || 0; } if (C.giro) r += C.giro[0] + (C.giro[1] - C.giro[0]) * t / C.dur;
   const ce = Math.cos(e), F = [Math.sin(y) * ce, Math.sin(e), Math.cos(y) * ce]; let up = c.up; if (r) { const S = [-Math.cos(y), 0, Math.sin(y)], U0 = [S[1] * F[2] - S[2] * F[1], S[2] * F[0] - S[0] * F[2], S[0] * F[1] - S[1] * F[0]], a = Math.cos(r), b = Math.sin(r); up = [0, 1, 2].map(i => U0[i] * a + S[i] * b); } return { ...c, at: [c.eye[0] + F[0] * l, c.eye[1] + F[1] * l, c.eye[2] + F[2] * l], fov: f, up }; };
 const prepara = async (id, C) => {
-  const G = globalThis.G, P = TOMAS[id]; if (!P) throw new Error('no hay toma ' + id); aparta(G.snd); semilla(P.sem ?? 7); const X = { G, t: 0, _o: 0, id, _c: C, S: {} }; delete G.pl.hurt;
+  const G = globalThis.G, P = TOMAS[id]; if (!P) throw new Error('no hay toma ' + id); oso(G); aparta(G.snd); semilla(P.sem ?? 7); const X = { G, t: 0, _o: 0, id, _c: C, S: {} }; delete G.pl.hurt;
   // cargar un nivel va a tiempo real: si una escena lo pide a media toma, el reloj del rodaje la espera. Si no, cada pasada sale con un desfase distinto
   const l0 = G.__load ||= G.load.bind(G); G.load = (...a) => { const p = l0(...a), z = () => { if (X.pend === p) X.pend = null; }; X.pend = p; p.then(z, z); return p; };
   const YA = ['h.hola', 'c.hola', 'f.hola', 'hub.hola', '1.zeta', '1.galleta', '1.pipa', '1.gafas', '1.siesta', '1.oveja', '1.boton', '1.molinete', 'v.bz', 'ko1', 'guia', 'h.tipa', 'h.tdev', 'h.tago', 'c.oct0', 'c.oct3', 'f.oje', 'h.gallo1', 'f.v0', 'f.v1', 'f.v2', 'f.v3'];

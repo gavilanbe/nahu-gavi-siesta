@@ -8,6 +8,8 @@ const PESO = [[0, 0], [.32, .56], [.42, .30], [.70, .84], [.79, .60], [1, 1]], A
 const tramo = (T, x) => { let i = 1; while (i < T.length - 1 && x > T[i][0]) i++; const [a, A] = T[i - 1], [b, B] = T[i], q = clamp((x - a) / (b - a)); return lerp(A, B, B > A ? ease.io(q) : ease.out(q)); };
 // las tres zetas, una por caída: dónde se quedan (x: ±aspecto, y: ±1) y de qué tamaño
 const SITIO = [[.52, -.34, .085], [.84, .00, .125], [1.20, .45, .175]];
+// la llegada a un mundo, con su derecho a cabezada. Al despertar, alguien se lo echa en cara
+export const llegada = (G, f) => async s => { s.o.skippable = 1; await f(s); s.o.skippable = 0; if (s.dorm) { const g = G.after; G.after = () => G.charla([['gavi', '{facepalm}Acabamos de *llegar*.', 1.2]], g); } };
 export class Cabezada {
   constructor(G) { this.G = G; this.nod = new Spring(0, 130, 12); this.nada(); }
   nada() { this.x = this.k = this.av = this.va = this.q = this.r = this.m0 = this.rat = 0; this.est = ''; this.arm = {}; this.Z = []; this.nod.x = this.nod.v = this.nod.t = 0; this.G.snd.mudo = 0; }

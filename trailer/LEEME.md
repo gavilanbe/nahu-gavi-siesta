@@ -1,7 +1,8 @@
 # El tráiler
 
 Un narrador cansado cuenta el cuento de la siesta y se queda dormido a la mitad. Gavi lo despierta de un bofetón, aparta
-las bandas negras del cine y arranca la charanga. El narrador es la cámara: los párpados que se ven son los suyos.
+las bandas negras del cine y arranca la charanga. El narrador es la cámara: los párpados que se ven son los suyos, y tienen
+pelo de oso para que no parezcan los de Nahu (`OSO`, en `pagina.js`).
 Al final Gavi se los cierra para que no destripe el desenlace.
 
 Todo lo que se ve está hecho con el motor del juego. Nada va en tiempo real: cada fotograma suma varios instantes
