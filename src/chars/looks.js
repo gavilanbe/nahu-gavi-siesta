@@ -4,7 +4,7 @@ export const EYE = {
   gavi: { skin: '#5a6f9e', iris: '#ffb21e', line: '#26283c', irisR: .74, pupilR: .40, conv: -.4 },
 };
 Object.assign(EYE, {
-  ojeriza: { skin: '#b98a5c', iris: '#ffb400', line: '#3a1420', irisR: .60, pupilR: .20, white: '#fff0e8', conv: 1.2, veins: 1 },
+  ojeriza: { skin: '#a87d9a', iris: '#ffb400', line: '#3a1420', irisR: .60, pupilR: .20, white: '#fff0e8', conv: 1.2, veins: 1 },
   pausa: { skin: '#6e5236', iris: null, pupil: '#1c1014', line: '#2a1810', pupilR: .56, conv: 0 },
   nana: { skin: '#a8d082', iris: '#8a5a34', line: '#3c5428', irisR: .62, pupilR: .40, conv: .4 },
   oveja: { skin: '#4a3a4c', iris: '#f0b428', line: '#1c1020', irisR: .62, pupilR: .34, conv: -.5 },
