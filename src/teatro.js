@@ -30,7 +30,7 @@ export class Teatro {
   monta() {
     const G = this.G, F = this.F = Object.create(G), T = this, gl = Object.create(G.gl), col = { movers: [], floor: (x, y, z, u = .5, d = 1) => { const h = T.suelo(x); return h <= y + u && h >= y - d ? { y: h, n: [0, 1, 0], t: 3, m: null } : null; }, ceil: () => 1e9, push: () => null, ray: () => null, waterAt: () => -1e9 };
     const cam = { yaw: PI, eye: [0, 1.4, 12], at: [0, 1.4, 0], shot: null, from: null }; for (const k of ['shake', 'punch', 'empuja', 'snap', 'free']) cam[k] = () => { };
-    Object.assign(F, { in: new Guion(), time: 0, rt: 0, mode: 'play', auto: 1, scene: null, menu: null, shots: [], solids: [], poles: [], stopT: 0, snd: nada, ui: nada, cam, save: { ...G.blank(), learned: todos() }, kos: [], lvl: { name: 'teatro', ents: [], col, def: {}, lists: {}, G: F, add: e => e } });
+    Object.assign(F, { in: new Guion(), time: 0, rt: 0, mode: 'play', auto: 1, sinMira: 1, scene: null, menu: null, shots: [], solids: [], poles: [], stopT: 0, snd: nada, ui: nada, cam, save: { ...G.blank(), learned: todos() }, kos: [], lvl: { name: 'teatro', ents: [], col, def: {}, lists: {}, G: F, add: e => e } });
     for (const [k, v] of Object.entries({ flag: 1, first: 0, remate: false, store: 0, contagia: 0, lento: 0, vibra: 0 })) F[k] = () => v; F.pl = new Player(F); gl.hd = true; F.gl = gl; F.fx = new Fx(F); F.fx.grieta = F.fx.huella = F.fx.marca = F.fx.shadow = () => { };
   }
   suelo(x) { const c = this.cl; return c && abs(x - c.p[0]) < .95 ? c.top : this.E?.suelo?.(x) ?? 0; }

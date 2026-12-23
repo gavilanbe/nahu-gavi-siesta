@@ -24,7 +24,8 @@ export const migra = (s, raw) => { if (raw.v >= 2) return s; const f = raw.flags
 export const dondePausa = G => { const s = k => sabe(G, k); return !s('aire') ? ['modorra', 'aire'] : !s('tigre') ? ['modorra', 'tigre'] : !G.save.open.huerta ? ['modorra', 'cama'] : !s('galope') ? ['huerta', 'galope'] : !s('pico') ? ['huerta', 'pico'] : !s('molinete') ? ['cala', 'molinete'] : ['modorra', 'fin']; };
 // un mando que pulsa solo: el dúo estrena el movimiento en mitad de una escena con la misma física que jugando
 export class Ensayo {
-  constructor() { this.b = {}; for (const n of ['jump', 'hit', 'low', 'use', 'center', 'pause', 'map']) this.b[n] = { on: false, t: 9, r: 9, held: 0 }; this.x = this.y = 0; this.w = { l: 0, x: 0, z: 0, a: 0 }; }
+  constructor() { this.b = {}; for (const n of ['jump', 'hit', 'low', 'use', 'center', 'pause', 'map']) this.b[n] = { on: false, t: 9, r: 9, held: 0 }; this.x = this.y = this.camx = this.camy = 0; this.w = { l: 0, x: 0, z: 0, a: 0 }; }
+  mira(x, y) { this.x = x; this.y = y; return this; }
   on(a) { return this.b[a].on; } hit(a, w = .001) { const b = this.b[a]; if (b.t <= w) { b.t = 9; return true; } return false; } peek(a, w = .12) { return this.b[a].t <= w; }
   pulsa(a) { const b = this.b[a]; b.on = true; b.t = 0; b.held = 0; return this; } suelta(a) { this.b[a].on = false; return this; }
   anda(yaw, l = 1) { this.w = { l, x: sin(yaw) * l, z: cos(yaw) * l, a: yaw }; return this; } para() { this.w = { ...this.w, l: 0, x: 0, z: 0 }; return this; }

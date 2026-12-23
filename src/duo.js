@@ -70,6 +70,6 @@ export class Duo {
     if (this.mount === 'back') { const a = n.at('head', [0, .20, -.02]), b = m4.pt(this.gmat, this.cab ||= [0, .455, .03]), d = v3.sub(b, a), l = v3.len(d), D = (this.sepa ?? .30) * this.scale; if (l < D) { const e = v3.norm([d[0] * .5, Math.max(d[1], .12), d[2]]); for (let i = 0; i < 3; i++) this.gmat[12 + i] += e[i] * (D - l); } }
     m4.mul(this.gmat, m4.trs([0, 0, 0], [0, 0, 0], [w, sq, w]), g.mat); g.update(dt, pg); return this;
   }
-  mountM(k) { const m = MOUNT[k], r = this.n.rig; if (!m.b) return m4.trs(m.p, m.r); if (!m.flat) return m4.mul(r.W[r.idx[m.b]], m4.trs(m.p, m.r)); const p = r.at(m.b, m.p); return m4.trs(p, m.r); }
+  mountM(k) { const m = MOUNT[k], r = this.n.rig; if (!m.b) return m4.trs(m.p, m.r); if (!m.flat) return m4.mul(r.W[r.idx[m.b]], m4.trs(m.p, m.r)); const p = r.at(m.b, m.p); return m4.trs(p, k === 'gun' ? [m.r[0] - (this.gunE || 0), 0, 0] : m.r); }
   draw(o) { if (this.hide) return; const n = this.n; n.draw(o, this.fija ? null : sinCapa); if (!this.fija) this.capa.draw({ tint: n.tint, flash: n.flash > 0 ? [1, 1, 1, n.flash * .7] : null, ...o }); if (!this.hideG) this.g.draw(o); }
 }
