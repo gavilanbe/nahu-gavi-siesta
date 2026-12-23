@@ -56,7 +56,6 @@ class Pluma {
     else if (this.st === 'fuera') { const k = clamp(this.t / .5); this.p = [this.a[0], this.a[1] + ease.in(k) * 1.6, this.a[2]]; this.gi = k * 5; this.k = 1 - ease.in(k); if (k >= 1) { this.gone = true; G.fx.feathers(this.p, 1); } } }
   draw(gl, L) { if (this.k <= .01 || this.t < 0 && this.st === 'va' && !this.alto) return; const G = this.G, t = G.time, d = v3.dist(this.p, G.cam.eye), s = ALTO * this.k * (1 + Math.max(0, d - 9) * .035), pon = this.st === 'pon' ? 1 : 0, m = pon ? sin(t * 2.1 + this.s) * .07 : 0, ag = this.b[3] && pon ? sin(t * 1.8 + this.s) * .06 : 0; gl.draw(L.M, m4.mul(m4.trs([this.p[0], this.p[1] + ag - .05, this.p[2]], [.20 * pon + this.w.x * .09 + m, this.yaw, 0], s), m4.trs([0, 0, 0], [-this.gi, this.st === 'fuera' ? this.gi * 1.4 : 0, this.wz.x * .07])), L.o); }
 }
-globalThis.__pasos = pasos; globalThis.__Rumbo = Rumbo;
 export class Guia {
   constructor(G) { this.G = G; this.P = []; this.st = ''; this.i = 0; this.oc = 0; this.pg = null; this.nh = 0; this.meta = null; this.vira = 0; }
   // alguien ha pulsado «usar» sin tener a nadie delante

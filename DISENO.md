@@ -91,6 +91,7 @@ pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
   al planear, se levanta si una loma tapa las piernas y baja si el techo no la deja ver. Se arrima con arranque suave,
   sin tirones, y si de verdad no cabe, el dúo se transparenta en vez de llenar la pantalla. Lo que se cruza por
   delante (troncos, matas, bichos) se deshace en puntos a su alrededor en vez de taparlos; las paredes y el suelo, no.
+  En la pelea final da la vuelta por fuera de la linterna.
 - **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
   se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
 
@@ -134,6 +135,8 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **Materiales** (`src/materiales.js`): cada textura dice cuánto brilla, cuánto relieve y cuánta pelusa tiene. El cromo y la
   loza reflejan de verdad el sitio en el que están.
 - **La hierba** lleva poco contraste entre briznas y las puntas apagadas, para que las zetas y los enemigos destaquen encima.
+- **Bajo techo y a contraluz** los personajes llevan su propia luz y un filo claro (`vivo`, en `src/env.js`), y cada planta del
+  faro sube o baja la suya (`gana`).
 - **La linterna** es una luz más del motor: alumbra el cuento, la pausa y la última página.
 - Los mapas de fieltro salen de los mundos ya cocinados (`node tools/mapas.mjs`): si se mueve un camino, se rehacen.
 
