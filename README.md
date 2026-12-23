@@ -26,6 +26,7 @@ archivo, `dist/nahu-gavi.html`, y lo abre.
 | Centrar la cámara | C | RB |
 | Mapa | M | Select |
 | Pausa | Esc | Start |
+| Saltar una escena: mantener hasta que a Nahu se le cierren los ojos | Espacio | A |
 
 El aleteo, el salto del tigre, el galope, el picado, las pipas y el molinete se aprenden por el camino.
 
@@ -39,6 +40,8 @@ npm run models     # cocina los personajes y objetos
 npm run levels     # cocina los mundos (o: node tools/levels.mjs cala)
 node tools/mapas.mjs   # rehace los mapas del libro de la pausa, si se ha movido algo de un mundo
 npm run build      # dist/nahu-gavi.html, todo en un archivo, y dist/web/, por piezas para internet
+node tools/play.mjs guion.js   # juega solo, con un guion de mandos, y hace fotos
+node tools/visita.mjs          # abre lo compilado como alguien de fuera y dice si algo falla
 ```
 Los modelos y los mundos no salen de un programa 3D: son código (`tools/m`, `tools/l`) que se cocina en `cooked/`.
 El motor está en `src/`, y el diseño, en `DISENO.md`. `raw/` (fuentes y grabaciones de instrumentos) no está en git.
