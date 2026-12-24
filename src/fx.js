@@ -75,10 +75,10 @@ export class Fx {
   }
   // mancha que se amolda al suelo: borde irregular y alfa que cae solo en la orilla
   charco(L, x, z, r, y, c, a, { n = 18, on = 0, sd = 0, blando = .22, l = 0 } = {}) { const g = (X, Z) => [X, L.ground(X, Z, y + 1.2) + .055, Z], o = g(x, z), R = [0, .5, 1 - blando, 1], V = R.map((q, j) => Array.from({ length: n }, (_, i) => { if (!j) return o; const t = i / n * TAU, k = r * q * (1 + on * (sin(t * 3 + sd) * .10 + sin(t * 5 + sd * 2.3) * .07)); return g(x + sin(t) * k, z + cos(t) * k); })); return (B, k = 1) => { for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) { const i2 = (i + 1) % n, q = (v, t) => B.v(v, .5, .5, c, a * k * t, l); q(V[j][i], 1); q(V[j][i2], 1); q(V[j + 1][i2], j === 2 ? 0 : 1); q(V[j + 1][i], j === 2 ? 0 : 1); } }; }
-  shadow(p, r = .55, a = .5, max = 14) {
+  shadow(p, r = .55, a = .5, max = 14, piso) {
     const { col, gl } = this.G;
     if (!col) return;
-    const f = col.floor(p[0], p[1] + .5, p[2], .2, max);
+    const f = col.floor(p[0], p[1] + .5, p[2], .2, max, piso);
     if (!f) return;
     const h = Math.max(0, p[1] - f.y), k = clamp(1 - h / max), s = r * (1 + h * .05), y = f.y + .035 + h * .002;
     // La sombra cae en el suelo aunque el objeto esté fuera del cuadro.

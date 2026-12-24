@@ -62,16 +62,25 @@ export const m4 = {
   id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
   mul(a, b, o = new Float32Array(16)) {
     const r = o === a || o === b ? new Float32Array(16) : o;
-    for (let c = 0; c < 4; c++) { const x = b[c * 4], y = b[c * 4 + 1], z = b[c * 4 + 2], w = b[c * 4 + 3]; for (let i = 0; i < 4; i++) r[c * 4 + i] = a[i] * x + a[4 + i] * y + a[8 + i] * z + a[12 + i] * w; }
+    for (let c = 0; c < 4; c++) { const x = b[c * 4], y = b[c * 4 + 1], z = b[c * 4 + 2], w = b[c * 4 + 3];
+      r[c * 4] = a[0] * x + a[4] * y + a[8] * z + a[12] * w;
+      r[c * 4 + 1] = a[1] * x + a[5] * y + a[9] * z + a[13] * w;
+      r[c * 4 + 2] = a[2] * x + a[6] * y + a[10] * z + a[14] * w;
+      r[c * 4 + 3] = a[3] * x + a[7] * y + a[11] * z + a[15] * w;
+    }
     if (r !== o) o.set(r); return o;
   },
   trs(t, r = [0, 0, 0], s = [1, 1, 1], o = new Float32Array(16)) { // R = Ry * Rx * Rz
-    const [x, y, z] = r, cx = cos(x), sx = sin(x), cy = cos(y), sy = sin(y), cz = cos(z), sz = sin(z);
-    const S = typeof s === 'number' ? [s, s, s] : s;
-    o[0] = (cy * cz + sy * sx * sz) * S[0]; o[1] = (cx * sz) * S[0]; o[2] = (-sy * cz + cy * sx * sz) * S[0]; o[3] = 0;
-    o[4] = (-cy * sz + sy * sx * cz) * S[1]; o[5] = (cx * cz) * S[1]; o[6] = (sy * sz + cy * sx * cz) * S[1]; o[7] = 0;
-    o[8] = (sy * cx) * S[2]; o[9] = (-sx) * S[2]; o[10] = (cy * cx) * S[2]; o[11] = 0;
-    o[12] = t[0]; o[13] = t[1]; o[14] = t[2]; o[15] = 1; return o;
+    const sx = typeof s === 'number' ? s : s[0], sy = typeof s === 'number' ? s : s[1], sz = typeof s === 'number' ? s : s[2];
+    return m4.trsXYZ(t[0], t[1], t[2], r[0], r[1], r[2], sx, sy, sz, o);
+  },
+  // Para recorrer un esqueleto sin montar tres vectores por hueso.
+  trsXYZ(tx, ty, tz, x, y, z, ax, ay, az, o) {
+    const cx = cos(x), sx = sin(x), cy = cos(y), sy = sin(y), cz = cos(z), sz = sin(z);
+    o[0] = (cy * cz + sy * sx * sz) * ax; o[1] = (cx * sz) * ax; o[2] = (-sy * cz + cy * sx * sz) * ax; o[3] = 0;
+    o[4] = (-cy * sz + sy * sx * cz) * ay; o[5] = (cx * cz) * ay; o[6] = (sy * sz + cy * sx * cz) * ay; o[7] = 0;
+    o[8] = (sy * cx) * az; o[9] = (-sx) * az; o[10] = (cy * cx) * az; o[11] = 0;
+    o[12] = tx; o[13] = ty; o[14] = tz; o[15] = 1; return o;
   },
   persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); },
   ortho(l, r, b, t, n, f) { return new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, 2 / (n - f), 0, (l + r) / (l - r), (b + t) / (b - t), (n + f) / (n - f), 1]); },

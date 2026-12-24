@@ -3,6 +3,7 @@ import { Actor, K } from '../actor.js'; import { v3, m4, sin, cos, clamp, lerp, 
 import { Ent, near } from './ent.js'; export { Ent, near };
 // ---- Zeta
 export class Zeta extends Ent {
+  enSerie = true;
   init() { this.i = this.L.nz++; this.y0 = this.p[1]; this.got = (this.G.save.zetas[this.L.name] ||= []).includes(this.i); if (this.got) this.gone = true; this.sr = .3; this.sa = .38; this.b = new Spring(1, 190, 9); }
   // flota a la espera; si Nahu se acerca, se estira hacia él. Se la traga de un bostezo: boca abierta, adentro y los párpados que pesan
   update(dt) {
@@ -12,11 +13,12 @@ export class Zeta extends Ent {
   bota(f) { this.hy = 5.2 * f; this.h = Math.max(this.h || 0, .01); this.b.kick(3 * f); }
   pick() { const G = this.G; if (!G.flag('1.zeta')) { G.flag('1.zeta', 1); return PRIMERA.zeta(G, this); } this.take = .001; this.s = v3.sub(this.p, G.pl.p); G.save.zetas[this.L.name].push(this.i); G.ui.show('zetas'); G.snd.play('zeta', { n: G.zc = (G.time - (G.zt || 0) < 1.6 ? (G.zc || 0) + 1 : 0) }); G.zt = G.time; this.L.def.onZeta?.(this.L, G.zetas()); }
   draw(gl) { let sx = 1, sy = this.b.x; if (this.take) { const q = clamp(this.take / .38), k = q < .24 ? 1 : 1 - ease.in((q - .24) / .76) * .72; sy = (q < .24 ? 1 - sin(q / .24 * PI) * .45 : 1.28) * k; sx = (q < .24 ? 1 + sin(q / .24 * PI) * .30 : .86) * k; } else sx = 1 / Math.sqrt(Math.max(.3, sy)); const l = (this.ce || 0) * .30, pl = this.G.pl.p, dx = pl[0] - this.p[0], dz = pl[2] - this.p[2], n = Math.hypot(dx, dz) || 1; gl.draw(this.G.mesh('zeta'), m4.mul(m4.trs(this.p, [dz / n * l, 0, -dx / n * l]), m4.trs([0, 0, 0], [0, (this.gi || 0) + (this.take || 0) * 24, 0], [1.18 * sx, 1.18 * sy, 1.18 * sx])), Z); }
-  shadow(fx) { if (!this.take) fx.shadow([this.p[0], this.y0 + .3, this.p[2]], .3, .38, 5); }
+  shadow(fx) { if (!this.take) fx.shadow([this.p[0], this.y0 + .3, this.p[2]], .3, .38, 5, this.piso ||= {}); }
 }
 const Z = { lit: true, tri: 3, canto: [1.25, 1.10, 1.45, .85] };
 // ---- Galleta / pipas sueltas
 export class Pickup extends Ent {
+  enSerie = true;
   init() { this.y0 = this.p[1]; this.sr = .28; if (this.v) { this.fly = 1; } }
   update(dt) { this.t += dt; if (this.fly) { this.v[1] -= 22 * dt; this.p = v3.mad(this.p, this.v, dt); const f = this.G.col.floor(this.p[0], this.p[1] + .4, this.p[2], .3, 4); if (f && this.p[1] < f.y + .35 && this.v[1] < 0) { this.y0 = f.y + .35; this.v[1] *= -.42; this.v[0] *= .5; this.v[2] *= .5; this.p[1] = this.y0; if (this.v[1] < 1.2) this.fly = 0; } this.age = (this.age || 0) + dt; } else { if (this.hy || this.h) { this.hy = (this.hy || 0) - 26 * dt; this.h = Math.max(0, (this.h || 0) + this.hy * dt); if (!this.h) this.hy = this.hy < -3 ? -this.hy * .4 : 0; } this.p[1] = this.y0 + .2 + sin(this.t * 2.6) * .06 + (this.h || 0); } if (this.life && (this.life -= dt) < 0) this.gone = true; if (this.wait) { this.wait -= dt; if (this.wait <= 0) { this.wait = 0; this.hid = false; } return; } if (this.G.mode === 'play' && (this.age ?? 1) > .3 && near(this, 1, 1.5)) this.pick(); }
   bota(f) { if (this.fly || this.hid) return; this.hy = 4.6 * f; this.h = .01; }

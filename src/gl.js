@@ -1,6 +1,7 @@
 // Motor de imagen sobre WebGL2. Orden de cada fotograma:
 //   sombras (dos mapas del sol) → begin: cielo y sólidos → opaco: copia de fondo y oclusión → agua, humo y luces
 //   → post: brillo, haces, lente y revelado → interfaz → end: al lienzo.
+import { Serie } from './serie.js';
 import { Recorte, tramos, dibujaTramos } from './recorte.js';
 import { Nitidez } from './nitidez.js'; import { m4, v3 } from './math.js';
 import { NAMES, EYE_LAYERS, FONT0 } from './tilenames.js'; import { NFONT } from './fontdata.js'; import * as SH from './shaders.js'; import { MAT, TAPA, HUECO } from './materiales.js'; import { Caras } from './caras.js'; import { Pieles, PELV, PELF, OJOV, OJOF, JUNTA } from './piel.js';
@@ -20,7 +21,8 @@ function color(g, u, anterior, c) {
 
 export class GL {
   constructor(canvas, sheet, font = null, hojas = null) {
-    const g = this.g = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!globalThis.__shot }); if (!g) throw new Error('Hace falta WebGL2');
+    const g = this.g = canvas.getContext('webgl2', { antialias: false, depth: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!globalThis.__shot }); if (!g) throw new Error('Hace falta WebGL2');
+    this.serie = new Serie(this);
     this.estado = { tint: [], flash: [], canto: [] };
     this.empujes = new Float32Array(16);
     this.vista = new Recorte(); this.sol = new Recorte();
@@ -37,6 +39,11 @@ export class GL {
     };
     this.P = { world: P(SH.VS, SH.FS(NLAY)), sh: P(SH.SHV, SH.SHF), hier: P(SH.HV, SH.HF), sky: P(SH.SKYV, SH.SKYF), rel: P(Q, SH.RELIEVE), ao: P(Q, SH.AOF), aob: P(Q, SH.AOB), aom: P(Q, SH.AOM), down: P(Q, SH.DOWN), up: P(Q, SH.UP), haces: P(Q, SH.HACES), lente: P(Q, SH.LENTE), comp: P(Q, SH.COMP), fin: P(Q, SH.FINAL), tela: P(SH.TELAV, SH.TELAF), pompa: P(SH.POMPAV, SH.POMPAF), lejos: P(SH.LEJV, SH.LEJF), pelo: P(PELV, PELF), ojo: P(OJOV, OJOF), junta: P(Q, JUNTA) };
     for (const k in this.P) { const { p } = this.P[k], u = this.P[k].u = this.uniformes(p); g.useProgram(p); for (const [n, i] of [['tex', 0], ['nrm', 1], ['smap', 2], ['dep', 3], ['scn', 4], ['pt', 9], ['ph', 10], ['fu', 11], ['so', 12], ['piel', 13], ['heb', 14]]) if (u[n]) g.uniform1i(u[n], i); } g.useProgram(this.P.world.p); g.uniform4fv(this.P.world.u.mat, new Float32Array(NAMES.flatMap(n => { const m = (MAT[n] || [0, .6, 0, 0]).slice(); if (TAPA.includes(n)) m[0] += 10; else if (HUECO.includes(n)) m[0] += 20; return m; })));
+    // Cada paso de pantalla completa lee siempre las mismas unidades.
+    for (const [k, nombres] of Object.entries({ ao: ['d'], aob: ['t'], aom: ['t'], lente: ['t', 'd'], down: ['t'], up: ['t'], haces: ['t', 'd'], comp: ['t', 'b', 'h', 'l'], fin: ['t'] })) {
+      const { p, u } = this.P[k]; g.useProgram(p);
+      nombres.forEach((nombre, i) => g.uniform1i(u[nombre], 5 + i));
+    }
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     this.tiles(sheet, font); this.caras = new Caras(this, EYES, EYE_LAYERS); this.pieles = new Pieles(this); if (hojas) this.pieles.carga(hojas); this.dyn = this.dynamic(60000); this.mapa();
     this.env = { fogc: [.75, .85, .95], fog: [60, 220, .85], sun: v3.norm([.5, .8, .35]), sunc: [.55, .5, .4], amb: [.62, .66, .74], ambg: [.36, .32, .36], rim: [.18, .17, .14], top: [.16, .45, .85], mid: [.42, .72, .95], hor: [.85, .93, .95], low: [.6, .75, .8], cloud: [1, 1, 1], clouds: 1, stars: 0, night: 0, dentro: 0, gana: 1, vivo: 0, sat: 1.06, con: 1.03, tone: [1, 1, 1] };
@@ -112,12 +119,12 @@ export class GL {
   }
   attribs() { const g = this.g; g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, STRIDE, 0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 4, g.BYTE, true, STRIDE, 12); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 2, g.FLOAT, false, STRIDE, 16); g.enableVertexAttribArray(3); g.vertexAttribPointer(3, 4, g.UNSIGNED_BYTE, true, STRIDE, 24); g.enableVertexAttribArray(4); g.vertexAttribIPointer(4, 4, g.UNSIGNED_BYTE, STRIDE, 28); }
   // sol: segunda tanda de color (luz directa y visibilidad horneada) · sombra: marca por triángulo (0 no da, 1 maciza, 2 recortada)
-  mesh(vb, ib, groups, { sol = null, sombra = null, viva = false, pe = null } = {}) {
+  mesh(vb, ib, groups, { sol = null, sombra = null, viva = false, pe = null, fijo = false } = {}) {
     const g = this.g, v = g.createVertexArray(); g.bindVertexArray(v); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, vb, viva ? g.DYNAMIC_DRAW : g.STATIC_DRAW); this.attribs(); const B = [b]; let s = null; if (sol) { s = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, s); g.bufferData(g.ARRAY_BUFFER, sol, g.STATIC_DRAW); g.enableVertexAttribArray(5); g.vertexAttribPointer(5, 4, g.UNSIGNED_BYTE, true, 4, 0); B.push(s); }
     if (pe) { const q = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, q); g.bufferData(g.ARRAY_BUFFER, pe, g.STATIC_DRAW); g.enableVertexAttribArray(6); g.vertexAttribPointer(6, 4, g.BYTE, true, 4, 0); B.push(q); } // pelo: hacia dónde cae y cuánto mide
     const i = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, i); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ib, g.STATIC_DRAW); B.push(i); const m = new Mesh(v, ib.length, ib.BYTES_PER_ELEMENT === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, groups || [{ s: 0, n: ib.length, k: 0 }]);
+    if (sombra || fijo) m.groups = m.groups.map(q => q.part || q.wv ? q : { ...q, cajas: tramos(vb, ib, q.s, q.n) });
     if (sombra) {
-      m.groups = m.groups.map(q => q.part || q.wv ? q : { ...q, cajas: tramos(vb, ib, q.s, q.n) });
       // Separar los dos tipos de sombra directamente en el búfer final.
       let a = 0, c = 0;
       for (let t = 0; t < sombra.length; t++) if (sombra[t] === 1) a += 3; else if (sombra[t]) c += 3;
@@ -130,7 +137,7 @@ export class GL {
       }
       const w = g.createVertexArray(); g.bindVertexArray(w); g.bindBuffer(g.ARRAY_BUFFER, b); this.attribs();
       const j = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, j); g.bufferData(g.ELEMENT_ARRAY_BUFFER, indices, g.STATIC_DRAW); B.push(j);
-      m.sh = { vao: w, a, c, cajas: tramos(vb, indices, 0, a) };
+      m.sh = { vao: w, a, c, cajas: tramos(vb, indices, 0, a), recortes: tramos(vb, indices, a, c) };
     }
     g.bindVertexArray(null); m.bufs = B; return m;
   }
@@ -155,9 +162,13 @@ export class GL {
     if (skin) g.uniform4fv(u.b, o.bones);
     if (m.sh && !o.kind && !o.partes) {
       g.bindVertexArray(m.sh.vao); g.uniform1f(u.cut, this.shCut = 0);
-      if (m.sh.cajas && !mat) dibujaTramos(g, this.sol, m.sh.cajas, 0, m.sh.a, g.UNSIGNED_INT);
+      if (m.sh.cajas && !mat) dibujaTramos(g, this.sol, m.sh.cajas, 0, m.sh.a, g.UNSIGNED_INT, this.gust[3]);
       else g.drawElements(g.TRIANGLES, m.sh.a, g.UNSIGNED_INT, 0);
-      if (m.sh.c) { g.uniform1f(u.cut, this.shCut = .5); g.drawElements(g.TRIANGLES, m.sh.c, g.UNSIGNED_INT, m.sh.a * 4); }
+      if (m.sh.c) {
+        g.uniform1f(u.cut, this.shCut = .5);
+        if (m.sh.recortes && !mat) dibujaTramos(g, this.sol, m.sh.recortes, m.sh.a, m.sh.c, g.UNSIGNED_INT, this.gust[3]);
+        else g.drawElements(g.TRIANGLES, m.sh.c, g.UNSIGNED_INT, m.sh.a * 4);
+      }
       return;
     }
     g.bindVertexArray(m.vao);
@@ -197,10 +208,16 @@ export class GL {
     const g = this.g; if (k !== this.kind) { this.kind = k; g.uniform1i(this.u.kind, k === 5 ? 6 : k); if (k <= 1) { g.disable(g.BLEND); g.depthMask(true); } else { g.enable(g.BLEND); g.depthMask(false); if (k === 4) g.blendFunc(g.SRC_ALPHA, g.ONE); else g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); } if (k < 2 && this.hd) g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); else g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); if (k === 2) { g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(-1, -2); } else g.disable(g.POLYGON_OFFSET_FILL); }
     if (cull !== this.cull) { this.cull = cull; cull ? g.enable(g.CULL_FACE) : g.disable(g.CULL_FACE); }
   }
+  entidad(e, velo = 1) {
+    if (e.enSerie && velo === 1 && !this.negro) return e.draw(this.serie);
+    if (this.serie.n) this.serie.fin();
+    this.velo = velo;
+    e.draw(this);
+  }
   // Tanto las mallas como los cuadriláteros usan el programa del mundo.
-  material(mat, o, fade) {
+  material(mat, o, fade, n = 1) {
     const g = this.g, u = this.u, e = this.estado;
-    g.uniformMatrix4fv(u.m, false, mat || I4);
+    g.uniformMatrix4fv(u.m, false, mat || I4, 0, n * 16);
     const skin = o.bones ? 1 : 0, lit = o.lit ? 1 : 0, tri = o.tri || 1;
     if (skin !== e.skin) g.uniform1i(u.skin, e.skin = skin);
     if (skin) g.uniform4fv(u.b, o.bones);
@@ -232,7 +249,7 @@ export class GL {
       this.setKind(o.kind ?? q.k, !(q.ds || o.ds));
       this.superficie(q.sc || o.scroll || Z2, q.wv || 0, this.kind === 1 ? er : 0, q.cut || .5);
       if (this.kind === 3) g.uniform2f(u.scroll2, (this.time * .021) % 1, (this.time * -.017) % 1);
-      if (q.cajas && !mat && this.vpw === this.vp) this.draws += dibujaTramos(g, this.vista, q.cajas, q.s, q.n, m.type);
+      if (q.cajas && !mat && (o.vista || this.vpw === this.vp)) this.draws += dibujaTramos(g, o.vista || this.vista, q.cajas, q.s, q.n, m.type, this.gust[3]);
       else {
         g.drawElements(g.TRIANGLES, q.n, m.type, q.s * (m.type === g.UNSIGNED_INT ? 4 : 2));
         this.draws++;
@@ -271,34 +288,73 @@ export class GL {
   pompa(c, r, X, Y, { tin = [1, .9, .95], a = 1, len = .05, z = [0, 0] } = {}) { if (this.sm || this.fase !== 2) return; const g = this.g, { p, u } = this.P.pompa; if (!this.vpo) { this.vpo = g.createVertexArray(); g.bindVertexArray(this.vpo); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); } g.useProgram(p); g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, this.R.t); g.activeTexture(g.TEXTURE0); g.uniformMatrix4fv(u.vp, false, this.vpw); g.uniform3fv(u.c, c); g.uniform3fv(u.x, v3.mul(X, r * (1 + z[0]))); g.uniform3fv(u.y, v3.mul(Y, r * (1 + z[1]))); g.uniform2f(u.res, this.w, this.h); g.uniform3fv(u.tin, tin); g.uniform1f(u.time, this.time); g.uniform1f(u.al, a); g.uniform1f(u.len, len); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); g.disable(g.CULL_FACE); g.bindVertexArray(this.vpo); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.useProgram(this.P.world.p); this.kind = -1; this.cull = null; }
 
   // ---- revelado
-  pasa(P, dst, src, pon) { const g = this.g, { p, u } = P; g.useProgram(p); g.bindFramebuffer(g.FRAMEBUFFER, dst.f); g.viewport(0, 0, dst.w, dst.h); let i = 0; for (const [n, t] of src) { g.activeTexture(g.TEXTURE5 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(u[n], 5 + i); i++; } pon?.(u); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); }
+  pasa(P, dst, src, pon) {
+    const g = this.g;
+    g.useProgram(P.p); g.bindFramebuffer(g.FRAMEBUFFER, dst.f); g.viewport(0, 0, dst.w, dst.h);
+    for (let i = 0; i < src.length; i++) {
+      g.activeTexture(g.TEXTURE5 + i);
+      g.bindTexture(g.TEXTURE_2D, src[i]);
+    }
+    pon(P.u);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  }
+  brillo(umbral) {
+    const g = this.g, { down, up } = this.P, B = this.B;
+    g.activeTexture(g.TEXTURE5); g.useProgram(down.p);
+    g.uniform1f(down.u.th, umbral);
+    for (let i = 0; i < B.length; i++) {
+      const src = i ? B[i - 1] : this.R, dst = B[i];
+      if (i === 1) g.uniform1f(down.u.th, 0);
+      g.bindFramebuffer(g.FRAMEBUFFER, dst.f); g.viewport(0, 0, dst.w, dst.h);
+      g.bindTexture(g.TEXTURE_2D, src.t);
+      g.uniform2f(down.u.px, 1 / src.w, 1 / src.h);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    }
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE);
+    g.useProgram(up.p); g.uniform1f(up.u.k, .82);
+    for (let i = B.length - 1; i > 0; i--) {
+      const src = B[i], dst = B[i - 1];
+      g.bindFramebuffer(g.FRAMEBUFFER, dst.f); g.viewport(0, 0, dst.w, dst.h);
+      g.bindTexture(g.TEXTURE_2D, src.t);
+      g.uniform2f(up.u.px, 1 / src.w, 1 / src.h);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    }
+    g.disable(g.BLEND);
+  }
   plano() { const g = this.g; g.depthMask(false); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.disable(g.DEPTH_TEST); g.disable(g.POLYGON_OFFSET_FILL); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); this.cull = null; this.kind = -1; }
   baja(prof) { const g = this.g; g.bindFramebuffer(g.READ_FRAMEBUFFER, this.fb); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, this.R.f); g.depthMask(true); g.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, g.COLOR_BUFFER_BIT | (prof ? g.DEPTH_BUFFER_BIT : 0), g.NEAREST); }
   // cierra lo sólido: copia de color y fondo (para agua y humo) y sombra de contacto encima
   opaco() {
-    if (this.fase !== 1) return; const g = this.g, e = this.env; this.plano(); this.baja(true); this.plano();
-    if (this.hd && this.aoOn !== false) { const [A, B] = this.A, k = [1 / this.pr[0], 1 / this.pr[5]]; this.pasa(this.P.ao, A, [['d', this.td]], u => { g.uniform4fv(u.zp, this.zp); g.uniform2f(u.pi, k[0], k[1]); g.uniform2f(u.px, 1 / A.w, 1 / A.h); g.uniform1f(u.r, this.pr[5] * .5); }); this.pasa(this.P.aob, B, [['t', A.t]], u => g.uniform2f(u.px, 1 / A.w, 1 / A.h)); g.enable(g.BLEND); g.blendFunc(g.ZERO, g.SRC_COLOR); this.pasa(this.P.aom, { f: this.fb, w: this.w, h: this.h }, [['t', B.t]], u => { g.uniform3f(u.c, .34, .26, .42); g.uniform1f(u.k, e.ao ?? .85); }); g.disable(g.BLEND); }
+    if (this.fase !== 1) return; const g = this.g, e = this.env; this.baja(true); this.plano(); g.bindVertexArray(this.quad);
+    if (this.hd && this.aoOn !== false) { const [A, B] = this.A, k = [1 / this.pr[0], 1 / this.pr[5]]; this.pasa(this.P.ao, A, [this.td], u => { g.uniform4fv(u.zp, this.zp); g.uniform2f(u.pi, k[0], k[1]); g.uniform2f(u.px, 1 / A.w, 1 / A.h); g.uniform1f(u.r, this.pr[5] * .5); }); this.pasa(this.P.aob, B, [A.t], u => g.uniform2f(u.px, 1 / A.w, 1 / A.h)); g.enable(g.BLEND); g.blendFunc(g.ZERO, g.SRC_COLOR); this.pasa(this.P.aom, { f: this.fb, w: this.w, h: this.h }, [B.t], u => { g.uniform3f(u.c, .34, .26, .42); g.uniform1f(u.k, e.ao ?? .85); }); g.disable(g.BLEND); }
     this.fase = 2; g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.w, this.h); this.ata(); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); this.useWorld(this.vp, this.cam.eye);
   }
-  post() {
-    if (this.fase === 1) this.opaco(); if (this.fase !== 2) return; const g = this.g, e = this.env; this.plano(); this.baja(false); this.plano(); g.disable(g.BLEND); let hz = 0; const so = this.sueno, L = so > .02 && so * 2.4 > (this.lente?.s || 0) ? { f: -1e4, r: 1, s: so * 2.4 } : this.lente, D = L && this.hd && L.s > .02 ? L : null; // recién despierto se ve borroso todo
+  post(sinUI = false, e = this.env) {
+    if (this.fase === 1) this.opaco(); if (this.fase !== 2) return; const g = this.g; this.baja(false); this.plano(); g.bindVertexArray(this.quad); let hz = 0; const so = this.sueno, L = so > .02 && so * 2.4 > (this.lente?.s || 0) ? { f: -1e4, r: 1, s: so * 2.4 } : this.lente, D = L && this.hd && L.s > .02 ? L : null; // recién despierto se ve borroso todo
     if (this.hd) {
-      const len = (dst, t, s) => this.pasa(this.P.lente, dst, [['t', t], ['d', this.td]], u => { g.uniform4fv(u.zp, this.zp); g.uniform3f(u.f, D.f, D.r, s); g.uniform2f(u.px, 1 / 1080 / this.asp, 1 / 1080); }); if (D && D !== this.lente) { len(this.B[0], this.R.t, D.s); len(this.Le, this.B[0].t, D.s * .62); } else if (D) len(this.Le, this.R.t, D.s);
-      let s = this.R.t, sw = this.w, sh = this.h; this.B.forEach((b, i) => { this.pasa(this.P.down, b, [['t', s]], u => { g.uniform2f(u.px, 1 / sw, 1 / sh); g.uniform1f(u.th, i ? 0 : e.umbral ?? .98); }); s = b.t; sw = b.w; sh = b.h; }); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); for (let i = this.B.length - 1; i > 0; i--) { const a = this.B[i], b = this.B[i - 1]; this.pasa(this.P.up, b, [['t', a.t]], u => { g.uniform2f(u.px, 1 / a.w, 1 / a.h); g.uniform1f(u.k, .82); }); } g.disable(g.BLEND);
-      const sd = e.sund || e.sun, q = m4.proj(this.vp, v3.mad(this.cam.eye, sd, 400)); if (q[3] > 0 && (e.haces ?? .55) > 0) { const x = q[0] * .5 + .5, y = q[1] * .5 + .5, m = Math.max(Math.abs(x - .5), Math.abs(y - .5)); hz = Math.max(0, 1 - Math.max(0, m - .5) / .5) * (e.haces ?? .55); if (hz > .01) this.pasa(this.P.haces, this.Hz, [['t', this.R.t], ['d', this.td]], u => g.uniform3f(u.s, x, y, this.asp)); }
+      const len = (dst, t, s) => this.pasa(this.P.lente, dst, [t, this.td], u => { g.uniform4fv(u.zp, this.zp); g.uniform3f(u.f, D.f, D.r, s); g.uniform2f(u.px, 1 / 1080 / this.asp, 1 / 1080); }); if (D && D !== this.lente) { len(this.B[0], this.R.t, D.s); len(this.Le, this.B[0].t, D.s * .62); } else if (D) len(this.Le, this.R.t, D.s);
+      this.brillo(e.umbral ?? .98);
+      const sd = e.sund || e.sun, q = m4.proj(this.vp, v3.mad(this.cam.eye, sd, 400)); if (q[3] > 0 && (e.haces ?? .55) > 0) { const x = q[0] * .5 + .5, y = q[1] * .5 + .5, m = Math.max(Math.abs(x - .5), Math.abs(y - .5)); hz = Math.max(0, 1 - Math.max(0, m - .5) / .5) * (e.haces ?? .55); if (hz > .01) this.pasa(this.P.haces, this.Hz, [this.R.t, this.td], u => g.uniform3f(u.s, x, y, this.asp)); }
     }
-    this.fase = 3; this.pasa(this.P.comp, { f: this.fu, w: this.wu, h: this.hu }, [['t', this.R.t], ['b', this.hd ? this.B[0].t : null], ['h', this.hd ? this.Hz.t : null], ['l', this.hd ? this.Le.t : null]], u => { const G = this.golpec; g.uniform2f(u.res, this.wu, this.hu); g.uniform1f(u.dith, this.hd ? 0 : this.dith); g.uniform1f(u.vig, this.hd ? this.vig * .75 : this.vig); g.uniform1f(u.hdr, this.hd ? 1 : 0); g.uniform1f(u.blo, e.brillo ?? .42); g.uniform4f(u.gr, e.sat, e.con, D ? 1 : 0, 0); g.uniform3fv(u.tone, e.tone); g.uniform4f(u.hc, ...this.halo, hz * .55); g.uniform4f(u.rad, this.hd ? this.radial : 0, this.radc[0], this.radc[1], 0); g.uniform4f(u.hurt, G[0], G[1], G[2], this.golpe); g.uniform1f(u.time, this.time); });
-    g.enable(g.DEPTH_TEST); this.ata(); g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); this.useWorld(this.vp, this.cam.eye);
+    // Sin interfaz solo queda un triángulo que cubre toda la pantalla.
+    // Escribirlo ya en la textura final evita resolver cuatro muestras idénticas.
+    this.fase = 3; this.sinUI = sinUI;
+    this.pasa(this.P.comp, sinUI ? this.Q : { f: this.fu, w: this.wu, h: this.hu }, [this.R.t, this.hd ? this.B[0].t : null, this.hd ? this.Hz.t : null, this.hd ? this.Le.t : null], u => { const G = this.golpec; g.uniform2f(u.res, this.wu, this.hu); g.uniform1f(u.dith, this.hd ? 0 : this.dith); g.uniform1f(u.vig, this.hd ? this.vig * .75 : this.vig); g.uniform1f(u.hdr, this.hd ? 1 : 0); g.uniform1f(u.blo, e.brillo ?? .42); g.uniform4f(u.gr, e.sat, e.con, D ? 1 : 0, 0); g.uniform3fv(u.tone, e.tone); g.uniform4f(u.hc, ...this.halo, hz * .55); g.uniform4f(u.rad, this.hd ? this.radial : 0, this.radc[0], this.radc[1], 0); g.uniform4f(u.hurt, G[0], G[1], G[2], this.golpe); g.uniform1f(u.time, this.time); });
+    if (!sinUI) { g.enable(g.DEPTH_TEST); this.ata(); }
   }
   end() {
-    this.post(); const g = this.g; this.plano(); g.bindFramebuffer(g.READ_FRAMEBUFFER, this.fu); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, this.Q.f); g.blitFramebuffer(0, 0, this.wu, this.hu, 0, 0, this.wu, this.hu, g.COLOR_BUFFER_BIT, g.NEAREST);
+    this.post(); const g = this.g; this.plano();
+    if (!this.sinUI) {
+      g.bindFramebuffer(g.READ_FRAMEBUFFER, this.fu); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, this.Q.f);
+      g.blitFramebuffer(0, 0, this.wu, this.hu, 0, 0, this.wu, this.hu, g.COLOR_BUFFER_BIT, g.NEAREST);
+    }
     // A escala 1:1 cada píxel ya coincide con el centro de su texel.
     if (this.wu === this.W && this.hu === this.H) {
       g.bindFramebuffer(g.READ_FRAMEBUFFER, this.Q.f); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, null);
       g.blitFramebuffer(0, 0, this.W, this.H, 0, 0, this.W, this.H, g.COLOR_BUFFER_BIT, g.NEAREST);
       g.bindFramebuffer(g.FRAMEBUFFER, null); this.fase = 0; return;
     }
-    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, this.W, this.H); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); const a = this.asp, vw = Math.min(this.W, Math.round(this.H * a)), vh = Math.min(this.H, Math.round(this.W / a)), { p, u } = this.P.fin; g.useProgram(p); g.viewport((this.W - vw) >> 1, (this.H - vh) >> 1, vw, vh); g.activeTexture(g.TEXTURE5); g.bindTexture(g.TEXTURE_2D, this.Q.t); g.uniform1i(u.t, 5); g.uniform2f(u.res, this.wu, this.hu); g.uniform1f(u.sharp, Math.max(1, vh / this.hu * this.sharp * .5)); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); this.fase = 0;
+    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, this.W, this.H); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); const a = this.asp, vw = Math.min(this.W, Math.round(this.H * a)), vh = Math.min(this.H, Math.round(this.W / a)), { p, u } = this.P.fin; g.useProgram(p); g.viewport((this.W - vw) >> 1, (this.H - vh) >> 1, vw, vh); g.activeTexture(g.TEXTURE5); g.bindTexture(g.TEXTURE_2D, this.Q.t); g.uniform2f(u.res, this.wu, this.hu); g.uniform1f(u.sharp, Math.max(1, vh / this.hu * this.sharp * .5)); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); this.fase = 0;
   }
   // si el equipo no llega a 50 imágenes por segundo se baja la resolución del mundo (la interfaz no); un respiro largo la devuelve una vez
   ritmo(dt) { if (this.nit.mide(dt)) { this.esc = this.nit.esc; this.resize(); } }

@@ -28,7 +28,7 @@ assert(!vista.fuera(m, M, huesos));
 const paso = 3 * 256, s = 3, n = 3 * paso + 3;
 const vb = new Uint8Array(3 * 32), v = new Float32Array(vb.buffer);
 v[8] = v[16] = -9;
-vb[2 * 32 + 15] = 1;
+vb[2 * 32 + 15] = 53;
 for (const Tipo of [Uint16Array, Uint32Array]) {
   const ib = new Tipo(s + n);
   ib.fill(1, s + 2 * paso);
@@ -37,6 +37,13 @@ for (const Tipo of [Uint16Array, Uint32Array]) {
   const g = { UNSIGNED_INT: 4, drawElements: (_, cuenta, tipo, inicio) => llamadas.push([cuenta, inicio]) };
   const cajas = tramos(vb, ib, s, n);
   assert.equal(dibujaTramos(g, vista, cajas, s, n, bytes), 2);
+  assert.deepEqual(llamadas, [[paso * 2, s * bytes], [3, (s + 3 * paso) * bytes]]);
+  // El triángulo está a ocho unidades del borde. Solo la ráfaga puede meterlo en cuadro.
+  llamadas.length = 0;
+  assert.equal(dibujaTramos(g, vista, cajas, s, n, bytes, 0), 1);
+  assert.deepEqual(llamadas, [[paso * 2, s * bytes]]);
+  llamadas.length = 0;
+  assert.equal(dibujaTramos(g, vista, cajas, s, n, bytes, 1.2), 2);
   assert.deepEqual(llamadas, [[paso * 2, s * bytes], [3, (s + 3 * paso) * bytes]]);
 }
 console.log('Bien el recorte de modelos, huesos y tramos de los mundos');

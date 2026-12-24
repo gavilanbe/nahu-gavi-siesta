@@ -34,15 +34,22 @@ export class Collider {
     for (const m of this.movers) { if (m.off) continue; const M = m.soup, L = m.box; if (L[0] > x1 || L[3] < x0 || L[1] > y1 || L[4] < y0 || L[2] > z1 || L[5] < z0) continue; for (let t = 0; t < M.n; t++) { const j = t * 6, Q = M.B; if (Q[j] > x1 || Q[j + 3] < x0 || Q[j + 1] > y1 || Q[j + 4] < y0 || Q[j + 2] > z1 || Q[j + 5] < z0) continue; fn(M, t, m); } }
   }
   // suelo más alto bajo (x, y+up, z)
-  floor(x, y, z, up = .6, down = 200) {
+  floor(x, y, z, up = .6, down = 200, memoria) {
     const col = clamp(Math.floor((x - this.x0) / CS), 0, this.w - 1), fila = clamp(Math.floor((z - this.z0) / CS), 0, this.h - 1);
     const k = fila * this.w + col, B = this.s.B, y0 = y - down, y1 = y + up;
     let best = null, by = -1e9;
     const prueba = (s, t, m) => { const n = t * 3, ny = s.N[n + 1]; if (ny < .08) return; const P = s.P, k = t * 9, ax = P[k], az = P[k + 2], bx = P[k + 3], bz = P[k + 5], cx = P[k + 6], cz = P[k + 8]; const d1 = (bx - ax) * (z - az) - (bz - az) * (x - ax), d2 = (cx - bx) * (z - bz) - (cz - bz) * (x - bx), d3 = (ax - cx) * (z - cz) - (az - cz) * (x - cx), e = 1e-4; if (!((d1 <= e && d2 <= e && d3 <= e) || (d1 >= -e && d2 >= -e && d3 >= -e))) return; const h = P[k + 1] - (s.N[n] * (x - ax) + s.N[n + 2] * (z - az)) / ny; if (h > y + up || h <= by) return; by = h; best = { y: h, n: [s.N[n], ny, s.N[n + 2]], t: s.T[t], m }; };
-    for (let i = this.piso[k], fin = this.piso[k + 1]; i < fin; i++) {
-      const t = this.suelos[i], j = t * 6;
-      if (B[j] > x || B[j + 3] < x || B[j + 1] > y1 || B[j + 4] < y0 || B[j + 2] > z || B[j + 5] < z) continue;
-      prueba(this.s, t, null);
+    // Las zetas flotan sobre un punto fijo. Solo se guarda el suelo estático.
+    // Una plataforma puede pasar por debajo entre dos consultas idénticas.
+    if (memoria && memoria.s === this.s && memoria.x === x && memoria.z === z && memoria.y0 === y0 && memoria.y1 === y1) {
+      best = memoria.f; if (best) by = best.y;
+    } else {
+      for (let i = this.piso[k], fin = this.piso[k + 1]; i < fin; i++) {
+        const t = this.suelos[i], j = t * 6;
+        if (B[j] > x || B[j + 3] < x || B[j + 1] > y1 || B[j + 4] < y0 || B[j + 2] > z || B[j + 5] < z) continue;
+        prueba(this.s, t, null);
+      }
+      if (memoria) Object.assign(memoria, { s: this.s, x, z, y0, y1, f: best });
     }
     this.moviles(x, y0, z, x, y1, z, prueba);
     return best;

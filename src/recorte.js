@@ -59,35 +59,39 @@ export function tramos(vb, ib, s, n) {
   if (n < PASO * 2) return null;
   const v = new Float32Array(vb.buffer, vb.byteOffset, vb.byteLength / 4);
   const bytes = new Int8Array(vb.buffer, vb.byteOffset, vb.byteLength);
-  const cajas = new Float32Array(Math.ceil(n / PASO) * 6);
-  for (let j = s, k = 0; j < s + n; j += PASO, k += 6) {
-    let x = Infinity, y = Infinity, z = Infinity, X = -Infinity, Y = -Infinity, Z = -Infinity;
+  const cajas = new Float32Array(Math.ceil(n / PASO) * 7);
+  for (let j = s, k = 0; j < s + n; j += PASO, k += 7) {
+    let viento = 0, x = Infinity, y = Infinity, z = Infinity, X = -Infinity, Y = -Infinity, Z = -Infinity;
     for (let t = j, fin = Math.min(j + PASO, s + n); t < fin; t++) {
       const i = ib[t] * 8;
-      // Lo que se mueve con el viento o los golpes siempre se envía entero.
-      if (bytes[i * 4 + 15] > 0) { x = y = z = -Infinity; X = Y = Z = Infinity; break; }
+      viento = Math.max(viento, bytes[i * 4 + 15]);
       x = Math.min(x, v[i]); y = Math.min(y, v[i + 1]); z = Math.min(z, v[i + 2]);
       X = Math.max(X, v[i]); Y = Math.max(Y, v[i + 1]); Z = Math.max(Z, v[i + 2]);
     }
     cajas[k] = x; cajas[k + 1] = y; cajas[k + 2] = z;
     cajas[k + 3] = X; cajas[k + 4] = Y; cajas[k + 5] = Z;
+    cajas[k + 6] = viento / 127;
   }
   return cajas;
 }
-function visible(p, b, j) {
-  if (b[j] === -Infinity) return true;
+function visible(p, b, j, recorrido) {
+  const margen = b[j + 6] ? MARGEN + b[j + 6] * recorrido : MARGEN;
   for (let i = 0; i < 16; i += 4) {
     const x = p[i], y = p[i + 1], z = p[i + 2];
-    if (x * b[j + (x < 0 ? 0 : 3)] + y * b[j + (y < 0 ? 1 : 4)] + z * b[j + (z < 0 ? 2 : 5)] + p[i + 3] < -MARGEN) return false;
+    if (x * b[j + (x < 0 ? 0 : 3)] + y * b[j + (y < 0 ? 1 : 4)] + z * b[j + (z < 0 ? 2 : 5)] + p[i + 3] < -margen) return false;
   }
   return true;
 }
 // Fusionar tramos vecinos para no cambiar una tanda grande por cientos de llamadas.
-export function dibujaTramos(g, vista, cajas, s, n, tipo) {
+export function dibujaTramos(g, vista, cajas, s, n, tipo, rafaga = Infinity) {
+  // En deforma(), el viento mueve menos de un metro por unidad de peso.
+  // Cada uno de los cuatro empujones desplaza como máximo 3,4 × hypot(1, .55)
+  // y la onda 3,4 × hypot(1, .4) por unidad de fuerza. Se redondea hacia fuera.
+  const recorrido = 17 + 4 * Math.max(0, rafaga);
   const bytes = tipo === g.UNSIGNED_INT ? 4 : 2;
   let inicio = -1, llamadas = 0;
-  for (let j = 0, i = s; j < cajas.length; j += 6, i += PASO) {
-    if (visible(vista.planos, cajas, j)) {
+  for (let j = 0, i = s; j < cajas.length; j += 7, i += PASO) {
+    if (visible(vista.planos, cajas, j, recorrido)) {
       if (inicio < 0) inicio = i;
     } else if (inicio >= 0) {
       g.drawElements(g.TRIANGLES, i - inicio, tipo, inicio * bytes);

@@ -46,6 +46,7 @@ node tools/play.mjs tools/pruebas/camara.js 640x360 lvl=modorra   # mide la cám
 node tools/play.mjs tools/pruebas/orillas.js 320x180 lvl=modorra  # salta contra todas las orillas, por si hay un agujero
 node tools/pruebas/nitidez.mjs   # el regulador de nitidez, contra máquinas de mentira
 node tools/pruebas/recorte.mjs   # comprueba los bordes de la vista, el viento y los huesos
+node tools/pruebas/coleccionables.mjs   # comprueba las zetas que se solapan y las sombras sobre plataformas
 node tools/pruebas/rendimiento.mjs 1280x720 > antes.txt   # mide los cuatro mundos y guarda las huellas de imagen
 REFERENCIA=antes.txt node tools/pruebas/rendimiento.mjs 1280x720   # tras un cambio, compara en la misma máquina y navegador
 ```

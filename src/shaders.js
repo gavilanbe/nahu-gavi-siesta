@@ -1,6 +1,8 @@
 // Sombreadores. Dos acabados con los mismos datos: «alta» (luz por píxel, sombras del sol, relieve, agua con fondo)
 // y «retro» (textura de 64 con filtro de tres puntos, luz horneada y nada más), que elige el jugador en Opciones.
 export const MAXB = 64;
+// Junto con los huesos y el resto de parámetros cabe en los 256 vectores de WebGL2.
+export const MAX_SERIE = 8;
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler2DArrayShadow;
 `;
@@ -8,7 +10,12 @@ precision highp float; precision highp int; precision highp sampler2DArray; prec
 export const DEF = `
 layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_n; layout(location=2) in vec2 a_uv; layout(location=3) in vec4 a_c; layout(location=4) in uvec4 a_m;
 layout(location=6) in vec4 a_pe; uniform float u_eri; // a_pe: hacia dónde cae el pelo y cuánto mide; en las plumas, hacia dónde se levantan
-uniform mat4 u_m; uniform vec4 u_b[${MAXB * 3}]; uniform int u_skin; uniform float u_time, u_wave; uniform vec4 u_push[4]; uniform vec4 u_gust;
+#ifdef SERIE
+uniform mat4 u_m[${MAX_SERIE}];
+#else
+uniform mat4 u_m;
+#endif
+uniform vec4 u_b[${MAXB * 3}]; uniform int u_skin; uniform float u_time, u_wave; uniform vec4 u_push[4]; uniform vec4 u_gust;
 vec3 empuja(vec3 q, float s){ // lo blando se aparta de quien pasa y de las ondas de los golpes
   for(int i=0;i<4;i++){ vec4 k=u_push[i]; if(k.w<=0.) continue; vec2 d=q.xz-k.xz; float l=length(d); float f=smoothstep(k.w,0.,l)*smoothstep(1.6,.2,abs(q.y-k.y-.3)); q.xz+=d/(l+.05)*f*s; q.y-=f*s*.55; }
   if(u_gust.w>0.){ vec2 d=q.xz-u_gust.xy; float l=length(d), f=exp(-pow((l-u_gust.z)*1.1,2.))*u_gust.w; q.xz+=d/(l+.1)*f*s; q.y-=f*s*.4; }
@@ -26,9 +33,9 @@ void deforma(out vec4 p, out vec3 n, out float tri, out float em){
   if(u_wave>0.) p.y+=(sin(u_time*1.3+a_p.x*.35)+sin(u_time*1.05+a_p.z*.41+a_p.x*.12))*u_wave;
 }`;
 // ---- mapa de sombras: solo profundidad
-export const SHV = HEAD + DEF + `
+export const SHV = HEAD + "#define SERIE\n" + DEF + `
 uniform mat4 u_lvp; out vec2 v_uv; flat out float v_l; out float v_a;
-void main(){ vec4 p; vec3 n; float t,e; deforma(p,n,t,e); gl_Position=u_lvp*(u_m*p); gl_Position.z=max(gl_Position.z,-gl_Position.w); v_uv=a_uv; v_l=capa(); v_a=a_c.a; }`;
+void main(){ vec4 p; vec3 n; float t,e; deforma(p,n,t,e); gl_Position=u_lvp*(u_m[gl_InstanceID]*p); gl_Position.z=max(gl_Position.z,-gl_Position.w); v_uv=a_uv; v_l=capa(); v_a=a_c.a; }`;
 export const SHF = HEAD + `
 in vec2 v_uv; flat in float v_l; in float v_a; uniform sampler2DArray u_tex; uniform float u_cut;
 void main(){ if(u_cut>0.&&texture(u_tex,vec3(v_uv,v_l)).a*min(v_a*4.,1.)<u_cut) discard; }`;
@@ -72,12 +79,12 @@ vec3 niebla(vec3 c, vec3 P, float d, bool suma){
   if(u_mas.z>0.){ vec3 z=mix(u_lejc,u_fogs,s*.45); k=mix(k,z,smoothstep(0.,.45,g)); f=1.-(1.-f)*(1.-g); c=mix(c,k,f); float r=distance(P.xz,u_mas.xy); return mix(c,mix(z,u_fogc,.35)*1.04,smoothstep(u_bru.y,u_bru.x,P.y)*smoothstep(u_bru.z,u_bru.w,r)*.92); }
   return mix(c,k,f); }`;
 
-export const VS = HEAD + DEF + `
+export const VS = HEAD + "#define SERIE\n" + DEF + `
 layout(location=5) in vec4 a_s;
 uniform mat4 u_vp; uniform vec3 u_cam; uniform vec2 u_scroll; uniform vec4 u_tint;
 out vec2 v_uv; centroid out vec4 v_c; centroid out vec4 v_s; flat out float v_l; out vec3 v_w; out vec3 v_n; out vec3 v_rp; out vec3 v_rn; flat out float v_tri; out float v_em;
 void main(){
-  vec4 p; vec3 n; deforma(p,n,v_tri,v_em); vec4 w=u_m*p; v_w=w.xyz; v_n=mat3(u_m)*n; v_rp=a_p; v_rn=a_n.xyz;
+  vec4 p; vec3 n; deforma(p,n,v_tri,v_em); vec4 w=u_m[gl_InstanceID]*p; v_w=w.xyz; v_n=mat3(u_m[gl_InstanceID])*n; v_rp=a_p; v_rn=a_n.xyz;
   v_c=a_c*u_tint; v_s=vec4(a_s.rgb*u_tint.rgb,a_s.a); v_uv=a_uv+u_scroll; v_l=capa(); gl_Position=u_vp*w;
 }`;
 

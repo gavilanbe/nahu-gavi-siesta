@@ -59,9 +59,9 @@ export class UI {
     if (this.fade > .001) { g.disable(g.DEPTH_TEST); this.rect(0, 0, this.W, H, this.fadeC, this.fade); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); }
   }
   // solo: sin marcador ni globos, para las pantallas que no son el mundo
-  draw(solo = false) {
+  draw(solo = false, ambiente) {
     const G = this.G, gl = G.gl, g = gl.g, W = this.W; if (!solo) this.capas(W); if (this.fade > .001) this.rect(0, 0, W, H, this.fadeC, this.fade);
-    this.remata(g, gl, solo);
+    this.remata(g, gl, solo, ambiente);
   }
   capas(W) {
     const G = this.G; this.drawHud(); G.telon?.(this); if (this.bars > .01) { const b = 24 * this.bars; this.rect(0, 0, W, b, [.05, .02, .06]); this.rect(0, H - b, W, b, [.05, .02, .06]); }
@@ -70,8 +70,11 @@ export class UI {
     if (G.pl?.pun?.k > 0 && (G.mode === 'play' || G.pl.pun.ens)) G.pl.pun.pinta(this); this.bub?.draw(this); if (G.pancs.length) for (const q of G.pancs) q.sombra(this); if (this.banner) this.drawBanner(this.banner); G.scene2d?.(this); G.cab.pinta(this);
   }
   // capa plana + modelos por delante
-  remata(g, gl, solo = false) {
-    const G = this.G, E = gl.env; gl.post();
+  remata(g, gl, solo = false, ambiente) {
+    const G = this.G, E = gl.env;
+    const vacia = !this.B.n && !this.models.length && !this.post && (solo || !G.pancs.length) && !G.velo && !this.ojo?.visto;
+    gl.post(vacia, ambiente);
+    if (vacia) return;
     this.orto(() => { g.disable(g.DEPTH_TEST); gl.quads(this.B, 5); g.enable(g.DEPTH_TEST); if (this.models.length) for (const m of this.models) { const a = (this.act ||= {})[m.name] ||= new Actor(gl, m.name); a.update(0).repinta(); a.tint = m.o.tint || [1, 1, 1, 1]; m4.trs([m.x, H - m.y, 60 + m.z], [m.rx, m.yaw, m.o.rz || 0], m.s, a.mat); a.draw({ ds: true }); } this.models.length = 0; if (this.post) { g.disable(g.DEPTH_TEST); this.post(this); gl.quads(this.B, 5); this.post = null; g.enable(g.DEPTH_TEST); } if (!solo) for (const q of G.pancs) { g.clear(g.DEPTH_BUFFER_BIT); q.draw(); } if (G.velo) { g.clear(g.DEPTH_BUFFER_BIT); G.velo.draw(this); } this.parpado(gl, g, E); });
   }
   // lo que pase dentro se dibuja sobre la imagen ya revelada, de frente, en unidades de interfaz (con la y hacia arriba)
