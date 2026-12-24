@@ -103,6 +103,11 @@ pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
   cae siempre un poco más.
 - **La cara** (`src/expresa.js`) va por encima de cualquier postura: cejas, comisuras, mofletes, orejas, dedos y cresta siguen al
   ánimo, y lo que cuelga llega después. La misma carrera se corre contento, enfadado o muerto de sueño.
+- **Las alas hacen de manos** (`brazo` y `alaCara`, en `src/chars/gavi.js`). Una postura no gira huesos: dice hacia dónde van
+  hombro, antebrazo y mano, y hacia dónde mira el lomo. De frente, el envés claro por delante: si el ala queda de canto se ve
+  como un palo. Para tocarse la cara se da el punto donde va la muñeca y el codo se calcula solo, así que sigue a la cabeza.
+- **Hablan con todo el cuerpo** (`habla`, en `src/duo.js`): cada sílaba fuerte trae su golpe de cabeza, de cejas y de manos, y la
+  boca pone la vocal que suena. Nahu lo arrastra; Gavi lo clava.
 - **Las manías** (`src/manias.js`): si se les deja quietos, se vuelven hacia la cámara y hacen de las suyas, casi siempre uno a costa
   del otro. Se alternan para que no se repitan, y cualquier botón las corta. Las que piden algo antes (mojarse, correr mucho)
   solo salen si ha pasado.
