@@ -8,8 +8,13 @@ const CUERPO = [['hips', [0, .56, .0], 'chest', [0, .86, 0], .235, .215], ['ches
 export class Capa {
   constructor(gl, actor) {
     this.gl = gl; this.a = actor; const r = actor.rig, M = r.M; this.ch = r.idx.chest; this.R = []; for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const p = FORMA(i / (NU - 1), j / (NV - 1)), c = M.piv[this.ch]; this.R.push([p[0] - c[0], p[1] - c[1], p[2] - c[2]]); }
-    this.x = new Float32Array(N * 3); this.o = new Float32Array(N * 3); this.w = new Float32Array(N); for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) this.w[j * NU + i] = j === 0 ? 0 : 1; this.fija = [0, .30, .10, .03]; this.listo = false; this.t = 0; this.raiz = null; this.C = []; const D = (a, b, k) => this.C.push([a, b, v3.dist(this.R[a], this.R[b]) * (k < .5 ? 1 : 1.0), k]);
+    this.x = new Float32Array(N * 3); this.o = new Float32Array(N * 3); this.fija = [0, .30, .10, .03]; this.listo = false; this.t = 0; this.raiz = null; // Enlaces en orden de resolución. La primera fila va cosida al cuello.
+    const C = [], D = (a, b, k) => {
+      if (a < NU && b < NU) return;
+      C.push(a * 3, b * 3, v3.dist(this.R[a], this.R[b]), k);
+    };
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const q = j * NU + i; if (j + 1 < NV) D(q, q + NU, 1); if (i + 1 < NU) D(q, q + 1, .9); if (i + 1 < NU && j + 1 < NV) { D(q, q + NU + 1, .45); D(q + 1, q + NU, .45); } if (j + 2 < NV) D(q, q + 2 * NU, .16); if (i + 2 < NU) D(q, q + 2, .22); }
+    this.C = new Float64Array(C); // misma precisión que las distancias originales
     this.caps = CUERPO.map(([a, p, b, q, ra, rb]) => ({ a: r.idx[a], b: r.idx[b], p: v3.sub(p, M.piv[r.idx[a]]), q: v3.sub(q, M.piv[r.idx[b]]), ra, rb, A: [0, 0, 0], B: [0, 0, 0] }));
     this.malla();
   }
@@ -22,22 +27,32 @@ export class Capa {
   olvida() { this.listo = false; }
   // dt en segundos; M: matriz del personaje; y: suelo; s: escala; viento: vector
   paso(dt, M, { y = -1e9, s = 1, viento = [0, 0, 0], pos } = {}) {
-    const W = this.a.rig.W, C = m4.mul(M, W[this.ch], this.cm ||= new Float32Array(16)), x = this.x, o = this.o, w = this.w, P = []; for (let q = 0; q < NU * 4; q++) P.push(m4.pt(C, this.R[q])); for (const c of this.caps) { const A = m4.pt(M, m4.pt(W[c.a], c.p)), B = m4.pt(M, m4.pt(W[c.b], c.q)); c.A = A; c.B = B; }
+    const W = this.a.rig.W, C = m4.mul(M, W[this.ch], this.cm ||= new Float32Array(16)), x = this.x, o = this.o, P = []; for (let q = 0; q < NU * 4; q++) P.push(m4.pt(C, this.R[q])); for (const c of this.caps) { const A = m4.pt(M, m4.pt(W[c.a], c.p)), B = m4.pt(M, m4.pt(W[c.b], c.q)); c.A = A; c.B = B; }
     const r = pos, sal = this.raiz ? v3.dist(r, this.raiz) : 9; if (!this.listo || sal > 1.6) { for (let q = 0; q < N; q++) { const p = m4.pt(C, this.R[q]); x.set(p, q * 3); o.set(p, q * 3); } this.listo = true; this.P0 = P; this.raiz = r.slice(); this.asienta = 1; }
     if (this.asienta && dt > 0) { this.asienta = 0; for (let i = 0; i < 24; i++) this.sub(1 / 90, P, P, 1, [0, 0, 0], y, s, viento, 0); }
     if (dt > 0) { const n = clamp(Math.round(dt * 120), 1, 5), h = dt / n, m = [(r[0] - this.raiz[0]) / n, (r[1] - this.raiz[1]) / n, (r[2] - this.raiz[2]) / n]; for (let i = 1; i <= n; i++) { this.t += h; this.sub(h, this.P0, P, i / n, m, y, s, viento, 1); } }
     this.P0 = P; this.raiz = r.slice(); this.pinta();
   }
   sub(h, P0, P1, q, m, y, s, viento, mueve) {
-    const x = this.x, o = this.o, w = this.w, HER = .80, g = -17 * h * h, t = this.t; // HER: cuánto acompaña la tela al cuerpo sin estirarse
-    const rx = m[0] * HER, ry = m[1] * HER, rz = m[2] * HER, ih = 1 / h; this.tope(s); for (let j = 1; j < NV; j++) for (let i = 0; i < NU; i++) { const k = j * NU + i, a = k * 3; let vx = x[a] - o[a], vy = x[a + 1] - o[a + 1], vz = x[a + 2] - o[a + 2]; vx *= .986; vy *= .986; vz *= .986;
+    const x = this.x, o = this.o, C = this.C, HER = .80, g = -17 * h * h, t = this.t; // HER: cuánto acompaña la tela al cuerpo sin estirarse
+    const rx = m[0] * HER, ry = m[1] * HER, rz = m[2] * HER, ih = 1 / h, sp = Math.hypot(m[0], m[1], m[2]) * ih; this.tope(s); for (let j = 1; j < NV; j++) for (let i = 0; i < NU; i++) { const k = j * NU + i, a = k * 3; let vx = x[a] - o[a], vy = x[a + 1] - o[a + 1], vz = x[a + 2] - o[a + 2]; vx *= .986; vy *= .986; vz *= .986;
         // el aire empuja según lo que la tela le da la cara
         const l = k - (i ? 1 : 0), R = k + (i < NU - 1 ? 1 : 0), u = k - NU, d = j < NV - 1 ? k + NU : k, ax = x[R * 3] - x[l * 3], ay = x[R * 3 + 1] - x[l * 3 + 1], az = x[R * 3 + 2] - x[l * 3 + 2], bx = x[d * 3] - x[u * 3], by = x[d * 3 + 1] - x[u * 3 + 1], bz = x[d * 3 + 2] - x[u * 3 + 2]; let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
-        const sp = Math.hypot(m[0], m[1], m[2]) * ih, tu = (.25 + sp * .16) * noise2(t * 5.2 + i * .33, j * .42 - t * 7.5), ex = viento[0] - (vx + rx) * ih + nx * tu, ey = viento[1] - (vy + ry) * ih + ny * tu, ez = viento[2] - (vz + rz) * ih + nz * tu, dn = (ex * nx + ey * ny + ez * nz), F = clamp(dn * 5.2, -46, 46) * h * h, ta = .55 * h * h;
+        const tu = (.25 + sp * .16) * noise2(t * 5.2 + i * .33, j * .42 - t * 7.5), ex = viento[0] - (vx + rx) * ih + nx * tu, ey = viento[1] - (vy + ry) * ih + ny * tu, ez = viento[2] - (vz + rz) * ih + nz * tu, dn = (ex * nx + ey * ny + ez * nz), F = clamp(dn * 5.2, -46, 46) * h * h, ta = .55 * h * h;
         o[a] = x[a]; o[a + 1] = x[a + 1]; o[a + 2] = x[a + 2]; x[a] += vx + nx * F + ex * ta; x[a + 1] += vy + ny * F + ey * ta + g; x[a + 2] += vz + nz * F + ez * ta; if (mueve) { x[a] += rx; x[a + 1] += ry; x[a + 2] += rz; o[a] += rx; o[a + 1] += ry; o[a + 2] += rz; } }
     for (let i = 0; i < NU; i++) for (let c = 0; c < 3; c++) { const a = i * 3 + c; x[a] = o[a] = lerp(P0[i][c], P1[i][c], q); } for (let j = 1; j < 4; j++) for (let i = 0; i < NU; i++) { const k = j * NU + i; for (let c = 0; c < 3; c++) x[k * 3 + c] += (lerp(P0[k][c], P1[k][c], q) - x[k * 3 + c]) * this.fija[j]; }
     for (let it = 0; it < 7; it++) {
-      for (const [a, b, L0, k] of this.C) { const A = a * 3, B = b * 3, L = L0 * s; let dx = x[B] - x[A], dy = x[B + 1] - x[A + 1], dz = x[B + 2] - x[A + 2]; const l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-5, wa = w[a], wb = w[b], ws = wa + wb; if (!ws) continue; if (k < .3 && l > L) continue; const f = (l - L) / l * k / ws; dx *= f; dy *= f; dz *= f; x[A] += dx * wa; x[A + 1] += dy * wa; x[A + 2] += dz * wa; x[B] -= dx * wb; x[B + 1] -= dy * wb; x[B + 2] -= dz * wb; }
+      for (let i = 0; i < C.length; i += 4) {
+        const A = C[i], B = C[i + 1], L = C[i + 2] * s, k = C[i + 3];
+        let dx = x[B] - x[A], dy = x[B + 1] - x[A + 1], dz = x[B + 2] - x[A + 2];
+        const l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-5;
+        if (k < .3 && l > L) continue;
+        // B siempre es libre. Si A también lo es se reparten la corrección.
+        const libre = A >= NU * 3, f = (l - L) / l * k / (libre ? 2 : 1);
+        dx *= f; dy *= f; dz *= f;
+        if (libre) { x[A] += dx; x[A + 1] += dy; x[A + 2] += dz; }
+        x[B] -= dx; x[B + 1] -= dy; x[B + 2] -= dz;
+      }
       if (it % 2) { this.espalda(); this.choca(y, s); } }
   }
   // por mucho que se agache o gire, la manta se queda del lado de la espalda y no se le sube a la cabeza

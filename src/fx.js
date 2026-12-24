@@ -75,7 +75,16 @@ export class Fx {
   }
   // mancha que se amolda al suelo: borde irregular y alfa que cae solo en la orilla
   charco(L, x, z, r, y, c, a, { n = 18, on = 0, sd = 0, blando = .22, l = 0 } = {}) { const g = (X, Z) => [X, L.ground(X, Z, y + 1.2) + .055, Z], o = g(x, z), R = [0, .5, 1 - blando, 1], V = R.map((q, j) => Array.from({ length: n }, (_, i) => { if (!j) return o; const t = i / n * TAU, k = r * q * (1 + on * (sin(t * 3 + sd) * .10 + sin(t * 5 + sd * 2.3) * .07)); return g(x + sin(t) * k, z + cos(t) * k); })); return (B, k = 1) => { for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) { const i2 = (i + 1) % n, q = (v, t) => B.v(v, .5, .5, c, a * k * t, l); q(V[j][i], 1); q(V[j][i2], 1); q(V[j + 1][i2], j === 2 ? 0 : 1); q(V[j + 1][i], j === 2 ? 0 : 1); } }; }
-  shadow(p, r = .55, a = .5, max = 14) { const c = this.G.col; if (!c) return; const f = c.floor(p[0], p[1] + .5, p[2], .2, max); if (!f) return; const h = Math.max(0, p[1] - f.y), k = clamp(1 - h / max), s = r * (1 + h * .05); this.disc([p[0], f.y + .035 + h * .002, p[2]], f.n, s, [0, 0, .03], a * k); return f; }
+  shadow(p, r = .55, a = .5, max = 14) {
+    const { col, gl } = this.G;
+    if (!col) return;
+    const f = col.floor(p[0], p[1] + .5, p[2], .2, max);
+    if (!f) return;
+    const h = Math.max(0, p[1] - f.y), k = clamp(1 - h / max), s = r * (1 + h * .05), y = f.y + .035 + h * .002;
+    // La sombra cae en el suelo aunque el objeto esté fuera del cuadro.
+    if (gl.vista.esfera(p[0], y, p[2], Math.abs(s) * Math.SQRT2 + .02)) this.disc([p[0], y, p[2]], f.n, s, [0, 0, .03], a * k);
+    return f;
+  }
   disc(p, n, r, c, a, l = TILE.blob, rot = 0) { let X = v3.norm(v3.cross(n, [0, 0, 1])), Z = v3.cross(X, n); if (rot) { const x = X, cs = cos(rot), sn = sin(rot); X = v3.add(v3.mul(x, cs), v3.mul(Z, sn)); Z = v3.sub(v3.mul(Z, cs), v3.mul(x, sn)); } const q = (i, j) => [p[0] + X[0] * i * r + Z[0] * j * r, p[1] + X[1] * i * r + Z[1] * j * r, p[2] + X[2] * i * r + Z[2] * j * r]; this.sh.quad(q(-1, 1), q(1, 1), q(1, -1), q(-1, -1), c, a, l); }
   drawShadows() { const B = this.sh, z = this.luz(); for (const d of this.deca) { const k = d.k, a = d.a * smooth(0, .05, d.t) * smooth(d.life, d.life * .6, d.t), c = d.c.map(v => v * z); for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const g = j * (k + 1) + i, u0 = i / k, u1 = (i + 1) / k, v0 = j / k, v1 = (j + 1) / k; B.v(d.V[g + k + 1], u0, v1, c, a, d.l); B.v(d.V[g + k + 2], u1, v1, c, a, d.l); B.v(d.V[g + 1], u1, v0, c, a, d.l); B.v(d.V[g], u0, v0, c, a, d.l); } } this.G.gl.quads(B, 5); }
   board(B, p, s, rot, c, a, l, uv, em = 0) { const X = this.X, Y = this.Y, cs = cos(rot) * s, sn = sin(rot) * s, ax = [X[0] * cs + Y[0] * sn, X[1] * cs + Y[1] * sn, X[2] * cs + Y[2] * sn], ay = [Y[0] * cs - X[0] * sn, Y[1] * cs - X[1] * sn, Y[2] * cs - X[2] * sn]; B.quad([p[0] - ax[0] - ay[0], p[1] - ax[1] - ay[1], p[2] - ax[2] - ay[2]], [p[0] + ax[0] - ay[0], p[1] + ax[1] - ay[1], p[2] + ax[2] - ay[2]], [p[0] + ax[0] + ay[0], p[1] + ax[1] + ay[1], p[2] + ax[2] + ay[2]], [p[0] - ax[0] + ay[0], p[1] - ax[1] + ay[1], p[2] - ax[2] + ay[2]], c, a, l, uv, em); }

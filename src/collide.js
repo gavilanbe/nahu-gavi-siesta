@@ -11,16 +11,41 @@ export class Collider {
     const s = this.s = new Soup(P, T); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < s.n; i++) { x0 = Math.min(x0, s.B[i * 6]); z0 = Math.min(z0, s.B[i * 6 + 2]); x1 = Math.max(x1, s.B[i * 6 + 3]); z1 = Math.max(z1, s.B[i * 6 + 5]); }
     if (!s.n) { x0 = z0 = 0; x1 = z1 = 1; } this.x0 = x0; this.z0 = z0; this.w = Math.ceil((x1 - x0) / CS) + 1; this.h = Math.ceil((z1 - z0) / CS) + 1; const c = new Uint32Array(this.w * this.h + 1), each = f => { for (let i = 0; i < s.n; i++) { const b = i * 6; for (let z = Math.floor((s.B[b + 2] - z0) / CS); z <= Math.floor((s.B[b + 5] - z0) / CS); z++) for (let x = Math.floor((s.B[b] - x0) / CS); x <= Math.floor((s.B[b + 3] - x0) / CS); x++) f(z * this.w + x, i); } };
     each(k => c[k + 1]++); for (let i = 1; i < c.length; i++) c[i] += c[i - 1]; this.c = c; this.I = new Uint32Array(c[c.length - 1]); const o = c.slice(); each((k, i) => this.I[o[k]++] = i); this.movers = []; this.water = [];
+    // Índice de suelo por celda. Una vertical solo visita una celda y cada
+    // triángulo aparece una vez, en el mismo orden que en la consulta general.
+    const piso = this.piso = new Uint32Array(c.length);
+    for (let k = 0; k < c.length - 1; k++) {
+      let n = piso[k];
+      for (let i = c[k]; i < c[k + 1]; i++) if (s.N[this.I[i] * 3 + 1] >= .08) n++;
+      piso[k + 1] = n;
+    }
+    this.suelos = new Uint32Array(piso[piso.length - 1]);
+    for (let i = 0, j = 0; i < this.I.length; i++) {
+      const t = this.I[i]; if (s.N[t * 3 + 1] >= .08) this.suelos[j++] = t;
+    }
   }
   *near(x0, z0, x1, z1) { const s = this.s, q = ++s.q; const a = clamp(Math.floor((x0 - this.x0) / CS), 0, this.w - 1), b = clamp(Math.floor((x1 - this.x0) / CS), 0, this.w - 1), c = clamp(Math.floor((z0 - this.z0) / CS), 0, this.h - 1), d = clamp(Math.floor((z1 - this.z0) / CS), 0, this.h - 1); for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const k = z * this.w + x; for (let i = this.c[k]; i < this.c[k + 1]; i++) { const t = this.I[i]; if (s.seen[t] !== q) { s.seen[t] = q; yield t; } } } }
   cand(x0, y0, z0, x1, y1, z1, fn) { // recorre triángulos cuya caja toca la dada
     const s = this.s, q = ++s.q, a = clamp(Math.floor((x0 - this.x0) / CS), 0, this.w - 1), b = clamp(Math.floor((x1 - this.x0) / CS), 0, this.w - 1), c = clamp(Math.floor((z0 - this.z0) / CS), 0, this.h - 1), d = clamp(Math.floor((z1 - this.z0) / CS), 0, this.h - 1), B = s.B;
     for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const k = z * this.w + x; for (let i = this.c[k]; i < this.c[k + 1]; i++) { const t = this.I[i]; if (s.seen[t] === q) continue; s.seen[t] = q; const j = t * 6; if (B[j] > x1 || B[j + 3] < x0 || B[j + 1] > y1 || B[j + 4] < y0 || B[j + 2] > z1 || B[j + 5] < z0) continue; fn(s, t, null); } }
+    this.moviles(x0, y0, z0, x1, y1, z1, fn);
+  }
+  moviles(x0, y0, z0, x1, y1, z1, fn) {
     for (const m of this.movers) { if (m.off) continue; const M = m.soup, L = m.box; if (L[0] > x1 || L[3] < x0 || L[1] > y1 || L[4] < y0 || L[2] > z1 || L[5] < z0) continue; for (let t = 0; t < M.n; t++) { const j = t * 6, Q = M.B; if (Q[j] > x1 || Q[j + 3] < x0 || Q[j + 1] > y1 || Q[j + 4] < y0 || Q[j + 2] > z1 || Q[j + 5] < z0) continue; fn(M, t, m); } }
   }
   // suelo más alto bajo (x, y+up, z)
   floor(x, y, z, up = .6, down = 200) {
-    let best = null, by = -1e9; this.cand(x, y - down, z, x, y + up, z, (s, t, m) => { const n = t * 3, ny = s.N[n + 1]; if (ny < .08) return; const P = s.P, k = t * 9, ax = P[k], az = P[k + 2], bx = P[k + 3], bz = P[k + 5], cx = P[k + 6], cz = P[k + 8]; const d1 = (bx - ax) * (z - az) - (bz - az) * (x - ax), d2 = (cx - bx) * (z - bz) - (cz - bz) * (x - bx), d3 = (ax - cx) * (z - cz) - (az - cz) * (x - cx), e = 1e-4; if (!((d1 <= e && d2 <= e && d3 <= e) || (d1 >= -e && d2 >= -e && d3 >= -e))) return; const h = P[k + 1] - (s.N[n] * (x - ax) + s.N[n + 2] * (z - az)) / ny; if (h > y + up || h <= by) return; by = h; best = { y: h, n: [s.N[n], ny, s.N[n + 2]], t: s.T[t], m }; }); return best;
+    const col = clamp(Math.floor((x - this.x0) / CS), 0, this.w - 1), fila = clamp(Math.floor((z - this.z0) / CS), 0, this.h - 1);
+    const k = fila * this.w + col, B = this.s.B, y0 = y - down, y1 = y + up;
+    let best = null, by = -1e9;
+    const prueba = (s, t, m) => { const n = t * 3, ny = s.N[n + 1]; if (ny < .08) return; const P = s.P, k = t * 9, ax = P[k], az = P[k + 2], bx = P[k + 3], bz = P[k + 5], cx = P[k + 6], cz = P[k + 8]; const d1 = (bx - ax) * (z - az) - (bz - az) * (x - ax), d2 = (cx - bx) * (z - bz) - (cz - bz) * (x - bx), d3 = (ax - cx) * (z - cz) - (az - cz) * (x - cx), e = 1e-4; if (!((d1 <= e && d2 <= e && d3 <= e) || (d1 >= -e && d2 >= -e && d3 >= -e))) return; const h = P[k + 1] - (s.N[n] * (x - ax) + s.N[n + 2] * (z - az)) / ny; if (h > y + up || h <= by) return; by = h; best = { y: h, n: [s.N[n], ny, s.N[n + 2]], t: s.T[t], m }; };
+    for (let i = this.piso[k], fin = this.piso[k + 1]; i < fin; i++) {
+      const t = this.suelos[i], j = t * 6;
+      if (B[j] > x || B[j + 3] < x || B[j + 1] > y1 || B[j + 4] < y0 || B[j + 2] > z || B[j + 5] < z) continue;
+      prueba(this.s, t, null);
+    }
+    this.moviles(x, y0, z, x, y1, z, prueba);
+    return best;
   }
   ceil(x, y, z, up) { let by = 1e9; this.cand(x, y, z, x, y + up, z, (s, t) => { const n = t * 3, ny = s.N[n + 1]; if (ny > -.08) return; const P = s.P, k = t * 9, ax = P[k], az = P[k + 2], bx = P[k + 3], bz = P[k + 5], cx = P[k + 6], cz = P[k + 8]; const d1 = (bx - ax) * (z - az) - (bz - az) * (x - ax), d2 = (cx - bx) * (z - bz) - (cz - bz) * (x - bx), d3 = (ax - cx) * (z - cz) - (az - cz) * (x - cx); if (!((d1 <= 0 && d2 <= 0 && d3 <= 0) || (d1 >= 0 && d2 >= 0 && d3 >= 0))) return; const h = P[k + 1] - (s.N[n] * (x - ax) + s.N[n + 2] * (z - az)) / ny; if (h >= y && h < by) by = h; }); return by; }
   // empuja una esfera fuera de las paredes; devuelve la normal de la última pared tocada

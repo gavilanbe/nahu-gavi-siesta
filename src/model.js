@@ -1,17 +1,30 @@
 // Modelos con huesos en tiempo de juego
-import { m4, v3 } from './math.js'; import { unpack } from './pack.js'; import { MAXB } from './shaders.js';
+import { m4, v3 } from './math.js'; import { unpack } from './pack.js';
 export const MODELS = {};
 export async function loadModels(gl, url = '/cooked/models.bin') {
   const P = await unpack(url); for (const m of P.meta.models) { const vb = P[m.name + '.vb'], ib = P[m.name + '.ib'], pe = P[m.name + '.pe'] || null; MODELS[m.name] = { ...m, vb, ib, pe, gl, idx: Object.fromEntries(m.bones.map((b, i) => [b, i])) }; } return MODELS;
 }
 // malla de un modelo. La comparten todos los que lo usan; quien tiene cara lleva aparte sus huecos de ojos y de boca
-const talla = M => { const V = new Float32Array(M.vb.buffer, M.vb.byteOffset, M.vb.byteLength >> 2), lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; let r = 0; M.ojo = M.boca = false; for (let i = 0; i < V.length; i += 8) { r = Math.max(r, V[i] ** 2 + V[i + 1] ** 2 + V[i + 2] ** 2); const c = M.vb[i * 4 + 28]; if (c !== 250 && c !== 251) continue; c === 250 ? M.ojo = true : M.boca = true; for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], V[i + k]); hi[k] = Math.max(hi[k], V[i + k]); } } M.R = Math.sqrt(r); M.Rc = Math.max(0, hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2; };
+const talla = M => { const V = new Float32Array(M.vb.buffer, M.vb.byteOffset, M.vb.byteLength >> 2), lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; let r = 0; M.ojo = M.boca = M.viento = false; for (let i = 0; i < V.length; i += 8) { r = Math.max(r, V[i] ** 2 + V[i + 1] ** 2 + V[i + 2] ** 2); const v = M.vb[i * 4 + 15]; if (v > 0 && v < 128) M.viento = true; const c = M.vb[i * 4 + 28]; if (c !== 250 && c !== 251) continue; c === 250 ? M.ojo = true : M.boca = true; for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], V[i + k]); hi[k] = Math.max(hi[k], V[i + k]); } } M.R = Math.sqrt(r); M.Rc = Math.max(0, hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2; };
 export function meshOf(gl, name) {
-  const M = MODELS[name]; if (!M) throw new Error('modelo ' + name); if (M.R === undefined) talla(M); const m = M.mesh ||= gl.mesh(M.vb, M.ib, M.groups, { pe: M.pe }), I = M.info; if (I.hoja) return Object.assign(Object.create(m), { hoja: I.hoja, pelo: I.pelo, pd: I.pd, globo: M.ojo, R: M.R, Rc: M.Rc }); if (!M.ojo && !M.boca) return m;
+  const M = MODELS[name]; if (!M) throw new Error('modelo ' + name); if (M.R === undefined) talla(M); const I = M.info;
+  if (!M.mesh) {
+    const m = M.mesh = gl.mesh(M.vb, M.ib, M.groups, { pe: M.pe });
+    // Sin recortes ni huecos en la lista, las dos caras proyectan la misma sombra.
+    let fin = 0;
+    m.maciza = m.groups.every(q => {
+      if (q.k !== 0 || q.s !== fin) return false;
+      fin += q.n;
+      return true;
+    }) && fin === m.count;
+    // Pelo, plumas y ojos con volumen tienen deformaciones extra fuera del esqueleto.
+    if (!I.hoja && !M.pe && !M.groups.some(q => q.wv)) { m.radio = M.R; m.viento = M.viento; }
+  }
+  const m = M.mesh; if (I.hoja) return Object.assign(Object.create(m), { hoja: I.hoja, pelo: I.pelo, pd: I.pd, globo: M.ojo, R: M.R, Rc: M.Rc }); if (!M.ojo && !M.boca) return m;
   return Object.assign(Object.create(m), { eye: M.ojo, boca: M.boca, cara: [0, 0], R: M.R, Rc: M.Rc, px: 0, v: 0 });
 }
 export class Rig {
-  constructor(name) { const M = this.M = MODELS[name]; if (!M) throw new Error('modelo ' + name); const n = this.n = M.bones.length; this.rot = new Float32Array(n * 3); this.pos = new Float32Array(n * 3); this.scl = new Float32Array(n * 3).fill(1); this.W = Array.from({ length: n }, () => new Float32Array(16)); this.out = new Float32Array(MAXB * 12); this.L = new Float32Array(16); this.idx = M.idx; }
+  constructor(name) { const M = this.M = MODELS[name]; if (!M) throw new Error('modelo ' + name); const n = this.n = M.bones.length; this.rot = new Float32Array(n * 3); this.pos = new Float32Array(n * 3); this.scl = new Float32Array(n * 3).fill(1); this.W = Array.from({ length: n }, () => new Float32Array(16)); this.out = new Float32Array(n * 12); this.L = new Float32Array(16); this.idx = M.idx; }
   reset() { this.rot.fill(0); this.pos.fill(0); this.scl.fill(1); this.fan = null; return this; }
   r(b, x = 0, y = 0, z = 0) { const i = this.idx[b] * 3; if (i >= 0) { this.rot[i] += x; this.rot[i + 1] += y; this.rot[i + 2] += z; } return this; }
   t(b, x = 0, y = 0, z = 0) { const i = this.idx[b] * 3; if (i >= 0) { this.pos[i] += x; this.pos[i + 1] += y; this.pos[i + 2] += z; } return this; }

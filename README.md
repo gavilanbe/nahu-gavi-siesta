@@ -45,6 +45,9 @@ node tools/visita.mjs          # abre lo compilado como alguien de fuera y dice 
 node tools/play.mjs tools/pruebas/camara.js 640x360 lvl=modorra   # mide la cámara: giros, tirones y lo que tapa
 node tools/play.mjs tools/pruebas/orillas.js 320x180 lvl=modorra  # salta contra todas las orillas, por si hay un agujero
 node tools/pruebas/nitidez.mjs   # el regulador de nitidez, contra máquinas de mentira
+node tools/pruebas/recorte.mjs   # comprueba los bordes de la vista, el viento y los huesos
+node tools/pruebas/rendimiento.mjs 1280x720 > antes.txt   # mide los cuatro mundos y guarda las huellas de imagen
+REFERENCIA=antes.txt node tools/pruebas/rendimiento.mjs 1280x720   # tras un cambio, compara en la misma máquina y navegador
 ```
 Los modelos y los mundos no salen de un programa 3D: son código (`tools/m`, `tools/l`) que se cocina en `cooked/`.
 El motor está en `src/`, y el diseño, en `DISENO.md`. `raw/` (fuentes y grabaciones de instrumentos) no está en git.
