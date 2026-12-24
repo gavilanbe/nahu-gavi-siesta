@@ -32,7 +32,7 @@ export async function despierta(s, G) {
   // desde arriba: un ojo, el otro… y los dos de golpe
   G.snd.music(null, .4); L.hama.peso = 1; d.n.play(AN.panza, { fade: 0 }); d.n.mood({ mood: 'sleep' }); d.free = { p: H(3, -4, -3), yaw: y, s: 1 };
   s.camF(t => { const c = d.n.at('head', [0, .15, .12]), n = eje([0, 0, 1]), a = eje([0, 1, 0]), k = 1.95 - .30 * ease.io(clamp(t / 3.2)); return { eye: [0, 1, 2].map(i => c[i] + n[i] * k - a[i] * k * .42), at: c, fov: .60 }; }, 0);
-  await s.wait(1.15); d.n.mood({ lid: 1, lid2: .42 }); G.snd.play('ojo', { r: 1.3, v: .5 }); await s.wait(.62); d.n.mood({ lid: 1, lid2: .30, lx: -.85 }); await s.wait(.34); d.n.mood({ lid: 1, lid2: .30, lx: .85 }); await s.wait(.40); d.n.mood({ lid: .50, lid2: .30 }); G.snd.play('ojo', { r: 1.05, v: .5 }); await s.wait(.42);
+  await s.wait(1.15); d.n.mood({ lid: 1, lid2: .42 }); G.snd.play('ojo', { r: 1.22, v: .8 }); await s.wait(.62); d.n.mood({ lid: 1, lid2: .30, lx: -.85 }); await s.wait(.34); d.n.mood({ lid: 1, lid2: .30, lx: .85 }); await s.wait(.40); d.n.mood({ lid: .50, lid2: .30 }); G.snd.play('ojo', { r: 1, v: .9 }); await s.wait(.42);
   d.n.mood({ mood: 'tiny' }); d.n.sq.kick(4); G.snd.play('muelle', { r: .6, v: .6 }); await s.wait(.55);
   // sentado de un brinco. Gavi, en el borde, lleva catorce horas esperando este momento
   pl.fixP = null; pl.p = H(-.10, .74, .1); pl.yaw = y; pl.reposo = 'sit'; d.n.play(AN.sit, { fade: 0 }); d.n.sq.kick(6); L.hama.peso = .9; d.free = { p: H(1.02, 1.0, .12), yaw: y - .45, s: 1 }; d.g.play(AG.perch); d.g.mood({ lid: .1, lx: -.6 }); dos(1.06); d.n.mood({ mood: 'tiny' }); await s.wait(.75);
