@@ -11,6 +11,12 @@ const de4 = m => new Float32Array([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9
 const marco = (u, n) => { const w = v3.cross(u, n); return new Float32Array([...u, ...n, ...w]); };
 export const euler = R => [Math.asin(clamp(-R[7], -1, 1)), Math.atan2(R[6], R[8]), Math.atan2(R[1], R[4])]; // R = Ry·Rx·Rz
 export const giro3 = (x, y, z) => de4(m4.trs(V0, [x, y, z], 1, LM));
+// de un giro a otro por el camino corto, y no ángulo por ángulo (a y b: [x, y, z] como en r.rot). k puede pasarse de 1
+const cuat = e => { const [a, b, c] = e.map(v => v / 2), sx = sin(a), cx = cos(a), sy = sin(b), cy = cos(b), sz = sin(c), cz = cos(c); return [cy * sx * cz + sy * cx * sz, sy * cx * cz - cy * sx * sz, cy * cx * sz - sy * sx * cz, cy * cx * cz + sy * sx * sz]; }, vuelta = v => v - 2 * PI * Math.round(v / (2 * PI));
+export function gira(a, b, k) {
+  const p = cuat(a); let q = cuat(b), d = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3]; if (d < 0) { d = -d; q = q.map(v => -v); } const t = Math.acos(min(1, d)), n = sin(t), u = n > 1e-3 ? sin((1 - k) * t) / n : 1 - k, w = n > 1e-3 ? sin(k * t) / n : k; const o = [0, 1, 2, 3].map(i => p[i] * u + q[i] * w), l = Math.hypot(...o) || 1, [x, y, z, h] = o.map(v => v / l);
+  const e = euler([1 - 2 * (y * y + z * z), 2 * (x * y + h * z), 2 * (x * z - h * y), 2 * (x * y - h * z), 1 - 2 * (x * x + z * z), 2 * (y * z + h * x), 2 * (x * z + h * y), 2 * (y * z - h * x), 1 - 2 * (x * x + y * y)]), f = [PI - e[0], e[1] + PI, e[2] + PI], cerca = v => v.map((q, i) => a[i] + vuelta(q - a[i])), lejos = v => v.reduce((m, q, i) => m + abs(q - a[i]), 0), A = cerca(e), B = cerca(f); return lejos(A) <= lejos(B) ? A : B;
+}
 const pon = (r, i, e) => { const k = i * 3; r.rot[k] = e[0]; r.rot[k + 1] = e[1]; r.rot[k + 2] = e[2]; };
 // lleva la punta c (un hueso, o un punto de la pose de reposo que cuelga de b) de la cadena a-b-c al punto T (en el modelo, girado con la raíz). polo: hacia dónde dobla. F: orientación de la punta
 export function llega(r, a, b, c, T, { polo = [0, 0, 1], polo0 = polo, est = 0, F = null, k = 1 } = {}) {

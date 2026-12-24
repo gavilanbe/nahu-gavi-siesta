@@ -1,5 +1,5 @@
 // Animaciones de Gavi. Las alas abren al bajar y pliegan al subir; la cabeza va a saltitos, como la de un pájaro.
-import { sin, cos, max, min, abs, lerp, clamp, PI, TAU, ease, smooth, mod, wrap, v3, m4 } from '../math.js'; import { K } from '../actor.js'; import { clip, orienta, global } from '../hueso.js';
+import { sin, cos, max, min, abs, lerp, clamp, PI, TAU, ease, smooth, mod, v3, m4 } from '../math.js'; import { K } from '../actor.js'; import { clip, orienta, global, gira } from '../hueso.js';
 const X = { L: 1, R: -1 }, S = ['L', 'R'];
 const fold = (r, k = 1, o = 0) => { for (const s of S) { const x = X[s]; r.r('wing' + s, .25 * k, (.25 + o * .4) * x * k, (-1.32 + o) * x * k); r.r('wing2' + s, 0, .95 * x * k, 0); r.r('wing3' + s, 0, 1.05 * x * k, 0); r.s('wing2' + s, lerp(1, .82, k)); r.s('wing3' + s, lerp(1, .8, k)); } };
 const legs = (r, b) => { for (const s of S) { r.r('leg' + s, -b); r.r('foot' + s, b); } };
@@ -10,7 +10,7 @@ const look = t => { const i = Math.floor(t * .7), f = t * .7 - i, h = n => (Math
 const brazo = (r, s, a, b, c, n, { k = 1, g = .74, e = .90, fan = 0, gol = 1 } = {}) => {
   const q = X[s], m = v => [v[0] * q, v[1], v[2]], N = Array.isArray(n[0]) ? n : [n, n, n], B = ['wing' + s, 'wing2' + s, 'wing3' + s], I = B.map(h => r.idx[h] * 3), R = I.map(i => [r.rot[i], r.rot[i + 1], r.rot[i + 2]]), kj = j => Array.isArray(k) ? k[j] : k, u = (r.gol || 0) * gol;
   [a, [b[0], b[1] + .16 * u, b[2]], [c[0], c[1] + .34 * u, c[2]]].forEach((d, j) => orienta(r, B[j], [q, 0, 0], [0, 1, 0], m(d), m(N[j])));
-  I.forEach((i, j) => { for (let h = 0; h < 3; h++) r.rot[i + h] = R[j][h] + wrap(r.rot[i + h] - R[j][h]) * kj(j); });
+  I.forEach((i, j) => { const e = gira(R[j], [r.rot[i], r.rot[i + 1], r.rot[i + 2]], kj(j)); for (let h = 0; h < 3; h++) r.rot[i + h] = e[h]; });
   for (const [j, z] of [[1, e], [2, g]]) for (let h = 0; h < 3; h++) r.scl[I[j] + h] = lerp(r.scl[I[j] + h], z, clamp(kj(j)));
   (r.fan ||= {})[s] = fan;
 };
@@ -101,6 +101,10 @@ export const gavi = {
   t_shrug(r, t) { // hombros a las orejas y las dos palmas arriba: a él que le registren
     const k = K(t, [[0, 0], [.18, 1.18, ease.out], [.32, 1]]), v = sin(t * 2.4) * .05; fold(r); legs(r, .2); r.t('body', 0, .02 * k, 0); r.s('neck', 1, 1 - .22 * k, 1); r.t('head', 0, -.012 * k, 0); r.r('body', -.06 * k, 0, -.05 * k); r.r('head', .04 * k, .06 * k, .30 * k); r.r('tail', -.4);
     for (const s of S) { const x = X[s]; brazo(r, s, [.60, -.70, .38], [.84, .16 + v * x, .50], [.90, .42 + v * 1.6 * x, .06], [.12, -.50, -.86], { k, g: .70, e: .86, fan: -.10, gol: .6 }); } },
+  t_sleepy(r, t) { // que a él no se le pega… y se le pega: el bostezo con la mano por delante, y luego se le va cayendo la cabeza
+    const k = K(t, [[0, 0], [.42, 1, ease.out], [1.25, 1.06], [1.62, 0]]), d = smooth(1.5, 2.3, t), n = sin(t * 1.5), v = sin(t * 11) * k; fold(r); legs(r, .22 + .12 * d); r.t('body', 0, .015 * k - .015 * d, 0); r.r('body', -.13 * k + .08 * d, 0, .02 * n * d); r.s('body', 1 - .03 * k, 1 + .06 * k, 1 - .03 * k);
+    r.s('neck', 1, 1 + .10 * k - .10 * d, 1); r.r('head', -.25 * k + (.20 + .12 * max(0, n)) * d, .05 * k, .04 * v + .10 * d); r.r('jaw', 1.0 * k); r.r('crest', .45 * k - .35 * d); r.r('tail', -.5 - .2 * k);
+    alaCara(r, 'R', [.17, .505 + .008 * v, .25], [.9, -.6, 0], [-.97, .04, .22], [.05, .20, .97], { k: clamp(k * 1.15), g: .70, fan: .26, nb: [[.8, .2, .5], [.3, .2, .92]] }); },
   t_facepalm(r, t) { // el ala a los ojos: no quiere verlo. Niega despacio por debajo
     const k = K(t, [[0, 0], [.20, 1.10, ease.out], [.32, 1]]), z = sin(t * 3) * .07 * smooth(.4, .7, t); fold(r); legs(r, .2); r.r('body', .08 * k, 0, .03 * k); r.r('head', .24 * k, .04 * k + z, .08 * k); r.r('crest', -.3 * k); r.r('tail', -.5);
     alaCara(r, 'R', [.17, .715, .175], [.9, -.2, .1], [-1, -.03, .14], [0, .24, .97], { k, g: .86, fan: .34 }); },
