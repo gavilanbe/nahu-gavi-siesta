@@ -12,7 +12,7 @@ export class Actor {
   // vela: quien no se duerme cuando se duerme el mundo entero (gl.duerme)
   update(dt, phase = null) {
     const D = this.vela ? 0 : this.gl.duerme || 0; if (D) dt *= 1 - .78 * D;
-    if (this.int) return this.int.update(dt, phase); this.t += dt * this.speed; const r = this.rig; r.reset(); this.anim?.(r, phase ?? this.t, this.a, this);
+    if (this.int) return this.int.update(dt, phase); this.t += dt * this.speed; const r = this.rig; r.reset(); r.gol = this.gol ? this.gol.step(Math.min(dt, .05)) * (/^t_/.test(this.anim?.nombre || '') ? 1 : 0) : 0; this.anim?.(r, phase ?? this.t, this.a, this);
     const f = this.face, w = this.want; for (const k of ['lx', 'ly', 'low', 'ang', 'big', 'conv']) f[k] = damp(f[k], w[k], 18, dt); f.lid = damp(f.lid, w.lid, 22, dt); f.lid2 = damp(f.lid2, w.lid2 ?? w.lid + this.vago * smooth(.1, .4, w.lid) * smooth(1, .75, w.lid), 22, dt); f.mood = w.mood; f.mouth = damp(f.mouth, Math.max(w.mouth || 0, this.talk), 30, dt); this.talk = Math.max(0, this.talk - dt * 5);
     this.blink -= dt; if (this.blink < 0) { this.blinkT = 0; this.blink = 1.6 + Math.random() * 3.6; if (Math.random() < .2) this.blink = .22; } let b = 0; if (this.blinkT >= 0) { this.blinkT += dt; b = this.blinkT < .06 ? this.blinkT / .06 : this.blinkT < .10 ? 1 : 1 - (this.blinkT - .10) / .08; if (this.blinkT > .18) { this.blinkT = -1; b = 0; } }
     this.exp?.paso(r, dt, f); this.extra?.(r, dt, f); if (this.bt < this.bd) { this.bt += dt; const q = clamp(this.bt / this.bd), e = q * q * (3 - 2 * q); for (const [A, B] of [[this.F[0], r.rot], [this.F[1], r.pos], [this.F[2], r.scl]]) for (let i = 0; i < B.length; i++) B[i] = lerp(A[i], B[i], e); }

@@ -32,7 +32,7 @@ export class Duo {
     this.capa = new Capa(gl, this.n); this.brisa = [0, 0, 0];
     this.bajo = new Spring(0, 300, 16); this.incl = new Spring(0, 100, 11); this.lado = new Spring(0, 90, 11); this.va = [0, 0, 0]; this.pk = 0; this.py = [0, 0]; this.piso = null; this.suelo = null; // piso(x, z, y): {y, n} donde apoyar cada pie
     this.vira = 0; this.mira = null; this.miraG = null; this.my = 0; this.mp = 0; this.gy = 0; this.gp = 0; this.go = [0, 0, 0]; this.gv = [0, 0, 0]; this.gT = null;
-    this.nN = new Spring(0, 240, 15); this.nG = new Spring(0, 340, 15); this.lN = new Spring(0, 160, 12); this.lG = new Spring(0, 240, 12); this.lastP = null; this.v = [0, 0, 0]; this.lastYaw = 0; this.wind = 0; this.gmat = m4.id();
+    this.nN = new Spring(0, 240, 15); this.nG = new Spring(0, 340, 15); this.lN = new Spring(0, 160, 12); this.lG = new Spring(0, 240, 12); this.n.gol = new Spring(0, 150, 12); this.g.gol = new Spring(0, 330, 17); this.lastP = null; this.v = [0, 0, 0]; this.lastYaw = 0; this.wind = 0; this.gmat = m4.id();
     this.n.extra = (r, dt, f) => this.sec(r, dt, f); this.g.extra = (r, dt, f) => this.secG(r, dt, f); this.n.fin = (r, dt) => this.apoya(r, dt);
   }
   to(m, d = .12, h = 0) { if (this.mount === m && !this.free) return this; this.mA = m4.mul(m4.inv(this.n.mat), this.gmat); this.mount = m; this.mt = 0; this.md = d; this.mh = h; return this; }
@@ -40,6 +40,11 @@ export class Duo {
   olvida() { this.lastP = null; this.capa.olvida(); for (const r of [this.n.rig, this.g.rig]) for (const k in r.soft) r.soft[k].olvida(); this.n.exp.olvida(); this.g.exp.olvida(); this.gT = null; this.go = [0, 0, 0]; this.gv = [0, 0, 0]; this.va = [0, 0, 0]; this.incl.x = this.lado.x = this.bajo.x = this.incl.v = this.lado.v = this.bajo.v = 0; this.pk = 0; }
   // mientras otro habla: Nahu asiente despacio, Gavi a tirones y ladeando la cabeza
   oye(k, q) { const R = Math.random, s = () => R() < .5 ? -1 : 1; if (k !== 'nahu' && R() < .55) q.fin === '?' ? this.lN.kick(2.6 * s()) : this.nN.kick(3.2); if (k !== 'gavi' && R() < .7) R() < .45 || q.fin === '?' ? this.lG.kick(4.2 * s()) : this.nG.kick(q.fin === '!' ? -4.5 : 4.2); }
+  // mientras habla: cada sílaba fuerte lleva su golpe de cabeza, de cejas y de manos. Nahu lo arrastra; Gavi lo clava
+  habla(k, q) {
+    const yo = k === 'nahu', a = yo ? this.n : this.g, E = a.exp, g = q.gol; if (q.so) { a.talk = q.ton ? .95 : .66; E.nu = q.nu; } if (!g) return;
+    const up = q.fin === '?' ? -.6 : 1, z = (Math.random() - .5) * 1.7, f = q.fin === '!' ? 1.35 : 1; (yo ? this.nN : this.nG).kick((yo ? 2.9 : 5.4) * g * up); (yo ? this.lN : this.lG).kick((yo ? 2.0 : 3.6) * g * z); a.gol.kick((yo ? 12 : 21) * g * f); if (g > .5) { E.cej.kick((yo ? 11 : 17) * g * f); a.sq.kick(-(yo ? 1.7 : 2.4) * g * f); }
+  }
   // hacia dónde girar la cabeza para mirar un punto (en el espacio de quien mira)
   haciaPunto(a, q) { const h = a.at('head', [0, .2, 0]), l = m4.dir(a.rig.E.I, v3.sub(q, h)), y = Math.atan2(l[0], l[2]); return abs(y) > 2.1 ? [0, 0] : [clamp(y, -1.05, 1.05), clamp(-Math.atan2(l[1], Math.hypot(l[0], l[2])), -.55, .60)]; }
   sec(r, dt, f) { // cara, mirada, antifaz y la mantita cosida (cuando está tumbado)

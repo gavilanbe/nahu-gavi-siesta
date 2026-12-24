@@ -84,6 +84,6 @@ export class Lead {
   arriba() { const d = this.G.pl.d; if (this.k === 'gavi' && !d.free && d.mount !== 'cabeza') { d.to('cabeza', .2); d.g.sq.kick(3); this.G.snd.play('ala', { v: .5 }); } }
   act(g, o = {}) { const p = this.G.pl; if (p.demo) return; if (p.st !== 'lock') { p.st = 'lock'; } p.face = true; this.arriba(); const M = FACE[g] || {}; this.a.mood({ ...(this.k === 'nahu' ? { lid: .42 } : {}), ...M, ...(o.e || {}) }); if (g) { const an = 't_' + g; if (this.k === 'nahu') p.d.play(an, null, { fade: .16, restart: true }); else p.d.play(null, an, { fade: .14, restart: true }); } }
   listen(w) { const p = this.G.pl; if (p.demo) return; if (this.k === 'nahu') { p.d.play(p.reposo || 'idle', null, { fade: .25 }); this.a.mood({ lid: .42 }); } else { p.d.play(null, 'perch', { fade: .25 }); this.a.mood({}); } }
-  voice(c, q) { this.G.snd.voice(this.k, c, q); if (q.so) this.a.talk = q.ton ? .95 : .66; } gesto(g) { this.act(g); } hush() { } quiet() { this.a.mood({}); }
+  voice(c, q) { this.G.snd.voice(this.k, c, q); this.G.pl.d.habla(this.k, q); } gesto(g) { this.act(g); } hush() { } quiet() { this.a.mood({}); }
 }
 export const FACE = { neutral: {}, happy: { mood: 'happy' }, angry: { ang: .9, lid: .30 }, surprise: { mood: 'tiny', lid: 0 }, sad: { ang: -.85, lid: .34 }, think: { lx: .55, ly: .7, lid: .1 }, point: { lid: .1 }, shrug: { lid: .5 }, sleepy: { lid: .78 }, facepalm: { mood: 'shut' } };

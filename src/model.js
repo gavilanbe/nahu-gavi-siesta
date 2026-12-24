@@ -12,7 +12,7 @@ export function meshOf(gl, name) {
 }
 export class Rig {
   constructor(name) { const M = this.M = MODELS[name]; if (!M) throw new Error('modelo ' + name); const n = this.n = M.bones.length; this.rot = new Float32Array(n * 3); this.pos = new Float32Array(n * 3); this.scl = new Float32Array(n * 3).fill(1); this.W = Array.from({ length: n }, () => new Float32Array(16)); this.out = new Float32Array(MAXB * 12); this.L = new Float32Array(16); this.idx = M.idx; }
-  reset() { this.rot.fill(0); this.pos.fill(0); this.scl.fill(1); return this; }
+  reset() { this.rot.fill(0); this.pos.fill(0); this.scl.fill(1); this.fan = null; return this; }
   r(b, x = 0, y = 0, z = 0) { const i = this.idx[b] * 3; if (i >= 0) { this.rot[i] += x; this.rot[i + 1] += y; this.rot[i + 2] += z; } return this; }
   t(b, x = 0, y = 0, z = 0) { const i = this.idx[b] * 3; if (i >= 0) { this.pos[i] += x; this.pos[i + 1] += y; this.pos[i + 2] += z; } return this; }
   s(b, x = 1, y = x, z = x) { const i = this.idx[b] * 3; if (i >= 0) { this.scl[i] *= x; this.scl[i + 1] *= y; this.scl[i + 2] *= z; } return this; }
