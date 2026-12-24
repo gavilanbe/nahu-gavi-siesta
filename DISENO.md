@@ -95,6 +95,21 @@ pipas (agachado + ataque) · nadar · trepar troncos · sonámbulo.
 - **El mundo contesta**: la hierba se aparta, la arena guarda pisadas, los cojines botan, los vecinos se quejan. Del agua
   se sale chorreando y, si te quedas quieto, Nahu se sacude y empapa a Gavi.
 
+## Cómo están hechos Nahu y Gavi
+- **La piel** (`tools/piel.mjs`, `src/piel.js`): cada uno lleva la suya, pintada a su medida al cocinar el modelo. El pelo de Nahu
+  son capas finas que salen hacia donde cae: se eriza con un susto, se tumba con el viento y la carrera, y mojado se apelmaza y
+  se oscurece. De lejos lleva menos capas. Las plumas de Gavi van una a una, y las del ala se abren y se pliegan con ella.
+- **Los ojos** son globos con la córnea por delante del iris. Cada párpado va por su cuenta (`lid` y `lid2`), y a Nahu uno se le
+  cae siempre un poco más.
+- **La cara** (`src/expresa.js`) va por encima de cualquier postura: cejas, comisuras, mofletes, orejas, dedos y cresta siguen al
+  ánimo, y lo que cuelga llega después. La misma carrera se corre contento, enfadado o muerto de sueño.
+- **Las manías** (`src/manias.js`): si se les deja quietos, se vuelven hacia la cámara y hacen de las suyas, casi siempre uno a costa
+  del otro. Se alternan para que no se repitan, y cualquier botón las corta. Las que piden algo antes (mojarse, correr mucho)
+  solo salen si ha pasado.
+- **El despertar** (`despierta`, en `src/escenas/intro.js`) se cuenta en primer plano. Antes de rodar algo del dúo de lejos,
+  comprobar si el chiste está en la cara.
+- **Al tocar los modelos**: `LADO=1024 node tools/models.mjs nahu gavi` para ir probando y, al acabar, lo mismo sin `LADO`.
+
 ## Cómo actúan los vecinos
 - **El cuerpo** (`src/actua.js`): las posturas solo dicen adónde llegar; cada hueso la persigue con su muelle, así que la
   cabeza sale antes que las orejas. Los ojos van antes que la cabeza. Cada vecino tiene su ficha (`src/chars/fichas.js`):

@@ -1,12 +1,13 @@
 // Sombreadores. Dos acabados con los mismos datos: «alta» (luz por píxel, sombras del sol, relieve, agua con fondo)
 // y «retro» (textura de 64 con filtro de tres puntos, luz horneada y nada más), que elige el jugador en Opciones.
-export const MAXB = 48;
+export const MAXB = 64;
 export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler2DArrayShadow;
 `;
 // ---- deformaciones compartidas por el dibujo y por el mapa de sombras: huesos, viento, empujones y oleaje
-const DEF = `
+export const DEF = `
 layout(location=0) in vec3 a_p; layout(location=1) in vec4 a_n; layout(location=2) in vec2 a_uv; layout(location=3) in vec4 a_c; layout(location=4) in uvec4 a_m;
+layout(location=6) in vec4 a_pe; uniform float u_eri; // a_pe: hacia dónde cae el pelo y cuánto mide; en las plumas, hacia dónde se levantan
 uniform mat4 u_m; uniform vec4 u_b[${MAXB * 3}]; uniform int u_skin; uniform float u_time, u_wave; uniform vec4 u_push[4]; uniform vec4 u_gust;
 vec3 empuja(vec3 q, float s){ // lo blando se aparta de quien pasa y de las ondas de los golpes
   for(int i=0;i<4;i++){ vec4 k=u_push[i]; if(k.w<=0.) continue; vec2 d=q.xz-k.xz; float l=length(d); float f=smoothstep(k.w,0.,l)*smoothstep(1.6,.2,abs(q.y-k.y-.3)); q.xz+=d/(l+.05)*f*s; q.y-=f*s*.55; }
@@ -15,7 +16,7 @@ vec3 empuja(vec3 q, float s){ // lo blando se aparta de quien pasa y de las onda
 vec2 viento(vec2 q){ float t=u_time*1.7+q.x*.35+q.y*.28; return vec2(sin(t)+sin(t*2.3+1.)*.4,cos(t*.8)*.6); }
 uniform vec2 u_cara; float capa(){ return a_m.x==250u?u_cara.x:a_m.x==251u?u_cara.y:float(a_m.x); } // los ojos y la boca, en el hueco que tenga cada cual
 void deforma(out vec4 p, out vec3 n, out float tri, out float em){
-  p=vec4(a_p,1.); n=a_n.xyz; em=0.; tri=0.;
+  p=vec4(a_p+a_pe.xyz*(a_pe.w*u_eri),1.); n=a_n.xyz; em=0.; tri=0.;
   if(u_skin==1){
     int i=int(a_m.y)*3, j=int(a_m.z)*3; float w=float(a_m.w)/255.;
     vec4 r0=mix(u_b[j],u_b[i],w), r1=mix(u_b[j+1],u_b[i+1],w), r2=mix(u_b[j+2],u_b[i+2],w);
@@ -82,7 +83,7 @@ void main(){
 
 export const FS = (NMAT) => HEAD + `
 in vec2 v_uv; centroid in vec4 v_c; centroid in vec4 v_s; flat in float v_l; in vec3 v_w; in vec3 v_n; in vec3 v_rp; in vec3 v_rn; flat in float v_tri; in float v_em;
-uniform sampler2DArray u_tex, u_nrm; uniform sampler2D u_dep, u_scn; uniform vec4 u_mat[${NMAT}];
+uniform sampler2DArray u_tex, u_nrm; uniform sampler2D u_dep, u_scn, u_piel; uniform float u_pelos; uniform vec4 u_mat[${NMAT}];
 uniform vec3 u_cam, u_sun, u_sunc, u_amb, u_ambg, u_rim, u_skyh, u_skyt; uniform float u_dentro, u_gana, u_vivo, u_time, u_night, u_cut, u_tri, u_fade, u_soft, u_cloud, u_hdr, u_sunk; uniform vec4 u_flash, u_zp, u_roca, u_ver, u_canto; uniform vec3 u_cerca; uniform vec2 u_mata; uniform int u_kind, u_lit, u_skin, u_hd; uniform vec2 u_scroll2, u_res;
 out vec4 o;
 ` + LUZ + NIEBLA + `
@@ -113,8 +114,9 @@ vec3 espejo(vec3 R){ float y=R.y+.05*sin(R.x*4.+1.)*sin(R.z*3.); vec3 a=mix(u_sk
   return mix(b,a,smoothstep(-.03,.03,y)); }
 void main(){
   int hd=u_hd; vec4 t, r=vec4(.5,.5,0.,1.); vec3 N=v_n; if(dot(N,N)<1e-4) N=cross(dFdx(v_w),dFdy(v_w))+vec3(0.,1e-6,0.); N=normalize(N); vec3 V=u_cam-v_w; float d=length(V); V/=max(d,1e-4); vec3 G=vec3(0.); int L=int(v_l+.5); vec4 M=L<${NMAT}?u_mat[L]:vec4(0.); bool hueco=M.x>5., tapa=hueco&&M.x<15.; if(hueco) M.x-=tapa?10.:20.;
-  bool bul=hd==1&&M.y>0.&&u_kind<3&&d<70.;
-  if(v_tri>.5){
+  bool piel=v_l>251.5&&v_l<252.5; float brillo=0., pel=0.; bool bul=hd==1&&M.y>0.&&u_kind<3&&d<70.;
+  if(piel){ vec4 q=texture(u_piel,v_uv); brillo=min(q.a,.25)*4.; pel=max(q.a-.25,0.)/.75; if(pel>0.) brillo=0.; t=u_kind==1?q:vec4(q.rgb*mix(1.,.72,u_pelos*smoothstep(.02,.20,pel)),1.); if(u_kind==1){ brillo=0.; pel=1.; } M=vec4(brillo*.9,0.,0.,mix(.5,.9,step(.02,pel))); } // la piel de los protagonistas: su lámina (ver piel.js)
+  else if(v_tri>.5){
     vec3 b=pow(abs(normalize(v_rn+vec3(0.,1e-5,0.))),vec3(5.)); b/=b.x+b.y+b.z; vec3 p=v_rp*(v_tri>1.001?v_tri-1.:u_tri); p.y=-p.y;
     t=lee(p.zy,v_l)*b.x+lee(p.xz,v_l)*b.y+lee(p.xy,v_l)*b.z;
     if(v_tri>1.001){ vec3 q=p*.29+.31; vec3 m=lee(q.zy,v_l).rgb*b.x+lee(q.xz,v_l).rgb*b.y+lee(q.xy,v_l).rgb*b.z; t.rgb*=.58+.42*dot(m,LU)/.47; }

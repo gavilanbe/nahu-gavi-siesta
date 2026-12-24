@@ -1,7 +1,7 @@
 // Cómo pinta los ojos cada personaje, y poses fijas para el visor
 export const EYE = {
-  nahu: { skin: '#f8b448', iris: '#7cb62e', line: '#4a2410', irisR: .66, pupilR: .42 },
-  gavi: { skin: '#5a6f9e', iris: '#ffb21e', line: '#26283c', irisR: .74, pupilR: .40, conv: -.4 },
+  nahu: { vago: .10, skin: '#f8b448', iris: '#7cb62e', line: '#4a2410', irisR: .66, pupilR: .42 },
+  gavi: { skin: '#7f98cb', iris: '#ffc62a', iris2: '#e07c12', line: '#262a40', irisR: .74, pupilR: .38, conv: -.4, medida: [.070, .081] },
 };
 Object.assign(EYE, {
   ojeriza: { skin: '#a87d9a', iris: '#ffb400', line: '#3a1420', irisR: .60, pupilR: .20, white: '#fff0e8', conv: 1.2, veins: 1 },

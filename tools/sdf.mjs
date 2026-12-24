@@ -25,7 +25,7 @@ export const above = h => (x, y, z) => h - y;
 export const below = h => (x, y, z) => y - h;
 
 // ---------- extracción de malla (surface nets)
-function nets(f, lo, hi, h) {
+export function nets(f, lo, hi, h) {
   const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1), [X, Y, Z] = n, F = new Float32Array(X * Y * Z), id = new Int32Array(X * Y * Z).fill(-1), V = [], T = []; let q = 0;
   for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) F[q++] = f(lo[0] + i * h, lo[1] + j * h, lo[2] + k * h);
   const I = (i, j, k) => (k * Y + j) * X + i;
@@ -39,7 +39,7 @@ function nets(f, lo, hi, h) {
   return { V, T };
 }
 export const grad = (f, p, e = .002) => v3.norm([f(p[0] + e, p[1], p[2]) - f(p[0] - e, p[1], p[2]), f(p[0], p[1] + e, p[2]) - f(p[0], p[1] - e, p[2]), f(p[0], p[1], p[2] + e) - f(p[0], p[1], p[2] - e)]);
-const snap = (f, V, n = 3, k = .9) => { for (const p of V) for (let i = 0; i < n; i++) { const d = f(p[0], p[1], p[2]); if (abs(d) < 1e-5) break; const g = grad(f, p); p[0] -= g[0] * d * k; p[1] -= g[1] * d * k; p[2] -= g[2] * d * k; } };
+export const snap = (f, V, n = 3, k = .9) => { for (const p of V) for (let i = 0; i < n; i++) { const d = f(p[0], p[1], p[2]); if (abs(d) < 1e-5) break; const g = grad(f, p); p[0] -= g[0] * d * k; p[1] -= g[1] * d * k; p[2] -= g[2] * d * k; } };
 
 // ---------- simplificar por cuádricas
 export function simplify(V, T, target, keep) {
@@ -137,8 +137,13 @@ export class Model {
     this.group(1, { cut, sc: [0, 0] }); /* grupo aparte: recorta más fino */ const b = this.bone(bone), jw = jaw ? this.bone(jaw) : b, ix = P.map(p => { const w = jaw ? 1 - clamp((p.v - 22 / 64) / .30) * baja : 1; return this.vert([p.x, p.y, p.z + dz], v3.norm(p.N), [.004 + p.u * .992, .004 + p.v * .992], [1, 1, 1], 1, 251, b, jw, w, 0); });
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = ix[j * (n + 1) + i], q = ix[j * (n + 1) + i + 1], d = ix[(j + 1) * (n + 1) + i], e = ix[(j + 1) * (n + 1) + i + 1]; this.i.push(a, d, e, a, e, q); } this.group(0); this.conBoca = 1; return this;
   }
+  // lo macizo y lo recortado no dependen del orden: los trozos iguales van juntos, en una sola orden de dibujo
+  junta() {
+    const K = new Map(), R = []; for (const { s, n, ...o } of this.g) { if (!n) continue; const k = o.k <= 1 ? JSON.stringify(Object.entries(o).filter(q => q[1]).sort()) : null, q = k && K.get(k); if (q) { q.t.push([s, n]); continue; } const w = { o, t: [[s, n]] }; if (k) K.set(k, w); R.push(w); }
+    const I = []; this.g = R.map(({ o, t }) => { const s = I.length; for (const [a, b] of t) for (let i = a; i < a + b; i++) I.push(this.i[i]); return { s, n: I.length - s, ...o }; }); this.i = I;
+  }
   pack() {
-    this.end(); for (const g of this.g) if (g.ds) for (let i = g.s; i < g.s + g.n; i += 3) { const [A, B, C] = [0, 1, 2].map(k => this.v[this.i[i + k]]); if (v3.dot(v3.cross(v3.sub(B[0], A[0]), v3.sub(C[0], A[0])), v3.add(A[1], v3.add(B[1], C[1]))) < 0) [this.i[i + 1], this.i[i + 2]] = [this.i[i + 2], this.i[i + 1]]; } // lo de doble cara: que el derecho sea el de su normal
+    this.end(); this.junta(); for (const g of this.g) if (g.ds) for (let i = g.s; i < g.s + g.n; i += 3) { const [A, B, C] = [0, 1, 2].map(k => this.v[this.i[i + k]]); if (v3.dot(v3.cross(v3.sub(B[0], A[0]), v3.sub(C[0], A[0])), v3.add(A[1], v3.add(B[1], C[1]))) < 0) [this.i[i + 1], this.i[i + 2]] = [this.i[i + 2], this.i[i + 1]]; } // lo de doble cara: que el derecho sea el de su normal
     const n = this.v.length, b = new ArrayBuffer(n * 32), f = new Float32Array(b), u = new Uint8Array(b), s = new Int8Array(b), q = x => Math.round(clamp(x * .5) * 255);
     this.v.forEach(([p, nn, uv, c, a, l, b0, b1, w, tri], i) => { const k = i * 8, j = i * 32; f[k] = p[0]; f[k + 1] = p[1]; f[k + 2] = p[2]; s[j + 12] = Math.round(nn[0] * 127); s[j + 13] = Math.round(nn[1] * 127); s[j + 14] = Math.round(nn[2] * 127); s[j + 15] = tri > 0 ? 127 : tri < 0 ? -127 : 0; f[k + 4] = uv[0]; f[k + 5] = uv[1]; u[j + 24] = q(c[0]); u[j + 25] = q(c[1]); u[j + 26] = q(c[2]); u[j + 27] = Math.round(clamp(a) * 255); u[j + 28] = l; u[j + 29] = b0; u[j + 30] = b1; u[j + 31] = Math.round(clamp(w) * 255); });
     let r = 0; for (const v of this.v) r = max(r, v3.len(v[0])); return { name: this.name, vb: u, ib: new Uint16Array(this.i), groups: this.g, bones: this.bones, par: this.par, piv: this.piv, tris: this.i.length / 3, r, info: this.info };

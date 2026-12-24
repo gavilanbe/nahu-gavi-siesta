@@ -23,6 +23,12 @@ export function llega(r, a, b, c, T, { polo = [0, 0, 1], polo0 = polo, est = 0, 
   pon(r, ia, euler(T3(PR, Ra))); pon(r, ib, euler(T3(Ra, Rb))); for (let i = 0; i < 3; i++) { r.pos[kb + i] = uu[i] * (suelta ? s * 2 : s); if (!suelta) r.pos[kc + i] = ww[i] * s; } if (F) pon(r, ic, euler(T3(Rb, X3(de4(R0), F)))); return s;
 }
 
+// orienta un hueso ya colocado: d0 y n0 son hacia dónde apuntan en reposo la punta y la cara; d y n, hacia dónde han de quedar (sin d, sigue recto)
+export function orienta(r, b, d0, n0, d, n) {
+  const i = r.idx[b], G = de4(global(r, r.M.par[i])), R0 = de4(global(r, 0)), por = (M, v) => [M[0] * v[0] + M[3] * v[1] + M[6] * v[2], M[1] * v[0] + M[4] * v[1] + M[7] * v[2], M[2] * v[0] + M[5] * v[1] + M[8] * v[2]], orto = (u, v) => { u = v3.norm(u); return marco(u, v3.norm(v3.sub(v, v3.mul(u, v3.dot(u, v))))); };
+  pon(r, i, euler(T3(G, X3(orto(d ? por(R0, d) : por(G, d0), por(R0, n)), tr(orto(d0, n0))))));
+}
+
 // ---- poses clave. Una pose es una función que usa el esqueleto como siempre; el clip las encadena por huesos,
 // con curvas suaves y con cada hueso llegando un poco después que el que lo mueve (caderas → pecho → cabeza → manos).
 const TARDA = { root: 0, hips: 0, chest: .014, neck: .022, head: .034, jaw: .02, arm: .012, fore: .024, hand: .038, leg: 0, shin: .004, foot: .012, ear: .05, body: 0, wing: .01, wing2: .028, wing3: .046, crest: .05, tail: .03 };
