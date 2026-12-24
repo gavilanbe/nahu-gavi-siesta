@@ -149,6 +149,10 @@ Todo es tela del mismo mundo y se dibuja con el motor del juego: no hay capa de 
 - **La hierba** lleva poco contraste entre briznas y las puntas apagadas, para que las zetas y los enemigos destaquen encima.
 - **Bajo techo y a contraluz** los personajes llevan su propia luz y un filo claro (`vivo`, en `src/env.js`), y cada planta del
   faro sube o baja la suya (`gana`).
+- **El clavo** (`src/escenas/clavada.js`, `tools/m/ferreteria.mjs`): el sol no lo lleva puesto hasta que se lo ponen. Se ve de
+  dónde sale (un cajón en el que no cabe, con la etiqueta del precio), cómo lo sube (atado a la espalda, y el sol lo toma por un
+  regalo) y cómo entra: lo apoya, dos toques para que se aguante y tres mazazos, cada uno desde un sitio. Mientras flota, el sol
+  se mece; con el último golpe se queda quieto del todo, rayos incluidos.
 - **El paisaje del faro** (`src/lejos.js`): desde el mirador se ve el valle de verdad (el mismo nivel), y más allá campos cosidos,
   bosques y la familia del Abuelo dormida en el horizonte (`tools/m/gigantes.mjs`). Con la distancia todo se va al color del cielo.
 - **La linterna** es una luz más del motor: alumbra el cuento, la pausa y la última página.
